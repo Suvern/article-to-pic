@@ -1,0 +1,78 @@
+// Puppeteer 截取 GitHub issue / PR 头部区域（v0.2）
+// 用法：node shoot-github.js <URL> <输出 PNG 路径> [--lang zh|en]
+
+const puppeteer = require('puppeteer');
+const path = require('path');
+const fs = require('fs');
+
+const args = process.argv.slice(2);
+const url = args.find(a => a.startsWith('http'));
+const out = path.resolve(args.find((a, i) => a !== url && !a.startsWith('--')));
+const langIdx = args.indexOf('--lang');
+const lang = langIdx !== -1 ? args[langIdx + 1] : 'en';
+
+const keywords = lang === 'zh'
+  ? ['复现步骤', '重现步骤', 'How to reproduce', 'Steps to reproduce']
+  : ['Steps to reproduce', 'How to reproduce', '复现步骤', '重现步骤'];
+
+async function findChrome() {
+  try {
+    return puppeteer.executablePath();
+  } catch {
+    const candidates = [
+      'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+      'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+      '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+    ];
+    for (const p of candidates) {
+      if (fs.existsSync(p)) return p;
+    }
+    throw new Error('未找到 Chrome/Chromium。');
+  }
+}
+
+(async () => {
+  const browser = await puppeteer.launch({
+    executablePath: await findChrome(),
+    headless: true,
+    args: ['--no-sandbox', '--disable-setuid-sandbox'],
+  });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 2000, deviceScaleFactor: 2 });
+  await page.goto(url, { waitUntil: 'networkidle0' });
+  await page.evaluate(() => document.fonts.ready);
+  await new Promise(r => setTimeout(r, 1500));
+
+  // 截取从 h1 到关键词之前（找不到关键词则截到 viewport 底部）
+  const rect = await page.evaluate((kwList) => {
+    const h1 = document.querySelector('h1');
+    if (!h1) return { top: 0, bottom: window.innerHeight };
+
+    const r1 = h1.getBoundingClientRect();
+    let bottom = window.innerHeight + window.scrollY;
+
+    for (const kw of kwList) {
+      const h3 = [...document.querySelectorAll('h3, h2, h4')].find(
+        h => h.textContent.trim().includes(kw)
+      );
+      if (h3) {
+        bottom = h3.getBoundingClientRect().top + window.scrollY;
+        break;
+      }
+    }
+
+    return {
+      top: Math.round(r1.top + window.scrollY),
+      bottom: Math.round(bottom),
+    };
+  }, keywords);
+
+  await page.screenshot({
+    path: out,
+    clip: { x: 0, y: rect.top, width: 1280, height: Math.max(rect.bottom - rect.top, 200) },
+  });
+  console.log('saved', out);
+  console.log('rect', JSON.stringify(rect));
+
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });

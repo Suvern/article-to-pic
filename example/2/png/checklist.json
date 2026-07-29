@@ -1,0 +1,44 @@
+[
+  {
+    "file": "01-cover.png",
+    "card": "c1",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-28T09:44:01.207Z"
+  },
+  {
+    "file": "02-overview.png",
+    "card": "c2",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-28T09:44:02.259Z"
+  },
+  {
+    "file": "03-food-grid.png",
+    "card": "c3",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-28T09:44:03.224Z"
+  },
+  {
+    "file": "04-reaction.png",
+    "card": "c4",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-28T09:44:04.188Z"
+  },
+  {
+    "file": "05-application.png",
+    "card": "c5",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-28T09:44:05.136Z"
+  },
+  {
+    "file": "06-ending.png",
+    "card": "c7",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-28T09:44:06.086Z"
+  }
+]

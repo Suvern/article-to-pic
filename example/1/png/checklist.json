@@ -1,0 +1,44 @@
+[
+  {
+    "file": "01-cover.png",
+    "card": "c1",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-28T09:34:03.073Z"
+  },
+  {
+    "file": "02-overview.png",
+    "card": "c2",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-28T09:34:04.131Z"
+  },
+  {
+    "file": "03-state-comp.png",
+    "card": "c3",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-28T09:34:05.107Z"
+  },
+  {
+    "file": "04-use-keyword.png",
+    "card": "c4",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-28T09:34:06.078Z"
+  },
+  {
+    "file": "05-more-features.png",
+    "card": "c5",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-28T09:34:07.057Z"
+  },
+  {
+    "file": "06-ending.png",
+    "card": "c7",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-28T09:34:08.036Z"
+  }
+]

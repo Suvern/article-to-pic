@@ -1,0 +1,44 @@
+[
+  {
+    "file": "01-cover.png",
+    "card": "c1",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-29T07:48:16.307Z"
+  },
+  {
+    "file": "02-state-hooks.png",
+    "card": "c2",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-29T07:48:17.424Z"
+  },
+  {
+    "file": "03-async-use.png",
+    "card": "c3",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-29T07:48:18.506Z"
+  },
+  {
+    "file": "04-form-and-more.png",
+    "card": "c4",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-29T07:48:19.549Z"
+  },
+  {
+    "file": "05-summary.png",
+    "card": "c5",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-29T07:48:20.616Z"
+  },
+  {
+    "file": "06-ending.png",
+    "card": "c6",
+    "width": 1080,
+    "height": 1440,
+    "timestamp": "2026-07-29T07:48:21.657Z"
+  }
+]
