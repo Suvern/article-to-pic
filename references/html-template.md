@@ -185,41 +185,89 @@ body { margin:0; padding:40px; background:#ddd;
 
 **何时用**：单段原文 250-400 字 + 一张配图并列。文字 > 400 字放弃 mix 改纯文字。
 
+**布局方式**：文字包围/绕开图片，而不是左右对半分。
+
+#### 方式 1：图片浮动（推荐）
+
+让图片浮动在文字中，文字自然包围图片：
+
 ```css
 .mix {
-  flex-direction: row !important;    /* 覆盖 .card 的 column */
-  align-items: stretch;
-  gap: 30px;
-  padding-top: 70px !important;      /* 顶部留少一些给标题 */
+  padding-top: 70px !important;
+  position: relative;
 }
-.mix-text  { flex: 1.4; padding-right: 20px; }
-.mix-image { flex: 1; display: flex; align-items: center; justify-content: center; }
+.mix-image {
+  float: right;
+  width: 45%;
+  margin: 0 0 20px 20px;
+}
 .mix-image img {
   width: 100%;
   height: auto;
-  max-height: 80%;
-  object-fit: contain;
   border-radius: 20px;
 }
-.mix .subhead { margin-bottom: 18px; }
+.mix-text {
+  width: 100%;
+}
 ```
 
 **HTML 骨架**：
 
 ```html
 <div class="card mix" id="c4" data-name="04-mix">
-  <div class="mix-text">
-    <div class="subhead">章节名</div>
-    <div class="body-text">
-      <p>原文段落原文段落…</p>
-      <p>第二段原文…</p>
-      <div class="quote">金句</div>
-    </div>
+  <div class="subhead">章节名</div>
+  <div class="mix-image">
+    <img src="assets/illust.png" alt="" />
+  </div>
+  <div class="mix-text body-text">
+    <p>原文段落原文段落…</p>
+    <p>第二段原文…</p>
+    <div class="quote">金句</div>
+  </div>
+  <div class="tag">@作者</div>
+  <div class="page-num">4/6</div>
+</div>
+```
+
+#### 方式 2：图片居中
+
+让图片居中显示，文字在图片上下方：
+
+```css
+.mix {
+  flex-direction: column !important;
+  align-items: center;
+  padding-top: 70px !important;
+}
+.mix-image {
+  width: 80%;
+  margin: 20px 0;
+}
+.mix-image img {
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+}
+.mix-text {
+  width: 100%;
+}
+```
+
+**HTML 骨架**：
+
+```html
+<div class="card mix" id="c4" data-name="04-mix">
+  <div class="subhead">章节名</div>
+  <div class="mix-text body-text">
+    <p>原文段落原文段落…</p>
   </div>
   <div class="mix-image">
     <img src="assets/illust.png" alt="" />
   </div>
-  <!-- 注意：mix 模式下 tag/page-num 仍绝对定位 -->
+  <div class="mix-text body-text">
+    <p>第二段原文…</p>
+    <div class="quote">金句</div>
+  </div>
   <div class="tag">@作者</div>
   <div class="page-num">4/6</div>
 </div>
@@ -287,6 +335,17 @@ body { margin:0; padding:40px; background:#ddd;
 1. 内容是否溢出卡片高度（1440px/1920px/1080px）
 2. 底部署名/页码是否被覆盖
 3. 如果溢出，按下面手段收紧
+
+**重点检查**：
+- 命令行/终端窗口：文字是否自动换行？是否超出容器宽度？
+- 对话气泡：文字是否溢出气泡边界？
+- 代码块：是否超出卡片宽度？
+- 图片：是否超出卡片高度？
+
+**命令行文字溢出检查**：
+- 命令行文字应该使用 `word-break: break-all` 或 `overflow-wrap: break-word` 自动换行
+- 命令行容器应该设置 `max-width: 100%` 和 `overflow: hidden`
+- 命令行字号应该 ≤ 28px（小红书最低可读线）
 
 ## 收紧溢出常见手段（优先级）
 

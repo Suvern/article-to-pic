@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Hermes 可以自己提 PR 修自己了？</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+:root {
+  --card-w: 1080px;
+  --card-h: 1440px;
+  --pad-bottom: 120px;
+
+  --bg:      #0D1117;
+  --surface: #161B22;
+  --border:  #30363D;
+  --green:   #39D353;
+  --blue:    #58A6FF;
+  --red:     #F85149;
+  --orange:  #D29922;
+  --muted:   #6E7681;
+  --ink:     #E6EDF3;
+  --soft:    #8B949E;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #ddd;
+  font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif; }
+body {
+  display: flex; flex-direction: column; align-items: center; gap: 40px;
+  padding: 40px;
+}
+.card {
+  width: var(--card-w); height: var(--card-h);
+  background: var(--bg); color: var(--ink);
+  padding: 90px 100px var(--pad-bottom);
+  box-sizing: border-box;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  border-radius: 18px;
+}
+.card > * { flex: 0 0 auto; }
+.tag      { position: absolute; bottom: 36px; right: 50px; font-size: 26px; color: var(--muted); letter-spacing: 1px; }
+.page-num { position: absolute; bottom: 36px; left: 50px;  font-size: 26px; color: var(--muted); }
+
+/* 网格底纹 */
+.grid-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* 通用元素 */
+.eyebrow {
+  font-size: 32px; color: var(--green); font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; margin-bottom: 18px;
+}
+.headline {
+  font-size: 96px; font-weight: 900; line-height: 1.12; margin: 0;
+  color: var(--ink);
+}
+.headline .hl-green { color: var(--green); }
+.headline .hl-blue  { color: var(--blue); }
+.headline .hl-red   { color: var(--red); }
+.subhead {
+  font-size: 46px; font-weight: 700; color: var(--ink);
+  padding-left: 22px; border-left: 8px solid var(--green);
+  margin: 0 0 22px;
+}
+.body-text {
+  font-size: 36px; line-height: 1.7; color: var(--ink); text-align: justify;
+}
+.body-text p { margin: 0 0 18px; text-indent: 2em; }
+.body-text .em-red { color: var(--red); font-weight: 700; }
+.body-text .em-green { color: var(--green); font-weight: 700; }
+.body-text .em-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; color: var(--blue); }
+.muted { color: var(--muted); }
+.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+/* ==== 卡片 01 封面 ==== */
+.cover-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.cover-tagline { font-size: 30px; color: var(--green); font-weight: 700; letter-spacing: 3px; margin-bottom: 28px; }
+.cover-title { font-size: 104px; font-weight: 900; line-height: 1.1; margin: 0 0 36px; }
+.cover-title .hl { color: var(--green); }
+.cover-sub { font-size: 42px; color: var(--soft); line-height: 1.5; margin: 0 0 60px; max-width: 880px; }
+.cover-metric {
+  display: flex; gap: 60px; margin-top: 30px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.cover-metric .item { display: flex; flex-direction: column; gap: 8px; }
+.cover-metric .num { font-size: 60px; font-weight: 700; color: var(--green); }
+.cover-metric .lbl { font-size: 24px; color: var(--muted); letter-spacing: 1px; }
+
+/* 终端窗口装饰 */
+.term-window {
+  position: absolute; top: 60px; right: 60px; width: 320px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 18px 22px;
+}
+.term-window .dots { display: flex; gap: 8px; margin-bottom: 14px; }
+.term-window .dots span { width: 14px; height: 14px; border-radius: 50%; }
+.term-window .dots .r { background: var(--red); }
+.term-window .dots .y { background: var(--orange); }
+.term-window .dots .g { background: var(--green); }
+.term-window .badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(57, 211, 83, 0.12); color: var(--green);
+  padding: 6px 16px; border-radius: 20px; font-weight: 700; font-size: 26px;
+  border: 1px solid rgba(57, 211, 83, 0.4);
+}
+.term-window .badge::before {
+  content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--green);
+}
+
+/* ==== 卡片 02 mix ==== */
+.mix {
+  flex-direction: row !important;
+  align-items: stretch; gap: 40px;
+}
+.mix-text { flex: 1.2; display: flex; flex-direction: column; }
+.mix-image { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+.mix-image .shot-frame {
+  width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  overflow: hidden;
+}
+.mix-image .shot-frame .bar {
+  display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+  background: #010409; border-bottom: 1px solid var(--border);
+}
+.mix-image .shot-frame .bar span { width: 12px; height: 12px; border-radius: 50%; }
+.mix-image .shot-frame .bar .r { background: var(--red); }
+.mix-image .shot-frame .bar .y { background: var(--orange); }
+.mix-image .shot-frame .bar .g { background: var(--green); }
+.mix-image .shot-frame .bar .url { color: var(--soft); font-size: 18px; margin-left: 10px; font-family: 'JetBrains Mono', monospace; }
+.mix-image .shot-frame img { display: block; width: 100%; height: auto; }
+.mix-image .shot-cap {
+  font-size: 22px; color: var(--muted); margin-top: 14px; text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* 4 步流程 */
+.flow-steps { display: flex; flex-direction: column; gap: 16px; margin: 8px 0 18px; }
+.flow-step {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 20px; font-size: 30px; line-height: 1.4;
+}
+.flow-step .num {
+  flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--green); color: #0D1117; font-weight: 900; font-size: 24px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.flow-step.bug { border-left: 4px solid var(--red); padding-left: 18px; margin-left: 60px; background: rgba(248, 81, 73, 0.06); }
+.flow-step.bug .num { background: var(--red); }
+
+/* ==== 卡片 03 双 panel 对比 ==== */
+.compare { display: flex; gap: 30px; margin-top: 24px; flex: 1; }
+.panel {
+  flex: 1; background: var(--surface); border: 2px solid var(--border);
+  border-radius: 18px; padding: 36px 30px; position: relative;
+  display: flex; flex-direction: column;
+}
+.panel.pick { border-color: var(--green); }
+.panel.pick::after {
+  content: ""; position: absolute; top: -16px; right: 24px;
+  width: 36px; height: 36px; background: var(--green); border-radius: 50%;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230D1117' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><polyline points='4 12 10 18 20 6'/></svg>");
+  background-repeat: no-repeat; background-position: center; background-size: 22px;
+}
+.panel.dim { opacity: 0.45; }
+.panel-label {
+  font-size: 30px; font-weight: 700; color: var(--green); letter-spacing: 2px;
+  margin-bottom: 18px; text-transform: uppercase;
+}
+.panel.dim .panel-label { color: var(--soft); }
+.panel-title {
+  font-size: 38px; font-weight: 700; color: var(--ink); line-height: 1.4;
+  margin-bottom: 18px;
+}
+.panel-desc {
+  font-size: 28px; color: var(--soft); line-height: 1.5;
+}
+.panel-desc .mono { color: var(--blue); font-size: 26px; }
+
+/* ==== 卡片 04 终端命令流 ==== */
+.terminal {
+  background: #010409; border: 1px solid var(--border); border-radius: 16px;
+  padding: 30px 36px; font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 34px; line-height: 1.85; color: var(--ink);
+  margin: 16px 0 28px;
+}
+.terminal .dots { display: flex; gap: 8px; margin-bottom: 18px; }
+.terminal .dots span { width: 12px; height: 12px; border-radius: 50%; }
+.terminal .dots .r { background: var(--red); }
+.terminal .dots .y { background: var(--orange); }
+.terminal .dots .g { background: var(--green); }
+.terminal .line { white-space: nowrap; }
+.terminal .prompt { color: var(--green); margin-right: 12px; }
+.terminal .cmd    { color: var(--ink); }
+.terminal .ok     { color: var(--green); }
+.terminal .arrow  { color: var(--soft); margin: 0 12px; }
+
+.quote-card {
+  border-left: 8px solid var(--green);
+  background: rgba(57, 211, 83, 0.08);
+  padding: 28px 32px;
+  border-radius: 0 16px 16px 0;
+  font-size: 38px; color: var(--green); font-weight: 700; line-height: 1.55;
+  margin-top: 12px;
+}
+
+/* ==== 卡片 05 PR 截图 ==== */
+.pr-mix { flex-direction: row !important; align-items: stretch; gap: 36px; }
+.pr-mix .mix-text { flex: 1; }
+.pr-mix .mix-image { flex: 1.3; }
+.pr-link {
+  font-family: 'JetBrains Mono', monospace; font-size: 26px; color: var(--blue);
+  word-break: break-all; margin: 18px 0 28px;
+}
+.pr-status {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: rgba(57, 211, 83, 0.12); color: var(--green);
+  border: 1px solid rgba(57, 211, 83, 0.4); border-radius: 18px;
+  padding: 8px 18px; font-weight: 700; font-size: 26px;
+}
+.pr-status::before {
+  content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--green);
+}
+.pr-meta {
+  font-family: 'JetBrains Mono', monospace; font-size: 28px; color: var(--ink);
+  margin-top: 12px; font-weight: 700;
+}
+.pr-id-muted { color: var(--soft); font-weight: 400; }
+
+.ending-q {
+  font-size: 50px; font-weight: 700; line-height: 1.4;
+  color: var(--ink); margin-top: 30px;
+}
+.ending-q .hl { color: var(--green); }
+</style>
+</head>
+<body>
+
+<!-- ============ 01 封面 ============ -->
+<div class="card" id="c1" data-name="01-cover">
+  <div class="grid-bg"></div>
+  <div class="term-window">
+    <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+    <span class="badge">Open</span>
+  </div>
+
+  <div class="cover-wrap">
+    <div class="cover-tagline">AI AGENT · 实战记录</div>
+    <h1 class="cover-title">Hermes 可以自己提<br>PR 修自己了？</h1>
+    <p class="cover-sub">飞书里聊聊天，Hermes 自己 fork 仓库、修复 bug、提交 PR。<br>全程零手敲代码 — 当天我人在外面玩。</p>
+    <div class="cover-metric">
+      <div class="item"><span class="num">0</span><span class="lbl">行手敲代码</span></div>
+      <div class="item"><span class="num">1</span><span class="lbl">已合并 PR</span></div>
+    </div>
+  </div>
+
+  <div class="tag">@中路法师王昭君 · 掘金</div>
+  <div class="page-num">01/05</div>
+</div>
+
+<!-- ============ 02 症状 + 复现 ============ -->
+<div class="card mix" id="c2" data-name="02-symptom">
+  <div class="grid-bg"></div>
+
+  <div class="mix-text">
+    <div class="subhead">症状：飞书私聊回复错乱</div>
+    <div class="body-text">
+      <p>前段时间在用 Hermes 的时候，经常发现用飞书跟他一对一私聊的时候，会经常出现<strong>回复错乱</strong>的问题。</p>
+    </div>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="num">1</span><span>我发出了指令 A</span></div>
+      <div class="flow-step"><span class="num">2</span><span>Hermes 回复 B</span></div>
+      <div class="flow-step"><span class="num">3</span><span>我发出指令 C</span></div>
+      <div class="flow-step bug"><span class="num">4</span><span class="em-red">Hermes 在 B 下面新增一条话题，再回复 D</span></div>
+    </div>
+    <div class="body-text">
+      <p>这搞的我一段时间非常头疼，<span class="em-red">话题套娃回复起来很不方便</span>。</p>
+    </div>
+  </div>
+
+  <div class="mix-image">
+    <div class="shot-frame">
+      <div class="bar"><span class="r"></span><span class="y"></span><span class="g"></span><span class="url">feishu · @二狗</span></div>
+      <img src="assets/feishu-bug.webp" alt="feishu chat bug">
+    </div>
+    <div class="shot-cap">▲ 飞书私聊现场截图</div>
+  </div>
+
+  <div class="tag">@中路法师王昭君 · 掘金</div>
+  <div class="page-num">02/05</div>
+</div>
+
+<!-- ============ 03 自查结论 + 两个方案 ============ -->
+<div class="card" id="c3" data-name="03-decision">
+  <div class="grid-bg"></div>
+
+  <div class="subhead">自查结论：不是配置问题</div>
+  <div class="body-text">
+    <p>并不是哪里配置不对，<strong>代码里就是这样写的</strong>，可以说是一个 bug，官方文档也确实没有相关的配置说明。</p>
+  </div>
+
+  <div class="compare">
+    <div class="panel pick">
+      <div class="panel-label">方案 A · 选中</div>
+      <div class="panel-title">提 PR 给上游</div>
+      <div class="panel-desc">Pull 下来 <span class="mono">NousResearch/hermes-agent</span>，修复后给 NousResearch 提一个 PR</div>
+    </div>
+    <div class="panel dim">
+      <div class="panel-label">方案 B</div>
+      <div class="panel-title">本地打个 Patch</div>
+      <div class="panel-desc">本地修复，导出补丁自用，不回馈上游</div>
+    </div>
+  </div>
+
+  <div class="quote-card" style="margin-top: 36px;">
+    我果断选择 A，之前还没测试过 Hermes 的代码能力，以及开源代码的一些流程。
+  </div>
+
+  <div class="tag">@中路法师王昭君 · 掘金</div>
+  <div class="page-num">03/05</div>
+</div>
+
+<!-- ============ 04 执行过程 ============ -->
+<div class="card" id="c4" data-name="04-execution">
+  <div class="grid-bg"></div>
+
+  <div class="subhead">它自己跑完了整条流程</div>
+
+  <div class="terminal">
+    <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+    <div class="line"><span class="prompt">$</span><span class="cmd">gh repo fork NousResearch/hermes-agent</span></div>
+    <div class="line"><span class="prompt">$</span><span class="cmd">git checkout -b fix/feishu-thread</span></div>
+    <div class="line"><span class="prompt">$</span><span class="cmd">git commit -m "fix: honor reply_in_thread"</span></div>
+    <div class="line"><span class="prompt">$</span><span class="cmd">gh pr create --fill</span></div>
+    <div class="line"><span class="ok">✓ PR opened #60916</span></div>
+  </div>
+
+  <div class="body-text">
+    <p>回复之后，Hermes 开始了一系列操作 — 用本地的 <span class="em-mono">gh</span> 命令 fork 仓库、拉代码、修复、Commit、提 PR，一气呵成。</p>
+  </div>
+
+  <div class="quote-card">
+    当天我人在外面玩，全程通过飞书对话，没打开命令行，也没手敲一行代码。
+  </div>
+
+  <div class="tag">@中路法师王昭君 · 掘金</div>
+  <div class="page-num">04/05</div>
+</div>
+
+<!-- ============ 05 结果 + 收尾 ============ -->
+<div class="card pr-mix" id="c5" data-name="05-result">
+  <div class="grid-bg"></div>
+
+  <div class="mix-text">
+    <div class="subhead">结果</div>
+    <div class="pr-meta">
+      <span class="pr-status">Open</span>
+      &nbsp;hermes-agent <span class="pr-id-muted">#60916</span>
+    </div>
+    <div class="body-text" style="margin-top: 22px;">
+      <p>现在这条 PR 已经成功提交了，等待仓库 Maintainer 后续 review，没问题就会合入，下个版本就能带上这个 fix 了<span style="font-family: 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;">👌</span></p>
+    </div>
+    <div class="pr-link">github.com/NousResearch/hermes-agent/pull/60916</div>
+
+    <div class="ending-q">你敢让 Agent<br>直接动上游仓库吗？<br><span class="hl">边界你划在哪？</span></div>
+  </div>
+
+  <div class="mix-image">
+    <div class="shot-frame">
+      <div class="bar"><span class="r"></span><span class="y"></span><span class="g"></span><span class="url">github.com · hermes-agent #60916</span></div>
+      <img src="assets/pr-screenshot.webp" alt="PR #60916">
+    </div>
+    <div class="shot-cap">▲ GitHub PR 现场截图</div>
+  </div>
+
+  <div class="tag">@中路法师王昭君 · 掘金</div>
+  <div class="page-num">05/05</div>
+</div>
+
+</body>
+</html>
