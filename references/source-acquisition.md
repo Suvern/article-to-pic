@@ -73,7 +73,7 @@ $md = (curl.exe -s "https://example.com/post/123") # 或 webfetch 工具
 ## 保存示例
 
 ```powershell
-$dest = "C:\Users\suvern\xiaohongshu_drafts\my-article"
+$dest = "C:\Users\<username>\Documents\my-article"
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 # 用工具获取 markdown，存到文件
 Set-Content -Path "$dest\source.md" -Value $markdown -Encoding UTF8
