@@ -220,6 +220,7 @@ node shoot.js cards.html --out ../png --platform xhs
 | [`references/segmentation.md`](references/segmentation.md) | 第 2 步：自然分段 |
 | [`references/analysis-framework.md`](references/analysis-framework.md) | 第 2 步：内容分析框架 |
 | [`references/card-design.md`](references/card-design.md) | 第 3 步：分镜设计规则 |
+| [`references/visual-visualization.md`](references/visual-visualization.md) | 第 3 步：视觉化指导（如何用代码"画出"现实世界） |
 | [`references/html-template.md`](references/html-template.md) | 第 4 步：HTML/CSS 设计指导 |
 | [`references/visual-assets.md`](references/visual-assets.md) | 通用素材获取策略 |
 | [`references/render-puppeteer.md`](references/render-puppeteer.md) | 第 5 步：Puppeteer 脚本参数 |

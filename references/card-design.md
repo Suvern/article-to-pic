@@ -73,92 +73,17 @@
 
 不要一开始就想到"用什么 CSS 组件"，而是先问自己：**这段文字在描述什么场景？**
 
-- **描述对话/聊天** → 用 CSS 模拟对话气泡、聊天气泡、对话框
-- **描述命令行/终端** → 用 CSS 模拟终端窗口（三点圆钮 + 等宽字体）
-- **描述流程/步骤** → 用 CSS 模拟流程图（箭头 + 步骤框）
-- **描述对比/选择** → 用 CSS 模拟双 panel 对比
-- **描述代码/配置** → 用 CSS 模拟代码块（语法高亮）
-- **描述数据/统计** → 用 CSS 模拟图表（柱状图、饼图、进度条）
-- **描述场景/故事** → 用 CSS 模拟场景（背景 + 元素 + 人物）
+详细的可视化指导和 CSS/SVG 示例，请参考 [`references/visual-visualization.md`](visual-visualization.md)。
 
-### 示例：对话场景
+### 领域选择
 
-如果文章描述了一个对话场景（如"我发出指令 A，agent 回复 B，我发出指令 C，agent 在 B 下面新增话题回复 D"），应该用 CSS 模拟对话气泡：
-
-```css
-.chat-bubble {
-  background: #f0f0f0;
-  border-radius: 12px;
-  padding: 12px 16px;
-  margin: 8px 0;
-  max-width: 80%;
-}
-.chat-bubble.user {
-  background: #007AFF;
-  color: white;
-  margin-left: auto;
-}
-.chat-bubble.agent {
-  background: #E5E5EA;
-  color: black;
-  margin-right: auto;
-}
-.chat-bubble.nested {
-  margin-left: 40px;
-  border-left: 3px solid #FF3B30;
-}
-```
-
-### 示例：命令行场景
-
-如果文章描述了一个命令行场景（如"用 gh 命令 fork 仓库、拉代码、修复、Commit、提 PR"），应该用 CSS 模拟终端窗口：
-
-```css
-.terminal {
-  background: #1E1E1E;
-  border-radius: 8px;
-  padding: 16px;
-  font-family: 'Courier New', monospace;
-  color: #00FF00;
-}
-.terminal-header {
-  background: #333;
-  border-radius: 8px 8px 0 0;
-  padding: 8px 12px;
-}
-.terminal-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  display: inline-block;
-}
-```
-
-### 示例：流程图场景
-
-如果文章描述了一个流程图场景（如"用户注册 → 邮箱验证 → 填写资料 → 完成注册"），应该用 CSS 模拟流程图：
-
-```css
-.flow {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.flow-step {
-  background: #007AFF;
-  color: white;
-  padding: 12px 16px;
-  border-radius: 8px;
-  text-align: center;
-}
-.flow-arrow {
-  width: 0;
-  height: 0;
-  border-top: 8px solid transparent;
-  border-bottom: 8px solid transparent;
-  border-left: 12px solid #007AFF;
-}
-```
+根据文章内容选择对应的领域模块：
+- **编程与开发** → 命令行、代码、Git、API、调试
+- **AI 与机器学习** → 对话、模型、训练、推理
+- **产品与设计** → 🔲 占位
+- **商业与金融** → 🔲 占位
+- **科学与工程** → 🔲 占位
+- **生活与日常** → 🔲 占位
 
 ### 关键点
 
