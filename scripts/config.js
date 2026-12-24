@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// article-to-pic 用户配置管理（v0.4.0）
+// article-to-pic 用户配置管理（v0.4.2）
 // 与 Skill 源码完全解耦，升级 Skill 不会覆盖用户配置。
 // 零外部依赖（仅使用 Node.js 内置模块）。
 
@@ -7,8 +7,12 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const readline = require('readline');
+const { execFileSync } = require('child_process');
 
 const SCHEMA_VERSION = 1;
+const SKILL_REPO_ROOT = path.resolve(__dirname, '..');
+const GITIGNORE_START_MARKER = '# >>> article-to-pic generated artifacts >>>';
+const GITIGNORE_END_MARKER = '# <<< article-to-pic generated artifacts <<<';
 const VALID_PLATFORMS = ['xhs', 'douyin', 'wechat', 'circle'];
 const VALID_THEMES = ['coral', 'ocean', 'forest', 'amber', 'plum', 'slate'];
 const VALID_AIGC_MODES = ['native', 'external', 'none'];
@@ -71,6 +75,13 @@ function createDefaultConfig() {
     style: {
       defaultPlatform: 'xhs',
       defaultTheme: 'coral',
+    },
+    workspace: {
+      path: '',
+      git: {
+        enabled: false,
+        gitignoreManaged: false,
+      },
     },
     updatedAt: '',
   };
@@ -136,7 +147,174 @@ function mergeConfig(base, raw) {
         ? src.style.defaultTheme.trim()
         : base.style.defaultTheme,
     },
+    workspace: {
+      path: typeof src.workspace?.path === 'string'
+        ? src.workspace.path.trim()
+        : base.workspace.path,
+      git: {
+        enabled: typeof src.workspace?.git?.enabled === 'boolean'
+          ? src.workspace.git.enabled
+          : base.workspace.git.enabled,
+        gitignoreManaged: typeof src.workspace?.git?.gitignoreManaged === 'boolean'
+          ? src.workspace.git.gitignoreManaged
+          : base.workspace.git.gitignoreManaged,
+      },
+    },
     updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : base.updatedAt,
+  };
+}
+
+function expandHomePath(inputPath) {
+  const trimmed = String(inputPath || '').trim();
+  if (!trimmed) return '';
+  if (trimmed === '~') return os.homedir();
+  if (trimmed.startsWith('~/') || trimmed.startsWith('~\\')) {
+    return path.resolve(path.join(os.homedir(), trimmed.slice(2)));
+  }
+  return path.resolve(trimmed);
+}
+
+function resolveCanonical(targetPath) {
+  const abs = path.resolve(targetPath);
+  try {
+    return fs.realpathSync(abs);
+  } catch {
+    const parent = path.dirname(abs);
+    if (parent !== abs) {
+      return path.join(resolveCanonical(parent), path.basename(abs));
+    }
+    return abs;
+  }
+}
+
+function isInsideSkillRepo(targetPath) {
+  if (!targetPath) return false;
+  const repoRoot = resolveCanonical(SKILL_REPO_ROOT);
+  const candidate = resolveCanonical(targetPath);
+  const rel = path.relative(repoRoot, candidate);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+function buildManagedGitignoreBlock() {
+  return [
+    GITIGNORE_START_MARKER,
+    '# 保留代码与文稿（*.md / *.html / *.css / *.js / *.json [除 png/、audit/] / *.svg），HTML 可随时重渲 PNG',
+    '# 若需跟踪特定非代码素材，请在此受管区块之外自行添加 ! 规则',
+    '**/png/',
+    '**/audit/',
+    '**/tmp/',
+    '*.tmp',
+    '*.temp',
+    '*.log',
+    '',
+    '# 位图与媒体资源',
+    '*.png',
+    '*.jpg',
+    '*.jpeg',
+    '*.webp',
+    '*.gif',
+    '*.avif',
+    '*.bmp',
+    '*.ico',
+    '*.tiff',
+    '*.tif',
+    '*.psd',
+    '*.mp4',
+    '*.mov',
+    '*.webm',
+    '*.mp3',
+    '*.wav',
+    '*.m4a',
+    '*.pdf',
+    '*.zip',
+    '*.tar',
+    '*.tar.gz',
+    '',
+    '# 依赖与系统垃圾',
+    'node_modules/',
+    '.DS_Store',
+    'Thumbs.db',
+    'Desktop.ini',
+    GITIGNORE_END_MARKER,
+  ].join('\n');
+}
+
+function upsertManagedGitignore(gitignorePath) {
+  const block = buildManagedGitignoreBlock();
+  const exists = fs.existsSync(gitignorePath);
+  const current = exists ? fs.readFileSync(gitignorePath, 'utf-8') : '';
+  const startIdx = current.indexOf(GITIGNORE_START_MARKER);
+  const endIdx = current.indexOf(GITIGNORE_END_MARKER);
+
+  let nextContent;
+  if (startIdx !== -1 && endIdx !== -1 && endIdx >= startIdx) {
+    const before = current.slice(0, startIdx);
+    const after = current.slice(endIdx + GITIGNORE_END_MARKER.length);
+    nextContent = `${before}${block}${after}`;
+  } else {
+    const trimmed = current.replace(/\s+$/, '');
+    nextContent = trimmed ? `${trimmed}\n\n${block}\n` : `${block}\n`;
+  }
+
+  if (exists && nextContent === current) {
+    return { updated: false, created: false };
+  }
+  fs.writeFileSync(gitignorePath, nextContent, 'utf-8');
+  return { updated: true, created: !exists };
+}
+
+function hasManagedGitignore(gitignorePath) {
+  if (!fs.existsSync(gitignorePath)) return false;
+  const content = fs.readFileSync(gitignorePath, 'utf-8');
+  const startIdx = content.indexOf(GITIGNORE_START_MARKER);
+  const endIdx = content.indexOf(GITIGNORE_END_MARKER);
+  return startIdx !== -1 && endIdx !== -1 && endIdx > startIdx;
+}
+
+function setupWorkspace(config) {
+  const warnings = [];
+  const rawWs = config.workspace?.path || '';
+  if (!rawWs) {
+    return { configured: false, gitInitialized: false, gitignoreUpdated: false, warnings };
+  }
+  const wsPath = expandHomePath(rawWs);
+  config.workspace.path = wsPath;
+
+  if (isInsideSkillRepo(wsPath)) {
+    warnings.push(`拒绝在 Skill 仓库目录内自动执行 git init 或覆写 .gitignore: ${wsPath}（请改选仓库外独立目录）`);
+    config.workspace.git.gitignoreManaged = false;
+    return {
+      configured: true,
+      path: wsPath,
+      skippedInsideRepo: true,
+      gitInitialized: false,
+      gitignoreUpdated: false,
+      warnings,
+    };
+  }
+
+  fs.mkdirSync(wsPath, { recursive: true });
+  let gitInitialized = false;
+  let gitignoreUpdated = false;
+
+  if (config.workspace.git?.enabled) {
+    const gitDir = path.join(wsPath, '.git');
+    if (!fs.existsSync(gitDir)) {
+      execFileSync('git', ['init'], { cwd: wsPath, stdio: 'pipe' });
+      gitInitialized = true;
+    }
+    const gitignoreRes = upsertManagedGitignore(path.join(wsPath, '.gitignore'));
+    gitignoreUpdated = gitignoreRes.updated;
+    config.workspace.git.gitignoreManaged = true;
+  }
+
+  return {
+    configured: true,
+    path: wsPath,
+    skippedInsideRepo: false,
+    gitInitialized,
+    gitignoreUpdated,
+    warnings,
   };
 }
 
@@ -199,6 +377,24 @@ function validateConfig(config) {
 
   if (config.profile.avatar.enabled && !config.profile.avatar.path) {
     warnings.push('profile.avatar.enabled 为 true 但未设置 path，将优雅降级为不显示头像');
+  }
+
+  if (config.workspace?.path) {
+    const wsPath = expandHomePath(config.workspace.path);
+    if (isInsideSkillRepo(wsPath)) {
+      warnings.push(`workspace.path 位于 Skill 仓库内，不建议混放且将拒绝自动覆写 .gitignore: ${wsPath}`);
+    } else if (config.workspace.git?.enabled) {
+      if (!fs.existsSync(wsPath)) {
+        warnings.push(`workspace 目录尚不存在: ${wsPath}`);
+      } else {
+        if (!fs.existsSync(path.join(wsPath, '.git'))) {
+          warnings.push(`workspace.git.enabled 为 true，但未检测到 .git 目录: ${wsPath}`);
+        }
+        if (!hasManagedGitignore(path.join(wsPath, '.gitignore'))) {
+          warnings.push(`workspace.git.enabled 为 true，但 .gitignore 缺少受管区块: ${path.join(wsPath, '.gitignore')}`);
+        }
+      }
+    }
   }
 
   return { ok: errors.length === 0, errors, warnings };
@@ -372,6 +568,7 @@ function buildIdentitySnippets(config, options = {}) {
     },
     aigc: config.aigc,
     style: config.style,
+    workspace: config.workspace,
     warnings: identity.warnings,
   };
 }
@@ -391,6 +588,8 @@ function parseCliArgs(argv) {
     'no-copy-avatar',
     'clear-avatar',
     'inline-avatar',
+    'init-git',
+    'no-init-git',
     'help',
   ]);
 
@@ -486,6 +685,27 @@ async function runInteractiveInit(baseConfig, configPath) {
       next.style.defaultTheme,
     );
 
+    const wsInput = await promptLine(
+      rl,
+      '默认工作区目录 workspace（支持 ~，留空表示不固定）',
+      next.workspace.path,
+    );
+    if (!wsInput) {
+      next.workspace = { path: '', git: { enabled: false, gitignoreManaged: false } };
+    } else {
+      next.workspace.path = expandHomePath(wsInput);
+      const defaultGit = next.workspace.git.enabled ? 'Y' : 'N';
+      const gitAnswer = await promptLine(
+        rl,
+        '是否在该 workspace 初始化 Git 仓库并写入 .gitignore 忽略非代码/可重新生成资源? (y/N)',
+        defaultGit,
+      );
+      next.workspace.git.enabled = parseBoolFlag(gitAnswer, '--git-init');
+      if (!next.workspace.git.enabled) {
+        next.workspace.git.gitignoreManaged = false;
+      }
+    }
+
     return next;
   } finally {
     rl.close();
@@ -539,6 +759,24 @@ function applyFlagsToConfig(baseConfig, flags, configPath) {
   if (flags.platform !== undefined) next.style.defaultPlatform = String(flags.platform).trim();
   if (flags.theme !== undefined) next.style.defaultTheme = String(flags.theme).trim();
 
+  if (flags.workspace !== undefined) {
+    const rawWs = String(flags.workspace).trim();
+    if (!rawWs) {
+      next.workspace = { path: '', git: { enabled: false, gitignoreManaged: false } };
+    } else {
+      next.workspace.path = expandHomePath(rawWs);
+    }
+  }
+  if (flags['git-init'] !== undefined) {
+    next.workspace.git.enabled = parseBoolFlag(flags['git-init'], '--git-init');
+    if (!next.workspace.git.enabled) next.workspace.git.gitignoreManaged = false;
+  } else if (flags['init-git']) {
+    next.workspace.git.enabled = true;
+  } else if (flags['no-init-git']) {
+    next.workspace.git.enabled = false;
+    next.workspace.git.gitignoreManaged = false;
+  }
+
   return next;
 }
 
@@ -575,6 +813,9 @@ function printHelp() {
   --aigc-notes <text>          备注
   --platform <xhs|douyin|wechat|circle>
   --theme <coral|ocean|forest|amber|plum|slate>
+  --workspace <dir>            默认工作区目录（支持 ~，空串可清空）
+  --git-init <on|off>          在 workspace 初始化 Git 仓库并托管 .gitignore
+  --init-git / --no-init-git   --git-init 的布尔别名
   --inline-avatar              snippet 时把本地头像转为 base64 data URI
   --series <label>             snippet 时在 .identity-bar 右侧附加本期短标签
 `);
@@ -649,17 +890,21 @@ async function main() {
       ? applyFlagsToConfig(loaded.config, flags, configPath)
       : await runInteractiveInit(loaded.config, configPath);
 
-    const check = validateConfig(candidate);
-    if (!check.ok) {
-      console.error(JSON.stringify({ ok: false, errors: check.errors, warnings: check.warnings }, null, 2));
+    const preCheck = validateConfig(candidate);
+    if (!preCheck.ok) {
+      console.error(JSON.stringify({ ok: false, errors: preCheck.errors, warnings: preCheck.warnings }, null, 2));
       process.exit(1);
     }
 
+    const workspaceResult = setupWorkspace(candidate);
+    const check = validateConfig(candidate);
     const saved = saveConfig(candidate, configPath);
+    const warnings = [...new Set([...workspaceResult.warnings, ...check.warnings])];
     console.log(JSON.stringify({
       ok: true,
       configPath: saved.configPath,
-      warnings: check.warnings,
+      workspaceSetup: workspaceResult,
+      warnings,
       config: saved.config,
     }, null, 2));
     return;
@@ -672,12 +917,21 @@ async function main() {
 
 module.exports = {
   SCHEMA_VERSION,
+  SKILL_REPO_ROOT,
+  GITIGNORE_START_MARKER,
+  GITIGNORE_END_MARKER,
   VALID_PLATFORMS,
   VALID_THEMES,
   VALID_AIGC_MODES,
   getDefaultConfigPath,
   createDefaultConfig,
   mergeConfig,
+  expandHomePath,
+  isInsideSkillRepo,
+  buildManagedGitignoreBlock,
+  upsertManagedGitignore,
+  hasManagedGitignore,
+  setupWorkspace,
   loadConfig,
   saveConfig,
   validateConfig,

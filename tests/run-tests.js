@@ -18,6 +18,8 @@ const {
   resolveIdentity,
   buildIdentitySnippets,
   getDefaultConfigPath,
+  GITIGNORE_START_MARKER,
+  GITIGNORE_END_MARKER,
 } = require('../scripts/config');
 const { validateHtmlString, validateHtmlFile } = require('../scripts/validate-html');
 const { parseDims, parseRenderArgs, findChromeExecutable, readPngSize } = require('../scripts/render-cards');
@@ -279,8 +281,10 @@ test('e2e render smoke: renders with & without avatar/ID and detects overflow & 
     assert.equal(reportWith.domIssues.length, 0);
     assert.equal(typeof reportWith.cards[0].footerGapPx, 'number');
     assert.equal(reportWith.cards[0].footerGapPx >= 24, true);
+    assert.equal(reportWith.cards[0].footerGapPx, reportWith.cards[0].footerTop - reportWith.cards[0].contentBottom);
     assert.equal(typeof reportWith.cards[1].footerGapPx, 'number');
     assert.equal(reportWith.cards[1].footerGapPx >= 24, true);
+    assert.equal(reportWith.cards[1].footerGapPx, reportWith.cards[1].footerTop - reportWith.cards[1].contentBottom);
     const png1 = readPngSize(path.join(outWith, '01-cover.png'));
     assert.equal(png1.pixelWidth, 1080);
     assert.equal(png1.pixelHeight, 1440);
@@ -396,7 +400,7 @@ test('validate-html v0.4.1: missing stylesheet, placeholder/wrong ID, follow-car
     assert.equal(r2.ok, false);
     const e2 = r2.errors.join('\n');
     assert.match(e2, /疑似占位词/);
-    assert.match(e2, /未包含配置 ID「前端小墨」/);
+    assert.match(e2, /的 ID 与配置「前端小墨」不精确匹配/);
     assert.match(e2, /检测到 2 个 \.follow-card/);
     assert.match(e2, /必须放在最后一张卡片/);
 
@@ -422,4 +426,150 @@ test('validate-html v0.4.1: missing stylesheet, placeholder/wrong ID, follow-car
 test('base-tokens.css v0.4.1: includes mix-blend-mode multiply and lightweight .comment-cta', () => {
   assert.match(BASE_TOKENS_CSS, /\.aigc-slot\s+img\s*\{[^}]*mix-blend-mode\s*:\s*multiply/i);
   assert.match(BASE_TOKENS_CSS, /\.comment-cta\s*\{/);
+});
+
+test('config v0.4.2: workspace + git init + managed .gitignore (git check-ignore verified, idempotent, safe)', () => {
+  const dir = makeTmpDir('a2p-ws-');
+  try {
+    const cfgPath = path.join(dir, 'cfg', 'config.json');
+    const wsPath = path.join(dir, 'my-workspace');
+
+    // 1) 启用 workspace + --git-init on
+    const res1 = JSON.parse(execFileSync(process.execPath, [
+      path.join(REPO_ROOT, 'scripts/config.js'),
+      'init', '--non-interactive',
+      '--config', cfgPath,
+      '--workspace', wsPath,
+      '--git-init', 'on',
+    ], { encoding: 'utf-8' }));
+
+    assert.equal(res1.ok, true);
+    assert.equal(res1.workspaceSetup.gitInitialized, true);
+    assert.equal(res1.workspaceSetup.gitignoreUpdated, true);
+    assert.equal(res1.config.workspace.path, wsPath);
+    assert.equal(res1.config.workspace.git.enabled, true);
+    assert.equal(res1.config.workspace.git.gitignoreManaged, true);
+    assert.equal(fs.existsSync(path.join(wsPath, '.git')), true);
+    assert.equal(fs.existsSync(path.join(wsPath, '.gitignore')), true);
+
+    const checkIgnored = relPath => {
+      try {
+        execFileSync('git', ['check-ignore', '-q', '--no-index', relPath], { cwd: wsPath });
+        return true;
+      } catch (err) {
+        if (err.status === 1) return false;
+        throw err;
+      }
+    };
+
+    for (const ignored of [
+      'png/01-cover.png',
+      'post-1/png/checklist.json',
+      'html/assets/doodle.png',
+      'audit/browser-check.json',
+      'tmp/cache.txt',
+      'run.log',
+      'clip.mp4',
+      '.DS_Store',
+    ]) {
+      assert.equal(checkIgnored(ignored), true, `应被忽略: ${ignored}`);
+    }
+
+    for (const kept of [
+      'html/cards.html',
+      'html/base-tokens.css',
+      'outline.md',
+      'publish.md',
+      'html/assets/icon.svg',
+      'scripts/helper.js',
+      'meta.json',
+    ]) {
+      assert.equal(checkIgnored(kept), false, `不应被忽略: ${kept}`);
+    }
+
+    // 2) 幂等性：保留用户自定义规则且不重复追加受管块，不重建已有 .git
+    const giPath = path.join(wsPath, '.gitignore');
+    const customRule = 'private-notes/\n';
+    fs.writeFileSync(giPath, customRule + fs.readFileSync(giPath, 'utf-8'), 'utf-8');
+    const res2 = JSON.parse(execFileSync(process.execPath, [
+      path.join(REPO_ROOT, 'scripts/config.js'),
+      'init', '--non-interactive',
+      '--config', cfgPath,
+      '--workspace', wsPath,
+      '--init-git',
+    ], { encoding: 'utf-8' }));
+    assert.equal(res2.workspaceSetup.gitInitialized, false);
+    const giContent = fs.readFileSync(giPath, 'utf-8');
+    assert.equal(giContent.includes('private-notes/'), true);
+    assert.equal(giContent.split(GITIGNORE_START_MARKER).length - 1, 1);
+    assert.equal(giContent.split(GITIGNORE_END_MARKER).length - 1, 1);
+
+    // 3) validate 透传并通过；snippet 透传 workspace
+    const valOut = JSON.parse(execFileSync(process.execPath, [
+      path.join(REPO_ROOT, 'scripts/config.js'),
+      'validate', '--config', cfgPath,
+    ], { encoding: 'utf-8' }));
+    assert.equal(valOut.ok, true);
+    assert.equal(valOut.warnings.length, 0);
+    const snipOut = JSON.parse(execFileSync(process.execPath, [
+      path.join(REPO_ROOT, 'scripts/config.js'),
+      'snippet', '--config', cfgPath,
+    ], { encoding: 'utf-8' }));
+    assert.equal(snipOut.workspace.path, wsPath);
+
+    // 4) --git-init off 创建目录但不建 .git / .gitignore
+    const wsNoGit = path.join(dir, 'ws-no-git');
+    const cfgNoGit = path.join(dir, 'cfg-nogit', 'config.json');
+    const resNoGit = JSON.parse(execFileSync(process.execPath, [
+      path.join(REPO_ROOT, 'scripts/config.js'),
+      'init', '--non-interactive',
+      '--config', cfgNoGit,
+      '--workspace', wsNoGit,
+      '--git-init', 'off',
+    ], { encoding: 'utf-8' }));
+    assert.equal(fs.existsSync(wsNoGit), true);
+    assert.equal(fs.existsSync(path.join(wsNoGit, '.git')), false);
+    assert.equal(fs.existsSync(path.join(wsNoGit, '.gitignore')), false);
+    assert.equal(resNoGit.config.workspace.git.enabled, false);
+
+    // 5) 安全边界：误设 workspace 在 Skill 仓库内时拒绝自动 git init / 覆写 .gitignore
+    const cfgBadWs = path.join(dir, 'cfg-bad', 'config.json');
+    const insideRepo = path.join(REPO_ROOT, 'temp-unsafe-ws-should-not-exist');
+    const resBad = JSON.parse(execFileSync(process.execPath, [
+      path.join(REPO_ROOT, 'scripts/config.js'),
+      'init', '--non-interactive',
+      '--config', cfgBadWs,
+      '--workspace', insideRepo,
+      '--git-init', 'on',
+    ], { encoding: 'utf-8' }));
+    assert.equal(resBad.workspaceSetup.skippedInsideRepo, true);
+    assert.equal(fs.existsSync(insideRepo), false);
+    assert.match(resBad.warnings.join('\n'), /拒绝在 Skill 仓库目录内/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('validate-html v0.4.2: exact ID match on identity-bar & follow-card, and commentCta required on tail card', () => {
+  const cfg = createDefaultConfig();
+  cfg.profile.id = '前端小墨';
+  cfg.commentCta.enabled = true;
+  cfg.followCta.enabled = true;
+
+  const forgedHtml = `<!DOCTYPE html><html><head><style>${BASE_TOKENS_CSS}</style></head><body>
+    <div class="card" id="c1" data-name="01-cover">
+      <header class="identity-bar"><span class="identity-name">前端小墨二号</span></header>
+    </div>
+    <div class="card" id="c2" data-name="02-ending">
+      <header class="identity-bar"><span class="identity-name">前端小墨</span></header>
+      <section class="follow-card"><div class="follow-card-name">前端小墨二号</div></section>
+    </div>
+  </body></html>`;
+
+  const res = validateHtmlString(forgedHtml, { config: cfg });
+  assert.equal(res.ok, false);
+  const errs = res.errors.join('\n');
+  assert.match(errs, /\.identity-bar 的 ID 与配置「前端小墨」不精确匹配: 01-cover/);
+  assert.match(errs, /\.follow-card 的 ID 与配置「前端小墨」不精确匹配/);
+  assert.match(errs, /缺少 \.comment-cta/);
 });

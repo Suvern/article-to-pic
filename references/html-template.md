@@ -1,4 +1,4 @@
-# Step 5 — HTML/CSS 编写指导（v0.4.1）
+# Step 5 — HTML/CSS 编写指导（v0.4.2）
 
 > 卡片本体 **100% 必须由 HTML/CSS 渲染并截图**。
 > 所有期次必须沿用 [`references/design-system.md`](design-system.md) 与 [`templates/base-tokens.css`](../templates/base-tokens.css) 的统一视觉骨架，只按期切换 **主题色 Token** 与 **局部 AIGC 元素**。
@@ -53,8 +53,8 @@
   <h1 class="cover-title">前端如何使用 <span class="hl">SSE</span>？</h1>
   <p class="cover-subtitle">从 EventSource 握手到断线重连的完整实践</p>
 
-  <!-- 局部 AIGC 小插画（无文字，占比 ≤ 50%） -->
-  <div class="aigc-slot" style="height: 460px; margin-top: 24px;">
+  <!-- 局部 AIGC 小插画（无文字，占比 ≤ 50%；is-blend 配合 multiply 融纸） -->
+  <div class="aigc-slot is-blend" style="height: 460px; margin-top: 24px;">
     <img src="assets/cover-doodle.png" alt="SSE 单向推送概念小插画" />
   </div>
 

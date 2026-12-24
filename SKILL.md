@@ -2,7 +2,7 @@
 name: article-to-pic
 description: Generate vertical image cards for 小红书/抖音/微信图文/朋友圈 from articles or topics (公众号/掘金/CSDN/blogs/markdown/主题). ALWAYS renders cards via HTML/CSS + headless browser screenshots (never full-card AI generation) with a unified warm-paper visual skeleton, customizable theme color tokens, optional local AIGC spot illustrations, decoupled user init config (avatar, ID, comment CTA, follow CTA, AIGC mode), and publish copy pack. Use when user says "文章转图片", "长文做图文笔记", "公众号文章发小红书", "博客转图文卡", "做小红书图文", or wants to initialize account config ("init", "配置头像", "配置 ID").
 metadata:
-  version: 0.4.1
+  version: 0.4.2
   openclaw:
     homepage: local://article-to-pic
 ---
@@ -51,7 +51,7 @@ flowchart TD
 
 | 步骤 | 产物 | 说明与参考 |
 |---|---|---|
-| **0. init**（首次/按需） | 用户目录 `config.json` | 配置头像、ID、评论引导开关/文案、引导关注开关/文案、AIGC 模式 → [`references/init-config.md`](references/init-config.md) |
+| **0. init**（首次/按需） | 用户目录 `config.json`（及可选 `workspace` 目录） | 配置头像、ID、评论引导开关/文案、引导关注开关/文案、AIGC 模式、可选默认 `workspace` 与 Git 仓库/`.gitignore` 托管 → [`references/init-config.md`](references/init-config.md) |
 | **1. 获取内容** | `source.md` | URL / 本地 MD / 主题提纲整理 → [`references/source-acquisition.md`](references/source-acquisition.md) |
 | **2. 自然分段** | `segments.md` | 二段式语义切分（S1..SN） → [`references/segmentation.md`](references/segmentation.md) |
 | **3. 内容分析** | `analysis.md` | 提炼要点、匹配主题色 token、评估互动点 → [`references/analysis-framework.md`](references/analysis-framework.md) |
@@ -113,10 +113,10 @@ node scripts/config.js snippet --inline-avatar --series "<本期短标签>"
 ## 快速开始
 
 ```bash
-# 0. 首次初始化用户配置（配置存在 Skill 目录外，升级不覆盖）
+# 0. 首次初始化用户配置（配置存在 Skill 目录外，升级不覆盖；可选设置默认 workspace 并自动 git init + .gitignore）
 node scripts/config.js init
 # 或非交互式：
-# node scripts/config.js init --non-interactive --id "前端小墨" --avatar "/path/to/avatar.png" --comment-cta on --follow-cta on --aigc-mode native --theme ocean
+# node scripts/config.js init --non-interactive --id "前端小墨" --avatar "/path/to/avatar.png" --comment-cta on --follow-cta on --aigc-mode native --theme ocean --workspace "~/notes/xhs-cards" --git-init on
 
 # 1. 创建当期工作目录（macOS / Linux）
 mkdir -p my-article-pic/html/assets my-article-pic/png
@@ -166,6 +166,7 @@ node scripts/render-cards.js my-article-pic/html/cards.html --out my-article-pic
 
 ## 版本记录
 
+- **0.4.2** — `init` 新增可选 `workspace` 默认工作区目录与可选 `git init` + 受管 `.gitignore`（默认忽略 `png/`、`audit/`、`tmp/`、位图/媒体等可重新生成或二进制资源，保留 HTML/CSS/JS/MD/JSON/SVG，拒绝覆写 Skill 仓库自身 `.gitignore`）；`validate-html.js` 补齐 `commentCta.enabled` 尾卡 `.comment-cta` 必检、`.identity-bar` 与 `.follow-card` 精确 ID 匹配；`render-cards.js` 净空指标改为同源取整消除 1px 舍入误差；示例统一使用 `.aigc-slot.is-blend` 并优化 AIGC prompt 模板短语。
 - **0.4.1** — 基于首轮《前端如何使用 SSE》试产验收定向修复：`render-cards.js` 检测到静态 error 或任何 `domIssues` 默认返回非零退出码（新增 `--allow-issues` 调试开关）；净空阈值对齐 `footerGapPx < 24` 并在 `checklist.json` 输出 `footerGapPx`/`contentBottom`/`footerTop`；`validate-html.js` 补齐外链 CSS 存在性、`.identity-bar` 实值/占位词、`.follow-card` 数量与尾卡位置、`<style>` 块正文字号 `< 32px` 与标题半角标点提醒；`base-tokens.css` 新增 `.aigc-slot img { mix-blend-mode: multiply; }` 与轻量 `.comment-cta`；统一 `commentCta` 尾卡+`publish.md` 规则；对齐 `.identity-bar` 高度（`104px`）、隔离 `--config` 示例、`native` 生图落盘与无原生能力降级规范。
 - **0.4.0** — 新增解耦式 `init` 配置（头像/ID/评论区引导/引导关注/AIGC 模式）、每卡顶部头像+ID 栏与尾卡关注卡片及优雅降级；强化「100% HTML+截图、严禁 AI 整卡生图」红线；建立统一视觉骨架（`design-system.md` + `base-tokens.css`）+ 主题色 token 机制；新增零依赖校验/渲染脚本与单元测试；修复所有死链、冲突规则、跨平台路径与脚本 bug；补齐 `publish.md` 发布文案包规范；新增 `AGENTS.md` 护栏。
 - **0.3.0** — 移除固定整卡内容模板，支持按分镜灵活布局与领域化视觉组件。

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// article-to-pic HTML → PNG 渲染与 DOM 自检脚本（v0.4.1）
+// article-to-pic HTML → PNG 渲染与 DOM 自检脚本（v0.4.2）
 // 支持引擎自动回退：puppeteer → playwright → 零依赖 Chrome CDP（Node 22+ 内置 WebSocket）
 // 用法：node scripts/render-cards.js <cards.html> [--out <dir>] [--platform xhs|douyin|wechat|circle] [--size WxH] [--scale N] [--config <path> | --use-default-config] [--check-only] [--strict] [--allow-issues] [--engine auto|puppeteer|playwright|cdp]
 
@@ -206,7 +206,7 @@ function buildMeasureCardScript(index) {
     const clientW = Math.ceil(card.clientWidth);
 
     const footerEl = card.querySelector('.card-footer, .tag, .page-num');
-    const footerTop = footerEl ? footerEl.getBoundingClientRect().top - rect.top : clientH - 34;
+    const footerTopRaw = footerEl ? footerEl.getBoundingClientRect().top - rect.top : clientH - 34;
 
     const issues = [];
     if (scrollH > clientH + 2) {
@@ -217,6 +217,7 @@ function buildMeasureCardScript(index) {
     }
 
     // 检查最后一个非 footer 元素与页码栏的净空（design-system 要求 ≥ 24px）
+    // 同源取整：先 round 两个边界值再求差，保证 footerGapPx === footerTop - contentBottom（无 1px 舍入误差）
     const nonFooterChildren = [...card.children].filter(el => {
       if (el.matches('.card-footer, .tag, .page-num')) return false;
       const st = getComputedStyle(el);
@@ -224,15 +225,17 @@ function buildMeasureCardScript(index) {
       if (st.display === 'none' || st.visibility === 'hidden') return false;
       return true;
     });
-    const contentBottom = nonFooterChildren.length > 0
+    const contentBottomRaw = nonFooterChildren.length > 0
       ? Math.max(...nonFooterChildren.map(el => el.getBoundingClientRect().bottom - rect.top))
       : 0;
-    const footerGapPx = Math.round(footerTop - contentBottom);
+    const footerTop = Math.round(footerTopRaw);
+    const contentBottom = Math.round(contentBottomRaw);
+    const footerGapPx = footerTop - contentBottom;
     if (nonFooterChildren.length > 0 && footerEl) {
       if (contentBottom > footerTop) {
-        issues.push({ type: 'footer-overlap', message: '内容覆盖页码栏: contentBottom=' + Math.round(contentBottom) + ' > footerTop=' + Math.round(footerTop) + ' (footerGapPx=' + footerGapPx + ')' });
+        issues.push({ type: 'footer-overlap', message: '内容覆盖页码栏: contentBottom=' + contentBottom + ' > footerTop=' + footerTop + ' (footerGapPx=' + footerGapPx + ')' });
       } else if (footerGapPx < 24) {
-        issues.push({ type: 'footer-gap-tight', message: '内容距页码栏净空不足 24px: footerGapPx=' + footerGapPx + 'px (contentBottom=' + Math.round(contentBottom) + ', footerTop=' + Math.round(footerTop) + ')' });
+        issues.push({ type: 'footer-gap-tight', message: '内容距页码栏净空不足 24px: footerGapPx=' + footerGapPx + 'px (contentBottom=' + contentBottom + ', footerTop=' + footerTop + ')' });
       }
     }
 
@@ -259,8 +262,8 @@ function buildMeasureCardScript(index) {
       height: Math.round(rect.height),
       scrollHeight: scrollH,
       scrollWidth: scrollW,
-      contentBottom: Math.round(contentBottom),
-      footerTop: Math.round(footerTop),
+      contentBottom,
+      footerTop,
       footerGapPx,
       issues,
     };

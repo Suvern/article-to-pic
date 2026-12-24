@@ -1,4 +1,4 @@
-# 视觉素材与局部 AIGC 策略（v0.4.1）
+# 视觉素材与局部 AIGC 策略（v0.4.2）
 
 ## 硬红线
 
@@ -35,13 +35,15 @@ node scripts/config.js show
 ## 局部 AIGC Prompt 模板
 
 ```text
-Clean minimalist flat doodle / spot illustration, no text, no letters, no words, no numbers, no Chinese characters, no speech bubbles with text.
+Clean minimalist flat doodle / spot illustration, no numbers, no text, no letters, no words, no Chinese characters, no speech bubbles with text.
 
 Subject: <单一具体的形象/隐喻，例如：一个简洁的快递小信使沿着蓝白虚线向小屏幕递送纸飞机信件>.
 Color palette: warm cream paper friendly, accent <本期主题色名称与 hex>, soft charcoal linework (#22201D).
 Background: transparent background or solid flat #F7F3EC warm cream paper (fallback solid pure #FFFFFF; CSS applies mix-blend-mode: multiply so white merges seamlessly into paper).
 Composition: centered single spot object with generous margin.
 ```
+
+> **融纸微调小提示**：白底插画推荐使用 `<div class="aigc-slot is-blend">`。若个别生成图的底色偏极浅灰白（例如 `#FCFCFC`）导致正片叠底后仍有极淡方框，可给该 `<img>` 加 `style="filter: brightness(1.01);"` 或轻微提高对比度让底色彻底归白融纸。
 
 ### 明确条款
 
@@ -55,7 +57,7 @@ Chromium 通过 `file://` 打开 `html/cards.html` 时，跨目录绝对路径�
 1. **用户头像**：托管在 `<config-dir>/assets/avatar.*`，优先用 `node scripts/config.js snippet --config "<config-path>" --inline-avatar` 转为 `data:image/...;base64,...` 内联，任何机器/路径都能稳定出图（跨机迁移配置后需重绑头像）。
 2. **当期插画 / 截图 / SVG**：统一放在 `<work-dir>/html/assets/` 下，HTML 用相对路径引用：
    ```html
-   <div class="aigc-slot">
+   <div class="aigc-slot is-blend">
      <img src="assets/cover-doodle.png" alt="概念小插画" />
    </div>
    ```

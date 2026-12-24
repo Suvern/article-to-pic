@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// article-to-pic 静态 HTML 校验器（v0.4.1，无需浏览器）
+// article-to-pic 静态 HTML 校验器（v0.4.2，无需浏览器）
 // 用法：node scripts/validate-html.js <cards.html> [--config <path> | --use-default-config] [--strict]
 
 const fs = require('fs');
@@ -351,17 +351,45 @@ function validateHtmlString(html, options = {}) {
         const wrongIdCards = cards.filter(c => {
           const bars = extractElementsByClass(c.html, 'identity-bar');
           if (bars.length === 0) return false;
-          const barText = stripTags(bars[0].html);
-          return !barText.includes(expectedId);
+          const nameEls = extractElementsByClass(bars[0].html, 'identity-name');
+          if (nameEls.length > 0) {
+            const actualName = stripTags(nameEls[0].html).replace(/^@+/, '').trim();
+            return actualName !== expectedId;
+          }
+          const barText = stripTags(bars[0].html).replace(/^@+/, '').trim();
+          return barText !== expectedId;
         });
         if (wrongIdCards.length > 0) {
-          errors.push(`以下卡片 .identity-bar 未包含配置 ID「${expectedId}」: ${wrongIdCards.map(c => c.name || c.id).join(', ')}`);
+          errors.push(`以下卡片 .identity-bar 的 ID 与配置「${expectedId}」不精确匹配: ${wrongIdCards.map(c => c.name || c.id).join(', ')}`);
+        }
+
+        // .follow-card 若存在且配置了 ID，也必须精确匹配 .follow-card-name
+        const wrongFollowCards = allFollowCards.filter(fc => {
+          const nameEls = extractElementsByClass(fc.html, 'follow-card-name');
+          if (nameEls.length > 0) {
+            const actualName = stripTags(nameEls[0].html).replace(/^@+/, '').trim();
+            return actualName !== expectedId;
+          }
+          const fcText = stripTags(fc.html);
+          return !fcText.split(/\s+/).some(tok => tok.replace(/^@+/, '') === expectedId);
+        });
+        if (wrongFollowCards.length > 0) {
+          errors.push(`.follow-card 的 ID 与配置「${expectedId}」不精确匹配`);
         }
       }
     } else {
       const strayBar = cards.filter(c => /class\s*=\s*["'][^"']*\bidentity-bar\b/i.test(c.html));
       if (strayBar.length > 0) {
         warnings.push(`未配置头像和 ID，但以下卡片仍含 .identity-bar（可能留空占位）: ${strayBar.map(c => c.name || c.id).join(', ')}`);
+      }
+    }
+
+    if (options.config.commentCta?.enabled && cards.length > 0) {
+      const lastCard = cards[cards.length - 1];
+      const hasLightCta = /class\s*=\s*["'][^"']*\bcomment-cta\b/i.test(lastCard.html);
+      const hasLegacyCta = /class\s*=\s*["'][^"']*\bcomment-cta-box\b/i.test(lastCard.html);
+      if (!hasLightCta && !hasLegacyCta) {
+        errors.push(`配置已开启 commentCta.enabled，但尾卡（${lastCard.name || lastCard.id}）缺少 .comment-cta`);
       }
     }
 

@@ -1,4 +1,4 @@
-# `init` 初始化与用户配置说明（v0.4.1）
+# `init` 初始化与用户配置说明（v0.4.2）
 
 ## 为什么需要 `init`
 
@@ -65,6 +65,13 @@
     "defaultPlatform": "xhs",
     "defaultTheme": "coral"
   },
+  "workspace": {
+    "path": "/Users/<name>/notes/xhs-cards",
+    "git": {
+      "enabled": true,
+      "gitignoreManaged": true
+    }
+  },
   "updatedAt": "2026-12-24T08:00:00.000Z"
 }
 ```
@@ -92,6 +99,19 @@
 | `aigc.notes` | string | `""` | 其他备注（如画风补充偏好） |
 | `style.defaultPlatform` | enum | `"xhs"` | `xhs` / `douyin` / `wechat` / `circle` |
 | `style.defaultTheme` | enum | `"coral"` | `coral` / `ocean` / `forest` / `amber` / `plum` / `slate` |
+| `workspace.path` | string | `""` | 可选默认工作区目录（支持 `~` 展开；留空表示按当期目录运行） |
+| `workspace.git.enabled` | boolean | `false` | 是否在 `workspace.path` 自动执行 `git init`（已存在 `.git` 则跳过）并维护受管 `.gitignore` 区块 |
+| `workspace.git.gitignoreManaged` | boolean | `false` | 是否已写入 `# >>> article-to-pic generated artifacts >>>` 受管 `.gitignore` 区块 |
+
+### `workspace` 与 `.gitignore` 规则
+
+当用户指定 `workspace.path` 且开启 `--git-init on`（交互式默认 `N`）时：
+
+- 自动创建目录；若 `<workspace>/.git` 不存在则执行 `git init`（已有仓库保留原历史）。
+- 幂等更新 `<workspace>/.gitignore` 的受管区块（保留用户已有规则）：
+  - **忽略**：`**/png/`、`**/audit/`、`**/tmp/`、`*.tmp`、`*.temp`、`*.log`、位图与音视频/压缩包（`*.png` / `*.jpg` / `*.jpeg` / `*.webp` / `*.gif` / `*.avif` / `*.bmp` / `*.ico` / `*.tiff` / `*.tif` / `*.psd` / `*.mp4` / `*.mov` / `*.webm` / `*.mp3` / `*.wav` / `*.m4a` / `*.pdf` / `*.zip` / `*.tar` / `*.tar.gz`）、`node_modules/`、`.DS_Store`、`Thumbs.db`、`Desktop.ini`。
+  - **保留**：`*.md` / `*.html` / `*.css` / `*.js` / `*.json`（除 `png/`、`audit/`）/ `*.svg` 等代码与文稿，HTML 可随时重新渲染出 PNG；如需跟踪特定非代码素材，可在受管区块外自行添加 `!` 规则。
+- **安全边界**：若 `workspace.path` 误设在 Skill 仓库根目录内，脚本会发出明确警告并**拒绝**自动执行 `git init` 或覆写 `.gitignore`。
 
 ## 常用命令（[`scripts/config.js`](../scripts/config.js)）
 
@@ -122,7 +142,9 @@ node scripts/config.js init --non-interactive \
   --follow-text "关注我，持续拆解前端硬核实战" \
   --aigc-mode native \
   --platform xhs \
-  --theme ocean
+  --theme ocean \
+  --workspace "~/notes/xhs-cards" \
+  --git-init on
 
 # 使用外部生图 API / 命令
 node scripts/config.js init --non-interactive \
@@ -179,6 +201,7 @@ node scripts/config.js reset
    - 引导关注开关（默认关）及可选文案（如开启，默认显示头像 + ID 关注尾卡）
    - AIGC 生图方式：`native`（当前 Agent/模型自带生图） / `external`（外部 API 或 CLI，需补充命令或 URL + 环境变量名） / `none`（仅用 CSS/SVG/真实素材）
    - 默认平台与默认主题色（可选，默认 `xhs` + `coral`）
+   - 默认 `workspace` 工作区目录（可选，支持 `~`）及是否初始化 Git 仓库并托管 `.gitignore`（默认关闭 `N`）
 2. 执行 `node scripts/config.js init --non-interactive ...` 写入用户配置目录。
 3. 执行 `node scripts/config.js validate` 并向用户回显配置文件绝对路径与关键项摘要。
 4. 若某次图文制作未配置任何项，直接按「优雅降级」继续生成，不要阻塞用户。
