@@ -1,0 +1,34 @@
+{
+  "name": "article-to-pic",
+  "version": "0.4.2",
+  "description": "将任意长文或主题转为小红书/抖音/微信图文/朋友圈竖图卡片的 Agent Skill（100% HTML/CSS + 无头浏览器截图）",
+  "license": "MIT",
+  "bin": {
+    "article-to-pic": "bin/install.js"
+  },
+  "files": [
+    "bin/",
+    "SKILL.md",
+    "AGENTS.md",
+    "LICENSE",
+    "README.md",
+    "references/",
+    "scripts/",
+    "templates/"
+  ],
+  "scripts": {
+    "test": "node tests/run-tests.js",
+    "install-skill": "node bin/install.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Suvern/article-to-pic.git"
+  },
+  "homepage": "https://github.com/Suvern/article-to-pic#readme",
+  "bugs": {
+    "url": "https://github.com/Suvern/article-to-pic/issues"
+  }
+}

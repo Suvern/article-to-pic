@@ -440,10 +440,13 @@ function parseCli(argv) {
   let configPath = '';
   let strict = false;
   let useDefaultConfig = false;
+  let help = false;
 
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
-    if (token === '--config' && i + 1 < argv.length) {
+    if (token === '-h' || token === '--help') {
+      help = true;
+    } else if (token === '--config' && i + 1 < argv.length) {
       configPath = argv[i + 1];
       i += 1;
     } else if (token.startsWith('--config=')) {
@@ -456,11 +459,15 @@ function parseCli(argv) {
       htmlPath = token;
     }
   }
-  return { htmlPath, configPath, strict, useDefaultConfig };
+  return { htmlPath, configPath, strict, useDefaultConfig, help };
 }
 
 function main() {
-  const { htmlPath, configPath, strict, useDefaultConfig } = parseCli(process.argv.slice(2));
+  const { htmlPath, configPath, strict, useDefaultConfig, help } = parseCli(process.argv.slice(2));
+  if (help) {
+    console.log('用法：node scripts/validate-html.js <cards.html> [--config <path> | --use-default-config] [--strict]');
+    return;
+  }
   if (!htmlPath) {
     console.error('用法：node scripts/validate-html.js <cards.html> [--config <path> | --use-default-config] [--strict]');
     process.exit(1);

@@ -33,18 +33,70 @@
 | React 19 新特性速览（6 张） | `ocean` | [掘金](https://juejin.cn/post/7445112318694146085) | [source.md](example/1/source.md) | [![React 19](assets/example-1-preview.png)](assets/example-1-preview.png) |
 | 美拉德反应科普（6 张） | `amber` | [维基百科](https://zh.wikipedia.org/wiki/%E7%BE%8E%E6%8B%89%E5%BE%B7%E5%8F%8D%E5%BA%94) | [source.md](example/2/source.md) | [![美拉德反应](assets/example-2-preview.png)](assets/example-2-preview.png) |
 
-## 安装与初始化
+## 一行命令安装与初始化
+
+### 方式一：`npx` 安装脚本（推荐，零依赖、支持多 Agent 与幂等升级）
+
+默认安装到通用目录 `~/.agents/skills/article-to-pic`，并自动检测本机已存在的 Agent 目录（`~/.claude`、`~/.codex`、`~/.gemini`、`~/.gemini/config`、`~/.cursor`）。
 
 ```bash
-# 1. 初始化你的账号配置（保存在用户目录，升级 Skill 不会覆盖）
-node scripts/config.js init
+# 自动检测本机 Agent + 通用 ~/.agents/skills
+npx --yes github:Suvern/article-to-pic
 
-# 2. 查看配置路径与状态
-node scripts/config.js path
-node scripts/config.js show
+# 安装到全部受支持的 Agent 目录
+npx --yes github:Suvern/article-to-pic --all
+
+# 指定目标 Agent 安装
+npx --yes github:Suvern/article-to-pic --agents claude,codex,gemini,antigravity,cursor,agents
+
+# 安装到指定精确目录 / 仅预览
+npx --yes github:Suvern/article-to-pic --dir /path/to/article-to-pic
+npx --yes github:Suvern/article-to-pic --dry-run
 ```
 
-配置字段与非交互模式详见 [`references/init-config.md`](references/init-config.md)。
+> 私有仓库说明：需先配置本机 Git 凭据（如 `gh auth login` 配套 `gh auth git-credential`），或克隆后在仓库目录执行 `node bin/install.js`。
+>
+> 升级 / 重新安装：重复执行上述命令即可，脚本以临时目录切换方式幂等覆盖 Skill 运行文件，**绝不会修改或覆盖 `~/.config/article-to-pic/`**（或 Windows `%APPDATA%\article-to-pic\`）中的 `config.json` 与托管头像。
+
+### 方式二：`npx skills`（兼容 `skills.sh` 规范）
+
+本仓库根目录提供标准 `SKILL.md`，也可通过 `npx skills` 发现与安装（私有仓库需已配置 Git 凭据，或先克隆后对本地目录 `.` 执行）：
+
+```bash
+# 查看仓库中的 Skill
+npx skills add Suvern/article-to-pic --list
+
+# 全局安装到多个 Agent（--copy 为复制而非软链）
+npx skills add Suvern/article-to-pic -g -a claude-code codex gemini-cli antigravity cursor --copy
+```
+
+> 区别提示：在 `npx skills` 中，`codex`、`gemini-cli`、`cursor` 默认映射到通用目录 `~/.agents/skills/`，`claude-code` 映射到 `~/.claude/skills/`，`antigravity` 映射到 `~/.gemini/config/skills/`。如果你希望 `~/.codex/skills/`、`~/.gemini/skills/` 或 `~/.cursor/skills/` 也保留独立完整副本，推荐使用上面的 **方式一**（`npx --yes github:Suvern/article-to-pic`）。
+
+### 支持的 Agent 目录映射
+
+| `--agents` 参数 | 别名 | 目标目录 |
+| --- | --- | --- |
+| `agents` | `universal` | `~/.agents/skills/article-to-pic` |
+| `claude` | `claude-code` | `~/.claude/skills/article-to-pic` |
+| `codex` | - | `~/.codex/skills/article-to-pic` |
+| `gemini` | `gemini-cli` | `~/.gemini/skills/article-to-pic` |
+| `antigravity` | `agy` | `~/.gemini/config/skills/article-to-pic` |
+| `cursor` | - | `~/.cursor/skills/article-to-pic` |
+
+安装脚本仅复制运行必需文件：`SKILL.md`、`AGENTS.md`、`LICENSE`、`references/`、`scripts/`、`templates/`（自动排除 `.git`、`node_modules`、`.DS_Store`、`Thumbs.db` 以及 `example/`、`tests/`、`assets/` 等非运行目录），并保持相对文档链接完整。其他环境变量：`ARTICLE_TO_PIC_INSTALL_DIR`（自定义精确安装目录）、`ARTICLE_TO_PIC_REPO`、`ARTICLE_TO_PIC_REF`。
+
+### 安装后首次初始化
+
+```bash
+# 1. 初始化你的账号配置与可选默认 workspace（保存在用户目录，升级 Skill 不会覆盖）
+node <skill-dir>/scripts/config.js init
+
+# 2. 查看配置路径与状态
+node <skill-dir>/scripts/config.js path
+node <skill-dir>/scripts/config.js show
+```
+
+（若就在仓库目录内使用，可直接运行 `node scripts/config.js init`。）配置字段与非交互模式详见 [`references/init-config.md`](references/init-config.md)。
 
 ## 工作流
 
@@ -87,6 +139,8 @@ node scripts/render-cards.js <work-dir>/html/cards.html --out <work-dir>/png --p
 
 ```text
 article-to-pic/
+├── package.json        # npx 一键安装入口配置（零依赖）
+├── bin/                # 多 Agent npx 安装脚本（install.js）
 ├── AGENTS.md           # 仓库护栏规范
 ├── SKILL.md            # Skill 主入口说明
 ├── scripts/            # 解耦配置、静态校验、多引擎渲染脚本

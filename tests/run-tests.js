@@ -23,6 +23,7 @@ const {
 } = require('../scripts/config');
 const { validateHtmlString, validateHtmlFile } = require('../scripts/validate-html');
 const { parseDims, parseRenderArgs, findChromeExecutable, readPngSize } = require('../scripts/render-cards');
+const { REQUIRED_ENTRIES } = require('../bin/install');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const BASE_TOKENS_CSS = fs.readFileSync(path.join(REPO_ROOT, 'templates/base-tokens.css'), 'utf-8');
@@ -572,4 +573,78 @@ test('validate-html v0.4.2: exact ID match on identity-bar & follow-card, and co
   assert.match(errs, /\.identity-bar 的 ID 与配置「前端小墨」不精确匹配: 01-cover/);
   assert.match(errs, /\.follow-card 的 ID 与配置「前端小墨」不精确匹配/);
   assert.match(errs, /缺少 \.comment-cta/);
+});
+
+test('installer: dry-run, auto-detect, custom dir, runtime completeness, and config preservation', () => {
+  const dir = makeTmpDir('a2p-install-');
+  const fakeHome = path.join(dir, 'home');
+  const env = { ...process.env, HOME: fakeHome };
+  delete env.XDG_CONFIG_HOME;
+  delete env.ARTICLE_TO_PIC_CONFIG;
+  delete env.ARTICLE_TO_PIC_INSTALL_DIR;
+
+  try {
+    fs.mkdirSync(path.join(fakeHome, '.claude'), { recursive: true });
+    fs.mkdirSync(path.join(fakeHome, '.cursor'), { recursive: true });
+
+    const installBin = path.join(REPO_ROOT, 'bin/install.js');
+
+    // 1) --help 退出 0
+    const helpOut = execFileSync(process.execPath, [installBin, '--help'], { encoding: 'utf-8', env });
+    assert.match(helpOut, /npx --yes github:Suvern\/article-to-pic/);
+
+    // 2) --dry-run 不落盘且正确自动检测 agents + claude + cursor
+    const dryOut = execFileSync(process.execPath, [installBin, '--dry-run'], { encoding: 'utf-8', env });
+    assert.match(dryOut, /目标位置: agents, claude, cursor/);
+    assert.equal(fs.existsSync(path.join(fakeHome, '.agents/skills/article-to-pic')), false);
+
+    // 3) 预置用户配置，验证安装与覆盖升级均绝不修改
+    const cfgDir = path.join(fakeHome, '.config/article-to-pic');
+    const cfgFile = path.join(cfgDir, 'config.json');
+    fs.mkdirSync(cfgDir, { recursive: true });
+    const sentinel = JSON.stringify({ sentinel: 'do-not-touch', updatedAt: 'keep-me' });
+    fs.writeFileSync(cfgFile, sentinel, 'utf-8');
+
+    // 4) 实际安装到自动检测目录，验证包含运行必需条目且不含 example/tests/assets
+    const runOut = execFileSync(process.execPath, [installBin], { encoding: 'utf-8', env });
+    assert.match(runOut, /保留既有用户配置与资产/);
+    const installed = path.join(fakeHome, '.agents/skills/article-to-pic');
+    for (const entry of REQUIRED_ENTRIES) {
+      assert.equal(fs.existsSync(path.join(installed, entry)), true, `缺少运行条目: ${entry}`);
+    }
+    assert.equal(fs.existsSync(path.join(installed, 'example')), false);
+    assert.equal(fs.existsSync(path.join(installed, 'tests')), false);
+    assert.equal(fs.existsSync(path.join(installed, 'assets')), false);
+    assert.equal(fs.existsSync(path.join(fakeHome, '.claude/skills/article-to-pic/SKILL.md')), true);
+    assert.equal(fs.existsSync(path.join(fakeHome, '.cursor/skills/article-to-pic/SKILL.md')), true);
+    assert.equal(fs.existsSync(path.join(fakeHome, '.codex/skills/article-to-pic')), false);
+
+    // 5) 在安装后的目录直接运行核心脚本
+    const cfgPathOut = execFileSync(process.execPath, [path.join(installed, 'scripts/config.js'), 'path'], { encoding: 'utf-8', env }).trim();
+    assert.equal(cfgPathOut, cfgFile);
+    execFileSync(process.execPath, [path.join(installed, 'scripts/validate-html.js'), '--help'], { encoding: 'utf-8', env });
+    execFileSync(process.execPath, [path.join(installed, 'scripts/render-cards.js'), '--help'], { encoding: 'utf-8', env });
+
+    // 6) 再次覆盖安装到自定义 --dir（先放脏文件确认被原子替换）且用户配置仍未变
+    const customDir = path.join(dir, 'custom-skill');
+    fs.mkdirSync(customDir, { recursive: true });
+    fs.writeFileSync(path.join(customDir, 'stale-file.txt'), 'old', 'utf-8');
+    execFileSync(process.execPath, [installBin, '--dir', customDir], { encoding: 'utf-8', env });
+    assert.equal(fs.existsSync(path.join(customDir, 'stale-file.txt')), false);
+    assert.equal(fs.existsSync(path.join(customDir, 'SKILL.md')), true);
+
+    // 重复覆盖默认目录，验证哨兵配置完好
+    execFileSync(process.execPath, [installBin, '--all'], { encoding: 'utf-8', env });
+    assert.equal(fs.existsSync(path.join(fakeHome, '.codex/skills/article-to-pic/SKILL.md')), true);
+    assert.equal(fs.existsSync(path.join(fakeHome, '.gemini/skills/article-to-pic/SKILL.md')), true);
+    assert.equal(fs.existsSync(path.join(fakeHome, '.gemini/config/skills/article-to-pic/SKILL.md')), true);
+    assert.equal(fs.readFileSync(cfgFile, 'utf-8'), sentinel, '升级/重装严禁覆盖用户配置');
+
+    // 7) 安全拒绝：--dir 指向源目录本身应失败
+    assert.throws(
+      () => execFileSync(process.execPath, [installBin, '--dir', REPO_ROOT], { stdio: 'pipe', env }),
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
