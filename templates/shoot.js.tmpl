@@ -1,56 +1,81 @@
-// Puppeteer 批量截图脚本（v0.2 跨平台）
-// 用法：node shoot.js <cards.html> <out-dir> [--platform xhs|douyin|wechat|circle] [--size WxH]
+// Puppeteer 批量截图脚本（v0.4.0 独立可拷贝版）
+// 推荐优先使用仓库内 scripts/render-cards.js（额外支持 Playwright 与零依赖 Chrome CDP）。
+// 用法：node shoot.js <cards.html> [--out <dir>] [--platform xhs|douyin|wechat|circle] [--size WxH] [--scale N] [--strict]
 
 const puppeteer = require('puppeteer');
 const path = require('path');
 const fs = require('fs');
+const { pathToFileURL } = require('url');
 
-// --- CLI 参数解析 ---
-const args = process.argv.slice(2);
-const htmlPath = path.resolve(args.find(a => !a.startsWith('--') && !a.startsWith('-')));
-const outDirIdx = args.indexOf('--out');
-const outDir = path.resolve(outDirIdx !== -1 ? args[outDirIdx + 1] : args.find((a, i) => !a.startsWith('--') && !a.startsWith('-') && i > 0) || 'png');
-const platformIdx = args.indexOf('--platform');
-const platform = platformIdx !== -1 ? args[platformIdx + 1] : 'xhs';
-const sizeIdx = args.indexOf('--size');
-const customSize = sizeIdx !== -1 ? args[sizeIdx + 1] : null;
-
-// --- 平台参数表 ---
+// --- 平台参数表（与 templates/base-tokens.css 对齐） ---
 const PLATFORMS = {
-  xhs:     { w: 1080, h: 1440, bottom: 120 },
-  douyin:  { w: 1080, h: 1920, bottom: 140 },
-  wechat:  { w: 1080, h: 1440, bottom: 120 },
-  circle:  { w: 1080, h: 1080, bottom: 100 },
+  xhs: { w: 1080, h: 1440, bottom: 104 },
+  douyin: { w: 1080, h: 1920, bottom: 132 },
+  wechat: { w: 1080, h: 1440, bottom: 104 },
+  circle: { w: 1080, h: 1080, bottom: 96 },
 };
 
-let dims;
-if (customSize) {
-  const [w, h] = customSize.split(/[xX]/).map(Number);
-  dims = { w, h, bottom: Math.round(h * 0.08) };
-} else if (PLATFORMS[platform]) {
-  dims = PLATFORMS[platform];
-} else {
-  console.error(`未知平台: ${platform}，可选: xhs / douyin / wechat / circle`);
-  process.exit(1);
+function parseArgs(argv) {
+  const positionals = [];
+  const flags = {};
+  const booleanFlags = new Set(['strict', 'help']);
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i];
+    if (token === '-h') {
+      flags.help = true;
+      continue;
+    }
+    if (token.startsWith('--')) {
+      const eqIdx = token.indexOf('=');
+      if (eqIdx !== -1) {
+        flags[token.slice(2, eqIdx)] = token.slice(eqIdx + 1);
+      } else {
+        const key = token.slice(2);
+        if (booleanFlags.has(key)) {
+          flags[key] = true;
+        } else if (i + 1 < argv.length && !argv[i + 1].startsWith('--')) {
+          flags[key] = argv[i + 1];
+          i += 1;
+        } else {
+          throw new Error(`参数 --${key} 缺少值`);
+        }
+      }
+    } else {
+      positionals.push(token);
+    }
+  }
+  return { positionals, flags };
 }
 
-// --- executablePath 跨平台 fallback ---
-async function findChrome() {
+function readPngSize(filePath) {
+  const buf = fs.readFileSync(filePath);
+  return {
+    pixelWidth: buf.length >= 24 ? buf.readUInt32BE(16) : null,
+    pixelHeight: buf.length >= 24 ? buf.readUInt32BE(20) : null,
+    bytes: buf.length,
+  };
+}
+
+function findChrome() {
+  if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) {
+    return process.env.CHROME_PATH;
+  }
   try {
     const p = puppeteer.executablePath();
-    if (fs.existsSync(p)) return p;
+    if (p && fs.existsSync(p)) return p;
   } catch {}
   const candidates = [
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
-    '/snap/bin/chromium',
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     '/Applications/Chromium.app/Contents/MacOS/Chromium',
     '/opt/homebrew/bin/google-chrome',
     '/opt/homebrew/bin/chromium',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/snap/bin/chromium',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
   ];
   for (const p of candidates) {
     if (fs.existsSync(p)) return p;
@@ -59,75 +84,184 @@ async function findChrome() {
 }
 
 (async () => {
+  const { positionals, flags } = parseArgs(process.argv.slice(2));
+  if (flags.help || !positionals[0]) {
+    console.log('用法：node shoot.js <cards.html> [--out <dir>] [--platform xhs|douyin|wechat|circle] [--size WxH] [--scale N] [--strict]');
+    process.exit(flags.help ? 0 : 1);
+  }
+
+  const htmlPath = path.resolve(positionals[0]);
+  if (!fs.existsSync(htmlPath)) {
+    throw new Error(`HTML 文件不存在: ${htmlPath}`);
+  }
+  const outDir = path.resolve(flags.out || positionals[1] || 'png');
+  fs.mkdirSync(outDir, { recursive: true });
+
+  const platform = flags.platform || 'xhs';
+  const scale = flags.scale !== undefined ? Number(flags.scale) : 2;
+  if (!Number.isFinite(scale) || scale < 1 || scale > 4) {
+    throw new Error(`--scale 无效: ${flags.scale}`);
+  }
+
+  let dims;
+  if (flags.size) {
+    const match = String(flags.size).match(/^(\d+)[xX](\d+)$/);
+    if (!match) throw new Error(`--size 格式无效: ${flags.size}（示例: 1080x1440）`);
+    const w = Number(match[1]);
+    const h = Number(match[2]);
+    if (w < 100 || h < 100 || w > 4096 || h > 4096) {
+      throw new Error(`--size 超出合理范围: ${w}x${h}`);
+    }
+    dims = { platform: 'custom', w, h, bottom: Math.round(h * 0.075) };
+  } else if (PLATFORMS[platform]) {
+    dims = { platform, ...PLATFORMS[platform] };
+  } else {
+    throw new Error(`未知平台: ${platform}（可选: ${Object.keys(PLATFORMS).join(' / ')}）`);
+  }
+
   const browser = await puppeteer.launch({
-    executablePath: await findChrome(),
+    executablePath: findChrome(),
     headless: true,
     args: ['--no-sandbox', '--disable-setuid-sandbox'],
   });
-  const page = await browser.newPage();
-  await page.setViewport({ width: dims.w, height: dims.h, deviceScaleFactor: 2 });
-  await page.goto('file:///' + htmlPath.replace(/\\/g, '/'), { waitUntil: 'networkidle0' });
 
-  // 等字体 + 图片加载
-  await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(() => Promise.all(
-    [...document.images].map(img =>
-      img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })
-    )
-  ));
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: dims.w, height: dims.h, deviceScaleFactor: scale });
+    await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'domcontentloaded', timeout: 15000 });
 
-  // 注入隔离样式 + 同步 CSS 变量到当前平台尺寸
-  await page.addStyleTag({ content: `
-    :root{--card-h:${dims.h}px;--pad-bottom:${dims.bottom}px;}
-    body{display:block !important; padding:0 !important; margin:0 !important; gap:0 !important; background:#F5F0E8 !important;}
-    .card{display:none !important;}
-    .card.show{display:flex !important; margin:0 !important;}
-  `});
+    // 等字体与图片加载（带超时保护，避免离线环境卡死）
+    await page.evaluate(async () => {
+      const wait = (promise, ms) => Promise.race([
+        promise.catch(() => {}),
+        new Promise(resolve => setTimeout(resolve, ms)),
+      ]);
+      await wait(document.fonts ? document.fonts.ready : Promise.resolve(), 5000);
+      await Promise.all([...document.images].map(img => {
+        if (img.complete) return Promise.resolve();
+        return wait(new Promise(resolve => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        }), 5000);
+      }));
+    });
 
-  // 自动检测卡片
-  const cardInfo = await page.evaluate(() => {
-    return [...document.querySelectorAll('.card')].map(card => ({
-      id: card.id,
-      name: card.dataset.name || card.id,
-    }));
-  });
+    // 保留每张卡片原本的 display，仅做单卡隔离与尺寸同步（不覆盖背景色 token）
+    const cardInfo = await page.evaluate((d) => {
+      document.querySelectorAll('.card').forEach(card => {
+        const display = getComputedStyle(card).display;
+        card.style.setProperty('--a2p-display', display && display !== 'none' ? display : 'flex');
+      });
+      const style = document.createElement('style');
+      style.textContent = `
+        :root { --card-w: ${d.w}px !important; --card-h: ${d.h}px !important; --pad-bottom: ${d.bottom}px !important; }
+        html, body { display: block !important; padding: 0 !important; margin: 0 !important; gap: 0 !important; overflow: hidden !important; background: transparent !important; }
+        .card { display: none !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+        .card.__a2p_show { display: var(--a2p-display, flex) !important; }
+      `;
+      document.head.appendChild(style);
+      return [...document.querySelectorAll('.card')].map((card, i) => ({
+        index: i,
+        id: card.id || `card-${i + 1}`,
+        name: card.dataset.name || card.id || `card-${String(i + 1).padStart(2, '0')}`,
+      }));
+    }, dims);
 
-  if (cardInfo.length === 0) {
-    console.error('未找到任何 .card 元素');
+    if (cardInfo.length === 0) {
+      throw new Error('未找到任何 .card 元素');
+    }
+
+    const domIssues = [];
+    const cards = [];
+
+    for (const info of cardInfo) {
+      const metrics = await page.evaluate((idx) => {
+        const list = [...document.querySelectorAll('.card')];
+        list.forEach(c => c.classList.remove('__a2p_show'));
+        const card = list[idx];
+        card.classList.add('__a2p_show');
+        window.scrollTo(0, 0);
+
+        const rect = card.getBoundingClientRect();
+        const issues = [];
+        if (card.scrollHeight > card.clientHeight + 2) {
+          issues.push({ type: 'overflow-y', message: `垂直溢出: scrollHeight=${Math.ceil(card.scrollHeight)} > clientHeight=${Math.ceil(card.clientHeight)}` });
+        }
+        if (card.scrollWidth > card.clientWidth + 2) {
+          issues.push({ type: 'overflow-x', message: `水平溢出: scrollWidth=${Math.ceil(card.scrollWidth)} > clientWidth=${Math.ceil(card.clientWidth)}` });
+        }
+        const footer = card.querySelector('.card-footer, .tag, .page-num');
+        if (footer) {
+          const footerTop = footer.getBoundingClientRect().top - rect.top;
+          const nonFooter = [...card.children].filter(el => {
+            if (el.matches('.card-footer, .tag, .page-num')) return false;
+            const st = getComputedStyle(el);
+            return st.position !== 'absolute' && st.position !== 'fixed' && st.display !== 'none';
+          });
+          if (nonFooter.length > 0) {
+            const maxBottom = Math.max(...nonFooter.map(el => el.getBoundingClientRect().bottom - rect.top));
+            if (maxBottom > footerTop - 6) {
+              issues.push({ type: 'footer-overlap', message: `内容覆盖页码栏: maxBottom=${Math.round(maxBottom)} >= footerTop=${Math.round(footerTop)}` });
+            }
+          }
+        }
+        const broken = [...card.querySelectorAll('img')]
+          .filter(img => !img.complete || img.naturalWidth === 0)
+          .map(img => img.getAttribute('src') || '(empty)');
+        if (broken.length > 0) {
+          issues.push({ type: 'broken-image', message: `破图: ${broken.join(', ')}` });
+        }
+        return { scrollHeight: Math.ceil(card.scrollHeight), scrollWidth: Math.ceil(card.scrollWidth), issues };
+      }, info.index);
+
+      await new Promise(r => setTimeout(r, 120));
+      const filename = `${info.name}.png`;
+      const out = path.join(outDir, filename);
+      await page.screenshot({ path: out, clip: { x: 0, y: 0, width: dims.w, height: dims.h } });
+      const sizeInfo = readPngSize(out);
+      console.log('saved', out, `(${sizeInfo.pixelWidth}x${sizeInfo.pixelHeight})`);
+
+      for (const issue of metrics.issues) {
+        console.warn(`WARN [${info.name}] ${issue.message}`);
+        domIssues.push({ card: info.name, ...issue });
+      }
+
+      cards.push({
+        file: filename,
+        card: info.id,
+        width: dims.w,
+        height: dims.h,
+        deviceScaleFactor: scale,
+        pixelWidth: sizeInfo.pixelWidth,
+        pixelHeight: sizeInfo.pixelHeight,
+        bytes: sizeInfo.bytes,
+        scrollHeight: metrics.scrollHeight,
+        scrollWidth: metrics.scrollWidth,
+        issues: metrics.issues,
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    const checklistPath = path.join(outDir, 'checklist.json');
+    fs.writeFileSync(checklistPath, JSON.stringify({
+      schemaVersion: 2,
+      engine: 'puppeteer',
+      platform: dims.platform,
+      htmlPath,
+      cardCount: cards.length,
+      deviceScaleFactor: scale,
+      domIssues,
+      cards,
+    }, null, 2) + '\n', 'utf-8');
+    console.log('checklist.json written:', checklistPath);
+
+    if (flags.strict && domIssues.length > 0) {
+      process.exitCode = 1;
+    }
+  } finally {
     await browser.close();
-    process.exit(1);
   }
-
-  const checklist = [];
-
-  for (let i = 0; i < cardInfo.length; i++) {
-    await page.evaluate((id) => {
-      document.querySelectorAll('.card').forEach(c => c.classList.remove('show'));
-      const target = document.getElementById(id);
-      if (target) target.classList.add('show');
-      window.scrollTo(0, 0);
-    }, cardInfo[i].id);
-    await new Promise(r => setTimeout(r, 800));
-    const filename = cardInfo[i].name + '.png';
-    const out = path.join(outDir, filename);
-    await page.screenshot({
-      path: out,
-      clip: { x: 0, y: 0, width: dims.w, height: dims.h },
-    });
-    console.log('saved', out);
-    checklist.push({
-      file: filename,
-      card: cardInfo[i].id,
-      width: dims.w,
-      height: dims.h,
-      timestamp: new Date().toISOString(),
-    });
-  }
-
-  // 输出 checklist.json
-  const checklistPath = path.join(outDir, 'checklist.json');
-  fs.writeFileSync(checklistPath, JSON.stringify(checklist, null, 2), 'utf-8');
-  console.log('checklist.json written');
-
-  await browser.close();
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(err => {
+  console.error(err);
+  process.exit(1);
+});

@@ -1,147 +1,106 @@
 # article-to-pic
 
-> 把任意长文转成小红书 / 抖音 / 微信图文 / 朋友圈 可用的竖图卡片。
-> 纯 HTML 渲染 + Puppeteer 截图，绕开 AI 生图的中文变形问题。
+> 把任意长文或主题转成小红书 / 抖音 / 微信图文 / 朋友圈 可用的竖图卡片。
+> **100% HTML/CSS 渲染 + 无头浏览器截图**，严禁 AI 直接生整张卡片；统一暖纸画风骨架，按期切换主题色 token 与局部 AIGC 小插画。
 
-![Version](https://img.shields.io/badge/version-0.2.0-blue)
-![Node](https://img.shields.io/badge/node-%E2%89%A518-green)
+![Version](https://img.shields.io/badge/version-0.4.0-blue)
+![Node](https://img.shields.io/badge/node-%E2%89%A518%20(CDP%20%E2%89%A522)-green)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 ## 为什么是这个 Skill
 
-把文章发到小红书、抖音图文等平台时，经常需要正片转为图片发布。但 AI 文生图的中文渲染几乎都会翻车，想改一两个字只能整张重来。
+把文章发到小红书、抖音图文等平台时，直接用 AI 文生图做整张卡片容易产生浓重「AI 味」和中文乱码，想改几个字还要整张重抽。
 
-本 skill 用 **HTML + CSS 排版 + Puppeteer 截图** 代替 AI 生图：文字 100% HTML 渲染永远清晰，示意图用真实素材（SVG logo / 截图 / 表情包）或 CSS 自绘，最终批量输出多平台尺寸 PNG。
+`article-to-pic` 坚持 **HTML/CSS 排版 + 浏览器截图** 绘制全部卡片本体，文字 100% 锐利可编辑；AI 生图**仅允许**作为卡片内部局部装饰/简笔画/漫画小插画（无文字）嵌入 HTML。同时通过统一视觉骨架锁住账号风格，避免每期画风跳脱。
 
-## 适用场景
+## 核心特性
 
-告诉 Agent 你想做什么，它自动触发本 skill：
+- ✅ **制卡硬约束**：卡片本体 100% HTML/CSS 截图；严禁 AI 整卡生图；局部 AIGC 元素必须无文字嵌入 `.aigc-slot`
+- ✅ **解耦式 `init` 配置**：账号头像、ID、评论区引导语开关/文案、引导关注开关/文案、AIGC 生图方式（`native` / `external` / `none`）存储在 Skill 目录外，升级不覆盖
+- ✅ **头像 + ID 置入 & 优雅降级**：有配置则每卡顶部置入 `.identity-bar`、尾卡置入 `.follow-card`；未配置或头像缺失时自动省略，无破图、无空占位
+- ✅ **固定视觉骨架 + 主题微调**：统一暖纸底色、点阵质感、圆角、边距、字体层级与组件样式，期与期主要差异集中在主题色 token（6 套预设 + 自定义）与局部 AIGC 元素
+- ✅ **静态校验 + DOM 溢出/破图检测**：`scripts/validate-html.js` 零浏览器预检，`scripts/render-cards.js` 支持 Puppeteer / Playwright / 零依赖 Chrome CDP
+- ✅ **发布文案包 `publish.md`**：每期输出标题候选、正文、tag 与评论区引导语
+- ✅ **跨平台多尺寸**：小红书 / 微信图文 `1080×1440`、抖音 `1080×1920`、朋友圈 `1080×1080`、自定义 `--size WxH`（默认 2x 输出）
 
-- 把一篇博客 / 公众号文章转成**小红书图文**
-- 把技术教程转成**抖音 / 视频号竖图卡片**
-- 给科普文章配上**流程示意图**、**对比图**、**清单**
-- 把 markdown 笔记做成**微信图文长图**
-- 给长文做**结构化分段 + 分镜**后输出成套卡片
+## 作品展示（历史示例）
 
-无需自己分图、排版，把文章和素材交给 Agent，剩下由 skill 的工作流完成
-
-## 特性
-
-- ✅ **零 AI 中文变形**：正文走 HTML/CSS，截图前所见即所得
-- ✅ **多平台尺寸**：小红书 1080×1440、抖音 1080×1920、微信图文 1080×1440、朋友圈 1080×1080、自定义比例
-- ✅ **语义分段 → 分镜 → 确认**：先分段再配图再出图，避免 AI 一口气出图后返工
-- ✅ **溢出自动检查**：每张卡的 DOM 高度被测量，超出就提示
-- ✅ **跨平台零配置**：Windows / macOS / Linux 均支持（Puppeteer 自带 Chromium）
-- ✅ **可复制可改写**：HTML 模板与 Puppeteer 脚本都是普通文件，直接编辑
-
-
-## 作品展示
+> 以下为 `v0.2.0` 时期生成的历史示例，仅供直观感受排版参考；`v0.4.0` 起已统一视觉骨架并强化防溢出检测。
 
 | 内容简介 | 原文链接 | 抓取后的 MD | 生成效果 |
 |---|---|---|---|
 | React 19 新特性 | [掘金](https://juejin.cn/post/7445112318694146085) | [source.md](example/1/source.md) | [![React 19](assets/example-1-preview.png)](assets/example-1-preview.png) |
 | 美拉德反应科普 | [维基百科](https://zh.wikipedia.org/wiki/%E7%BE%8E%E6%8B%89%E5%BE%B7%E5%8F%8D%E5%BA%94) | [source.md](example/2/source.md) | [![美拉德反应](assets/example-2-preview.png)](assets/example-2-preview.png) |
 
+## 安装与初始化
 
-## 安装
+```bash
+# 1. 初始化你的账号配置（保存在用户目录，升级 Skill 不会覆盖）
+node scripts/config.js init
 
-告诉你的 Agent：
-
+# 2. 查看配置路径与状态
+node scripts/config.js path
+node scripts/config.js show
 ```
-帮我安装这个 skill：https://github.com/Suvern/article-to-pic
-```
 
----
+配置字段与非交互模式详见 [`references/init-config.md`](references/init-config.md)。
 
 ## 工作流
 
 ```mermaid
 flowchart TD
-  A[输入文章] --> B[自然分段]
-  B --> C[寻找关键点]
-  C --> D[设计配图]
-  D --> D1[理解语义]
-  D1 --> D2[寻找素材]
-  D2 -->|Web 搜索| D2
-  D2 -->|用户提供| D2
-  D2 --> D3[编写代码]
-  D3 --> D
-  D --> E{二次确认配图点}
-  E -->|通过| F[绘制 HTML]
-  E -->|修改| D1
-  F --> G{二次确认HTML内容}
-  G -->|通过| H[截图导出]
-  G -->|修改| F
+  I[0. init 配置（首次或按需）] -.-> A
+  A[1. 获取内容 source.md] --> B[2. 自然分段 segments.md]
+  B --> C[3. 内容分析 analysis.md]
+  C --> D[4. 分镜设计 outline.md + 闸门 A]
+  D --> G{{用户确认 outline 与图点}}
+  G -->|通过| E[5. 生成 HTML + 静态校验]
+  G -->|修改| D
+  E --> F[6. 截图导出 + 终检 + publish.md]
+```
+
+## 快速校验与渲染
+
+```bash
+# 运行仓库单元测试
+node tests/run-tests.js
+
+# 静态校验 HTML（无需浏览器）
+node scripts/validate-html.js <work-dir>/html/cards.html --config "$(node scripts/config.js path)"
+
+# 渲染 PNG 并生成 checklist.json（自动选用 puppeteer / playwright / Chrome CDP）
+node scripts/render-cards.js <work-dir>/html/cards.html --out <work-dir>/png --platform xhs
 ```
 
 ## 平台尺寸对照
 
-| 参数 | 平台 | 尺寸 | 备注 |
+| 参数 | 平台 | 逻辑尺寸 | 默认 2x 像素 |
 |---|---|---|---|
-| 小红书 | 1080×1440 (3:4) | 主流竖图卡 |
-| 抖音 / 视频号 | 1080×1920 (9:16) | 单卡字数 −10% 更稳 |
-| 微信图文 | 1080×1440 (3:4) | 与小红书同尺寸 |
-| 朋友圈 | 1080×1080 (1:1) | 正方形 |
-| 自定义 | 用户指定 | 用户指定 |
+| `xhs`（默认） | 小红书 | 1080×1440 (3:4) | 2160×2880 |
+| `douyin` | 抖音 / 视频号 | 1080×1920 (9:16) | 2160×3840 |
+| `wechat` | 微信图文 | 1080×1440 (3:4) | 2160×2880 |
+| `circle` | 朋友圈 | 1080×1080 (1:1) | 2160×2160 |
+| `--size WxH` | 自定义 | 用户指定 | `2W×2H` |
 
+## 仓库结构
+
+```text
+article-to-pic/
+├── AGENTS.md           # 仓库护栏规范
+├── SKILL.md            # Skill 主入口说明
+├── scripts/            # 解耦配置、静态校验、多引擎渲染脚本
+├── templates/          # 统一 CSS 骨架与独立截图脚本模板
+├── references/         # 各步骤方法论与设计系统规范
+├── tests/              # 单元测试与渲染冒烟测试
+├── assets/             # README 预览图
+└── example/            # 历史示例
+```
 
 ## 字体
 
-**Google Fonts CDN**
-
-思源黑体 / 思源宋体（Noto Sans SC / Noto Serif SC）
-
-均使用开源可商用字体
-
----
-
-## Roadmap / TODO
-
-### 已完成（v0.2.0）
-
-- [x] 多平台尺寸（小红书 / 抖音 / 微信图文 / 朋友圈 / 自定义）
-- [x] 自然语义分段
-- [x] 半屏图文混排
-- [x] 跨平台（Windows / macOS / Linux）
-- [x] macOS Chrome / Chromium 路径支持
-
-### 进行中
-
-- [ ] GitHub Actions CI：跑 `node shoot.js` 验证模板 + 示例可端到端出图
-- [ ] description 自动评测：用 `skill-creator` 的 `improve_description.py` 优化触发率
-
-### 计划
-
-- [ ] 单元测试：每张卡 `overflow-check` 应输出确定性 JSON
-- [ ] 视觉回归：示例 1/2 加截图 snapshot，对比 PR diff
-- [ ] 加 `references/style-presets.md`：思源黑体 / 圆体 / 暖橙 / 极简单色 等预设
-- [ ] `analysis-framework.md` 风格表与模板对齐（当前只实现默认风格）
-- [ ] 探索 Puppeteer 替代（Playwright？wkhtmltopdf？）以减小 Chromium 体积
-
----
-
-## 贡献
-
-欢迎：
-
-- 🐛 Issue：报告 bug / 提改进
-- 🔧 PR：修模板、修 references、补示例、新平台尺寸
-- 📖 文档：补漏、改错别字
-
-请保留 `templates/` 与 `references/` 各自职责分明，不要把方法论塞进模板。
-本 skill 不强依赖其它 skill —— 任何 AI 生图 / 抓 URL 工具都可替换。
-
----
+首选 Google Fonts **Noto Sans SC** / **JetBrains Mono**（SIL OFL），并内置完整的 macOS / Windows / Linux 系统中文字体回退链，离线环境也可正常渲染。
 
 ## License
 
-使用 MIT 协议，点击查看 [LICENSE](LICENSE) 文件
-
----
-
-## 致谢
-
-- 字体：[Noto Sans SC / Noto Serif SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)（SIL OFL）
-- 流程图灵感：[Logicomix](https://www.logicomix.com/) 的科普漫画叙事
-- 示例 美拉德反应文稿综合自 Wikipedia 公共领域内容
+MIT — 详见 [LICENSE](LICENSE)。

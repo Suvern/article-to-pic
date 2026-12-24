@@ -1,145 +1,73 @@
-# 视觉素材获取策略
+# 视觉素材与局部 AIGC 策略（v0.4.0）
 
-封面图、示意图、真截图、表情包——图文笔记的"图"从哪里来？
+## 硬红线
 
-## 优先级（从高到低）
+- **卡片本体 100% 必须由 HTML/CSS 渲染并截图**。
+- **严禁** 调用 AI 生图生成整张卡片（含整卡封面海报、整卡文字图、整卡流程图）。
+- **允许** AI 生图仅用于卡片内部的**局部无文字元素**（`.aigc-slot`：简笔画、漫画小格、手绘小插画、装饰贴纸）。
 
-1. **用户提供的素材**（最高优先）
-   - URL / 本地路径 → 直接 `<img src="...">`
-   - 用户截图的图片 → 放到 `html/assets/`
-2. **Wikimedia Commons**（公司 logo、商标）
-3. **已知 CDN URL**（表情包、meme 图）
-4. **Puppeteer 截网页**（GitHub issue、推特、错误页）
-5. **AI 文生图**（仅纯插画，禁止带文字）
+## 素材优先级（从高到低）
 
-## 1. 用户提供的素材
+1. **用户提供的素材 / 头像资产**（本地路径或 URL）
+2. **HTML / CSS / SVG 自绘组件**（流程图、对比图、代码块、终端、聊天气泡、表格）
+3. **真实网页 / 产品截图**（如 [`templates/shoot-github.js.tmpl`](../templates/shoot-github.js.tmpl)）
+4. **开源/公共领域矢量 Logo**（Wikimedia Commons / 官方品牌 SVG，注意授权）
+5. **局部 AIGC 无文字小插画**（严格按 `init` 配置的 `aigc.mode` 执行）
 
-```html
-<img src="assets/user-provided.png" style="width:100%;" />
-```
+## 根据 `init` 配置路由 AIGC 能力
 
-放在 `<work-dir>/html/assets/` 下，HTML 用相对路径引用。
-
-## 2. Wikimedia Commons — 公司 logo / 公共图标
-
-URL 格式：`https://upload.wikimedia.org/wikipedia/commons/<a>/<ab>/<filename>`
-
-实际下载（PowerShell）：
-
-```powershell
-# 示例：Microsoft logo
-Invoke-WebRequest -Uri "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" `
-  -OutFile "assets/microsoft-logo.svg" -UseBasicParsing
-```
-
-注意：
-- 路径的 `<a>/<ab>/` 是 MD5 前两段，可从 wikimedia 文件页 URL 抠出来
-- SVG 优先（小、可缩放）
-- 注意 license，公共领域或 CC0 / CC-BY 都可商用，标"©Microsoft"的要保留 trademark 提示
-
-常见目标：
-- Microsoft / Google / Apple logo → Wikimedia 有官方 SVG
-- 国家旗帜 / 城市轮廓 → 公共领域
-- 通用图标（home / search / user）→ 找 CC0 图标包
-
-## 3. 表情包 / Meme
-
-如果用户直接给了 URL，直接下载：
-
-```powershell
-Invoke-WebRequest -Uri "<url>" -OutFile "assets/meme.jpg" -UseBasicParsing
-```
-
-如果没给，**不要自己去搜版权不明的内容**。让用户提供。
-
-## 4. Puppeteer 截网页（GitHub issue / 错误页）
-
-用 [`templates/shoot-github.js.tmpl`](../templates/shoot-github.js.tmpl)：
-
-```javascript
-const rect = await page.evaluate(() => {
-  const h1 = document.querySelector('h1');
-  const stepsH3 = [...document.querySelectorAll('h3')]
-                    .find(h => h.textContent.trim() === 'Steps to reproduce');
-  const r1 = h1.getBoundingClientRect();
-  const r2 = stepsH3.getBoundingClientRect();
-  return { top: r1.top + window.scrollY,
-           bottom: r2.top + window.scrollY };
-});
-await page.screenshot({ path: out, clip: { x:0, y: rect.top, width:1280, height: rect.bottom - rect.top } });
-```
-
-适用场景：
-- GitHub issue / PR（精确截 h1 到"Steps to reproduce"前）
-- Twitter / X 长推文
-- 报错页面（保留浏览器 URL 栏）
-- 任意网页的关键区域
-
-## 5. AI 文生图（仅纯插画）
-
-**严格规则**：prompt 必须含 `no text, no letters, no words`，且不输出任何中文文字。
-可用任何 image-generate 命令行 / API / Web 工具；以下为通用调用模式：
+先读取当前用户配置：
 
 ```bash
-# 例子 A：任意命令行 image-gen 工具（替换为你装的工具名）
-<image-gen-tool> --prompt "A vibrant cartoon illustration, no text, no letters. <场景描述>..." \
-  --aspect-ratio 3:4 --out html/cover-art.png
-
-# 例子 B：调用任意文生图 HTTP API（伪代码，按实际 API 调整）
-# curl -X POST https://api.example.com/v1/images \
-#   -H "Authorization: Bearer $TOKEN" \
-#   -d '{"prompt":"...","aspect":"3:4","negative":"text, letters, words"}' \
-#   -o html/cover-art.png
+node scripts/config.js show
 ```
 
-文生图 API 偶发 `system error` / 超时，重跑 + 精简 prompt 即可。
+| `aigc.mode` | 执行方式 |
+|---|---|
+| `native`（默认） | 直接使用当前模型 / Agent 自带的生图能力，生成**局部无文字**小插画并保存到 `<work-dir>/html/assets/` |
+| `external` | 按用户配置的 `aigc.command`（替换 `{prompt}` / `{out}` / `{aspect}`）或 `aigc.apiBase` + 环境变量 `process.env[aigc.apiKeyEnv]` 调用外部生图能力。**禁止把密钥写进代码、HTML 或仓库** |
+| `none` | 不调用任何 AI 生图，全部视觉辅助走 CSS/SVG 组件、真实截图或用户素材 |
 
-适用场景：
-- 封面需要一个插画氛围图
-- 内容卡需要示意图（流程图、对比图）
-不适用场景：
+> 若配置的 `native` / `external` 不可用或连续失败，**直接降级为 CSS/SVG 自绘或简洁纯排版卡**，严禁退化为「整卡 AI 生图」。
 
-- 任何含中文标题/正文的部分（变形严重）
+## 局部 AIGC Prompt 模板
 
-### 5.1 明确条款
+```text
+Clean minimalist flat doodle / spot illustration, no text, no letters, no words, no numbers, no Chinese characters, no speech bubbles with text.
 
-- ✅ 允许：纯几何形状 / 装饰元素 / 场景氛围插画 / 无文字 icon — AI 生图适合这些
-- ❌ 禁止：带中文 label 的流程图、对比图、清单 — 文字必变形，这类**必须 CSS/SVG 自绘**或 HTML 嵌入
-- ❌ 禁止：包含 emoji 的 AI 图 — AI 一般会把 emoji 渲歪，emoji 优先走 HTML/CSS 字体渲染
-
-## 避免
-
-- ❌ 截图版权不明的图（如电影海报、他人原创插画）
-- ❌ 用百度/必应图片搜索的图（版权不明）
-- ❌ AI 生图里有中文字符
-- ❌ 直接引用其他小红书笔记的图
-
-## 素材管理
-
-```
-html/
-└── assets/
-    ├── microsoft-logo.svg          # 矢量 logo
-    ├── sweat-bean.jpg              # 表情包
-    ├── github-issue-34189.png      # Puppeteer 截
-    ├── user-screenshot.png         # 用户截图
-    └── cover-art.png               # AI 插画
+Subject: <单一具体的形象/隐喻，例如：一个简洁的快递小信使沿着蓝白虚线向小屏幕递送纸飞机信件>.
+Color palette: warm cream paper friendly, accent <本期主题色名称与 hex>, soft charcoal linework (#22201D).
+Background: solid flat #F7F3EC (or pure #FFFFFF) so it blends cleanly inside a rounded HTML card slot.
+Composition: centered single spot object with generous margin, 1:1 square.
 ```
 
-文件命名语义化，方便后续修改时一眼看出用途。
+### 明确条款
 
-## AI 生图 prompt 模板（通用）
+- ✅ **允许**：无文字简笔画、小漫画分格、概念小隐喻插画、装饰贴纸（放入 `.aigc-slot`，建议占卡面面积 ≤ 40%，封面局部焦点 ≤ 50%）
+- ❌ **禁止**：整张 3:4 卡片成图、含中文标题/正文的图、带文字 label 的流程图/对比图/清单、让 AI 画 emoji（emoji 直接用 HTML/Unicode）
 
+## 本地图片与头像路径可靠性规范
+
+Chromium 通过 `file://` 打开 `html/cards.html` 时，跨目录绝对路径或错误斜杠容易导致破图：
+
+1. **用户头像**：优先用 `node scripts/config.js snippet --inline-avatar` 转为 `data:image/...;base64,...` 内联，任何机器/路径都能稳定出图。
+2. **当期插画 / 截图 / SVG**：统一放在 `<work-dir>/html/assets/` 下，HTML 用相对路径引用：
+   ```html
+   <div class="aigc-slot">
+     <img src="assets/cover-doodle.png" alt="概念小插画" />
+   </div>
+   ```
+3. **禁止**在 `cards.html` 中留空 `src=""`、不存在的占位路径或 `file:///` 绝对路径（`scripts/validate-html.js` 会直接报错拦截）。
+
+## 网页截图素材（GitHub Issue / PR 等）
+
+使用已修复跨平台路径与参数解析的 [`templates/shoot-github.js.tmpl`](../templates/shoot-github.js.tmpl)：
+
+```bash
+node shoot-github.js "https://github.com/org/repo/issues/123" html/assets/github-issue.png --lang zh
 ```
-A <风格> illustration, no text, no letters, no words, no Chinese characters.
 
-Scene: <具体场景描述，包含所有视觉元素>.
+## 版权底线
 
-Mood: <情绪基调>.
-
-Style: <画面风格>，<色调>，<线条处理>.
-
-Aspect 3:4 vertical.
-```
-
-风格 / 色调 / 线条 / 构图描述越具体，输出越稳。
+- 不直接盗用来源不明的网图、电影海报、他人原创插画或其他小红书笔记截图。
+- 品牌 SVG 优先使用公共领域/官方资源并保留合理上下文。

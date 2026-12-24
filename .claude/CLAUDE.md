@@ -1,12 +1,15 @@
 # 项目开发规范
 
 ## 项目概述
-article-to-pic - 将长文章转换为小红书/抖音/微信图文卡片的工具链
+article-to-pic - 将文章或主题转换为小红书 / 抖音 / 微信图文 / 朋友圈卡片的 Agent Skill 与工具链。
+
+> 硬约束与红线（严禁 AI 整卡生图、统一视觉骨架、解耦用户配置、优雅降级）见根目录 [`AGENTS.md`](../AGENTS.md)。
 
 ## 技术栈
-- 运行时：Node.js
-- 截图：Puppeteer
-- 渲染：HTML + CSS
+- 运行时：Node.js（零外部依赖脚本，兼容 CommonJS）
+- 渲染：HTML/CSS（统一骨架 `templates/base-tokens.css`）
+- 截图：`scripts/render-cards.js`（Puppeteer → Playwright → 零依赖 Chrome CDP）
+- 测试：`tests/run-tests.js`（Node 内置 `node:test` + `assert`）
 
 ## 开发规范
 
@@ -18,25 +21,28 @@ article-to-pic - 将长文章转换为小红书/抖音/微信图文卡片的工�
 - 常量使用 UPPER_SNAKE_CASE
 
 ### 文件组织
-```
+```text
 project/
-├── .claude/          # 项目配置
-├── assets/           # 静态资源
-├── example/          # 示例文件
-├── references/       # 参考文档
-├── templates/        # 模板文件
-└── SKILL.md          # 技能说明
+├── AGENTS.md         # 仓库硬护栏
+├── SKILL.md          # 技能主入口
+├── .claude/          # Claude 项目配置
+├── scripts/          # 配置管理、静态校验、多引擎渲染脚本
+├── templates/        # 统一 CSS token 与独立截图脚本模板
+├── references/       # 设计系统与工作流参考文档
+├── tests/            # 单元测试与渲染冒烟测试
+├── assets/           # 静态预览资源
+└── example/          # 历史示例文件
 ```
 
 ### 命名约定
-- HTML 文件：小写，连字符分隔 (cards.html)
-- JS 文件：小写，连字符分隔 (shoot.js)
-- Markdown 文件：小写，连字符分隔 (source-acquisition.md)
+- HTML 文件：小写，连字符分隔（`cards.html`）
+- JS 文件：小写，连字符分隔（`render-cards.js`、`validate-html.js`）
+- Markdown 文件：小写，连字符分隔（`source-acquisition.md`）
 
 ## 提交规范
 
 ### Commit Message 格式
-```
+```text
 <type>(<scope>): <subject>
 
 <body>
@@ -53,26 +59,14 @@ project/
 - `test`: 测试相关
 - `chore`: 构建/工具链
 
-### 提交示例
-```bash
-feat(template): 添加抖音平台尺寸支持
-
-- 新增 1080x1920 尺寸配置
-- 调整底部边距为 140px
-
-Closes #123
-```
-
 ### 分支策略
-- `main`: 主分支，稳定版本
-- `develop`: 开发分支
+- `master`: 主分支，稳定版本
 - `feature/*`: 功能分支
 - `fix/*`: 修复分支
 
 ## 工作流程
 
 1. 创建功能分支：`git checkout -b feature/xxx`
-2. 开发并测试
-3. 提交代码：遵循 commit 规范
-4. 推送并创建 PR
-5. 代码审查后合并
+2. 开发并运行 `node tests/run-tests.js`
+3. 检查 `git status` 和 `git diff`
+4. 提交代码：遵循 commit 规范

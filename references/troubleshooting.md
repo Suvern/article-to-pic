@@ -1,207 +1,95 @@
-# 故障排查
+# 故障排查（v0.4.0）
 
-## 出图阶段异常
+## 一、渲染与校验阶段
 
-### 1. 卡片底部 tag/page-num 被内容覆盖
-
-**症状**：刷新 HTML 看到 `2/6` 和 `@xxx` 看不到或被压。
-
-**原因**：内容总高 > 1440px。
-
-**诊断**（DevTools 控制台）：
-```javascript
-document.querySelectorAll('.card').forEach((card, i) => {
-  const tag = card.querySelector('.tag').getBoundingClientRect();
-  const last = [...card.children].filter(c =>
-    !c.classList.contains('tag') && !c.classList.contains('page-num')
-  ).pop().getBoundingClientRect();
-  console.log(`c${i+1}`, `lastBottom=${Math.round(last.bottom)}`,
-    `tagTop=${Math.round(tag.top)}`,
-    last.bottom > tag.top ? '❌ OVERFLOW' : '✅');
-});
-```
-
-**解法**：
-- 缩字号（38→36）
-- 缩 margin（20→16）
-- 缩图片 max-height（520→380）
-- 删一段不重要的文字
-- 调整内容分布到下一张卡
-
-### 2. 中文字渲染成方框 / 问号
-
-**症状**：HTML 打开中文显示为 □□□。
-
-**原因**：字体没加载。Noto Sans SC 需要从 Google Fonts CDN 拉到。
-
-**解法**：
-- 检查 `@import url(...)` 是否正确
-- 检查网络能不能访问 fonts.googleapis.com
-- 备用：去掉 Google Fonts 用系统字体 `'Microsoft YaHei', '微软雅黑'`
-- 最差：本地下载字体，base64 嵌入
-
-### 3. Puppeteer 截图超时
-
-**症状**：`page.screenshot` 卡住或 timeout。
+### 1. 卡片溢出或底部页码被覆盖（`overflow-y` / `footer-overlap`）
 
 **诊断**：
-```javascript
-await page.evaluate(() => {
-  console.log('readyState:', document.readyState);
-  console.log('fonts:', document.fonts.size);
-  console.log('images:', [...document.images].filter(i => !i.complete).map(i => i.src));
-});
+```bash
+node scripts/render-cards.js "<work-dir>/html/cards.html" --check-only
 ```
+查看输出的 `domIssues` 中具体卡号与 `scrollHeight` / `footerTop`。
 
 **解法**：
-- 等 `document.fonts.ready`
-- 等所有 `img.onload`
-- 增加 `setTimeout` 缓冲
+1. 精简文案，减少段落间冗余留白
+2. 调整 `.body-text` 字号（`36px → 34px → 32px`，不低于 32px）
+3. 缩短局部 `.aigc-slot` 或截图容器的 `max-height`
+4. 拆分到下一张卡片（优先于硬删重点）
 
-### 4. 截图全黑 / 全白
+### 2. 中文显示方框 / 离线字体加载超时
 
-**症状**：PNG 文件大小正常（200KB+），但打开是单色。
+**症状**：中文变 □□□，或截图等待时间很长。
 
-**原因**：可能是 `deviceScaleFactor` 没生效，或 `clip` 区域错。
-
-**解法**：
-- 确认 `clip: {x:0, y:0, width:1080, height:1440}`
-- 确认 `viewport` 与卡片尺寸一致
-- 不设置 deviceScaleFactor 时，输出 1080×1440；设置 2 时输出 2160×2880
-- 截图前先 `page.evaluate(() => document.body.offsetHeight)` 看实际渲染高度
-
-### 5. AI 生图失败（通用）
-
-**症状**：`API error: system error (HTTP 200)` 或 `prompt length must be less than 1500`。
+**原因**：Google Fonts CDN 离线或被限制访问。
 
 **解法**：
-- 改 prompt：去掉 "Microsoft" / "logo" / "no text" 等敏感词
-- 长度控制在 < 1500 字符
-- 重跑 1-2 次
-- 若持续失败 → 换其它 image-gen 工具，或放弃该图点改走 CSS 自绘
+- 使用 [`templates/base-tokens.css`](../templates/base-tokens.css) 的跨平台回退字体栈：`PingFang SC` / `Hiragino Sans GB` / `Microsoft YaHei` / `Noto Sans CJK SC` / `WenQuanYi Micro Hei`。
+- `scripts/render-cards.js` 默认有界超时（`--timeout 5000`），不会因为字体 CDN 挂起。
 
-### 6. 浏览器 DevTools 连不上
+### 3. 头像破图或跨目录 `file://` 图片失败（`broken-image`）
 
-**症状**：`chrome-devtools_*` 工具调用失败。
+**原因**：本地头像位于 `~/.config/article-to-pic/assets/`，直接用绝对路径或错误的 `file:////` 容易加载失败；或者原路径被移动/删除。
 
 **解法**：
-- 跑 `chrome-devtools_list_pages` 看是不是页面没开
-- 跑 `chrome-devtools_new_page` 重新打开 file:// URL
-- 检查 Chrome 是否在前台运行
+- 始终通过 `node scripts/config.js snippet --inline-avatar` 获取 base64 内联后的 HTML 片段。
+- 若原头像文件已删除，`scripts/config.js` 会返回 `warnings` 并自动降级为无头像版，不出现破图或空圆框。
+- 其他局部素材统一放 `<work-dir>/html/assets/` 并用相对路径 `assets/xxx.png` 引用。
 
-## 内容设计阶段异常
+### 4. 中英文混排出现大段空白（例如 `Maintainer    后    续`）
 
-### 7. 文章太长
+**原因**：使用了 `text-align: justify`。
 
-**症状**：原文 3000+ 字。
+**解法**：改为 `text-align: left` + `overflow-wrap: break-word`（`scripts/validate-html.js` 会自动提醒）。
 
-**解法**：
-- 提醒用户图文笔记 800-1500 字最佳
-- 建议挑核心 3-5 个要点
-- 或者拆成两篇笔记（每篇 6 张）
+### 5. 封面或章节标题出现单字孤行
 
-### 8. 文章以代码为主
+**原因**：长短混排标题自然换行。
 
-**症状**：技术教程，含大量代码块。
+**解法**：给 `.cover-title` / `.section-title` 添加 `text-wrap: balance`，必要时微调字号或手工断行 `<br>`。
 
-**解法**：
-- 代码不适合做图文 → 改成"踩坑卡片"风格，代码段截图代替
-- 或者只挑结论性观点，不放代码
-
-### 9. 文章没有视觉点
-
-**症状**：纯说理性文章，没有故事/数据/对比。
+### 6. 未找到 Chrome / Chromium 或 Puppeteer 报 `waitForTimeout is not a function`
 
 **解法**：
-- 强制改用 `bold` + `warning` 风格，做"观点海报"
-- 把核心观点做成大字 quote 卡（sparse layout）
-- 减少卡数到 4-5 张，每张就 1 句话
+- 优先使用 `scripts/render-cards.js`（自动选择 `puppeteer` → `playwright` → 本机 Chrome CDP）。
+- 若本机有 Chrome 但不在默认路径，设置 `CHROME_PATH` 环境变量。
+- 若拷贝了旧版 `shoot.js`，请用新版 [`templates/shoot.js.tmpl`](../templates/shoot.js.tmpl) 替换（已移除 `waitForTimeout`）。
 
-### 10a. 小红书平台（1080×1440）
+### 7. 怀疑 `file://` 路径导致相对素材找不到
 
-**症状**：卡片在 1440 高度下装不下内容。
+**解法**：`scripts/render-cards.js` 与新版 `templates/shoot.js.tmpl` 已统一使用 Node 标准 `pathToFileURL(htmlPath).href`，避免手动拼接 `file:///` 在 macOS/Linux 上产生四斜杠 `file:////`。
 
-**解法**：
-- 缩小正文字号（38→36）
-- 缩 line-height（1.7→1.65）
-- 缩图片 max-height（520→380）
-- 拆段到下一卡（优先于删除内容）
+## 二、内容与设计阶段
 
-### 10b. 抖音/视频号平台（1080×1920）
+### 8. 文章过长（> 3500 字）
 
-**症状**：9:16 长卡下内容分布不均。
+**解法**：拆成 2 篇系列图文（每篇 6–8 卡，单篇 ≤ 2000 字），不要靠缩字号硬塞。
 
-**解法**：
-- 1920 比 1440 高 33%，单卡可承载字数 +10%
-- 但建议保持小红书密度（更聚焦），不要因为 1920 就堆更多字
-- tag 底部间距改为 `--pad-bottom: 140px`
-- 字号建议 ≥40px（抖音用户多在手机端看）
+### 9. 技术文章代码过多
 
-### 10c. 自定义尺寸
+**解法**：只抽核心 3–8 行放进局部 `.code-frame`（深色框仅作为局部组件，不改整卡底色）；其余逻辑改用步骤流或对比卡解释。
 
-**症状**：用户指定非标准尺寸（如 1200×1800）。
+### 10. 局部 AIGC 插画生成失败或质量不佳
 
 **解法**：
-- `--pad-bottom` 按 ≈0.08×H 计算
-- clamp 正文字号在 36-42px 区间
-- `overflow-check` 的 `--card-h` 一致性校验确保 CSS 变量与截图 clip 对齐
+1. 精简 prompt，确保包含 `no text, no letters, no words, no Chinese characters` 与单色背景
+2. 重跑 1–2 次
+3. 若 `aigc.mode=external` 未配好环境变量或命令，先运行 `node scripts/config.js validate`
+4. **仍然失败时**：直接降级为 CSS/SVG 自绘示意图、真实截图或简洁排版卡——**严禁**改用 AI 直接生成整张卡片
 
-## 交付阶段异常
+## 三、平台尺寸问题
 
-### 11. AI 示意图生成不达预期（新增）
+- **小红书 / 微信（1080×1440）**：严格按 3:4；内容溢出时先运行 `--check-only` 再拆卡。
+- **抖音 / 视频号（1080×1920）**：`--pad-bottom` 为 `132px`，正文字号建议 36–40px。
+- **朋友圈（1080×1080）**：1:1 可承载字数少，建议卡数减 1 或降低单卡密度。
+- **自定义尺寸（`--size WxH`）**：`scripts/render-cards.js` 自动按 `round(0.075×H)` 同步底部安全区，并用 `--check-only` 复核溢出。
 
-**症状**：AI 生出来的示意图构图差、风格不搭、或含错误元素。
+## 四、兜底策略（严格遵守红线）
 
-**解法**：
-1. 改 prompt 重跑 — 更具体的场景/构图/色调描述
-2. 改用 CSS 绘制 — 纯几何形状、lane 流程图、panel 对比图（CSS 可 100% 控制）
-3. 改用真截图替代 — Puppeteer 截 GitHub issue / 网页区域
-4. 如果多次尝试都不行 → 放弃 AI 图，该卡改为纯文字卡
+当某一步工具不可用时，按以下合规路径降级：
 
-### 12. 单段太长任何字号都装不下（新增）
+1. **AIGC 不可用** → 改为 CSS/SVG 自绘局部示意图 + 真实截图 + 纯排版卡片（保持暖纸骨架）
+2. **Google Fonts 不可用** → 自动回退系统 CJK 字体栈，不影响出图
+3. **无 Puppeteer/Playwright** → 使用 `scripts/render-cards.js` 零依赖 Chrome CDP（Node ≥ 22）
+4. **仍无浏览器** → 先完成 `scripts/validate-html.js` 静态校验，交付完整 `html/cards.html` 与 `publish.md`，并在报告中注明待安装浏览器后执行截图
 
-**症状**：某段原文 >400 字，缩到 36px 仍溢出。
-
-**解法**：
-- 拆段到下一卡（v0.2 起正式手段，优先级高于删内容）
-- 将原文按句号 / 转折词分成两段，分别填两卡
-- 或改用 text-image-mix 让图分走半屏
-- 绝不缩字号到 32 以下（小红书最低可读线）
-
-### 13. 用户嫌封面不够吸睛
-
-**解法**：
-- 增大主图尺寸
-- 加大标题字号（80→100）
-- 加更多 emoji / 表情包
-- 改配色（coral → bold red）
-
-### 14. 用户嫌某张没图太空
-
-**解法**：
-- 加示意图（流程图/对比图）
-- 加真截图（GitHub / 推特 / 报错页）
-- 把文字缩到一半、上面铺图
-
-### 15. 用户要改字号/颜色但不知道值
-
-**解法**：
-- 引导参考 `references/html-template.md` 的样式表
-- 给具体值："标题 80px、正文 38px、tag 28px"
-
-## 性能优化
-
-如果 6 张图 + 字体加载慢：
-
-- 用 `puppeteer` 自带 Chromium 而非系统 Chrome（启动更快）
-- `deviceScaleFactor=1` 输出 1080×1440（文件小一半）
-- `waitUntil: 'domcontentloaded'` 而非 `networkidle0`（更激进）
-- **抖音 1920 比 1440 渲染慢约 25%**：因为渲染面积大 33%，截图耗时增加正常。可考虑 `deviceScaleFactor=1` 抵消部分开销。
-
-## 兜底策略
-
-如果整个流程跑不通：
-
-1. **AI 生图全图派**：放弃 HTML 渲染，全用任意 image-gen 工具，每张图里都明确 `no text` 然后用户后期加字
-2. **Markdown 直接转**：用任意 md→html 工具输出 HTML，再用浏览器/Puppeteer 截图
-3. **降级到视频**：6 张图自动拼成 MP4，用 ffmpeg 或任意视频工具
+> **严禁**任何形式的「AI 生图全图派」兜底。
