@@ -1,154 +1,506 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="amber">
 <head>
 <meta charset="UTF-8">
+<title>美拉德反应：食物焦香背后的化学魔法</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="base-tokens.css">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
-:root {
-  --card-w: 1080px;
-  --card-h: 1440px;
-  --pad-bottom: 120px;
-
-  --cream:   #F5F0E8;
-  --caramel: #C47B3B;
-  --dark:    #5D3A1A;
-  --warm:    #E87A3E;
-  --ink:     #2A2A2A;
-  --soft:    #888;
-  --gold:    #F0C060;
-  --rust:    #B8603A;
-}
-
-* { margin:0; padding:0; box-sizing:border-box; }
-
-body {
-  background: #ddd;
-  font-family: 'Noto Sans SC','Microsoft YaHei','微软雅黑',sans-serif;
-  display: flex; flex-direction: column; align-items: center; gap: 40px;
-  padding: 40px;
-}
-
-.card {
-  width: var(--card-w);
-  height: var(--card-h);
-  background: var(--cream);
-  color: var(--ink);
-  padding: 90px 100px var(--pad-bottom);
-  box-shadow: 0 8px 30px rgba(0,0,0,.12);
-  position: relative;
-  overflow: hidden;
+/* 封面 */
+.cover-center {
+  flex: 1;
   display: flex;
   flex-direction: column;
-}
-.card > * { flex: 0 0 auto; }
-
-.tag      { position:absolute; bottom:36px; right:50px;  font-size:28px; color:#AAA; letter-spacing:1px; }
-.page-num { position:absolute; bottom:36px; left:50px;   font-size:28px; color:#AAA; }
-.src      { position:absolute; bottom:60px; right:50px; font-size:24px; color:#BBB; letter-spacing:0.5px; }
-
-.headline { font-size:88px; font-weight:900; color:var(--caramel); text-align:center; line-height:1.15; }
-.subhead  { font-size:48px; color:var(--dark); font-weight:bold;
-            margin:0 0 24px; padding-left:24px; border-left:10px solid var(--caramel); }
-
-.body-text     { font-size:38px; line-height:1.7; color:var(--ink); text-align:justify; }
-.body-text p   { margin-bottom:20px; text-indent:2em; }
-.body-text .em { color:var(--warm); font-weight:bold; }
-
-.quote {
-  border-left: 8px solid var(--caramel);
-  padding: 20px 36px;
-  background: #FFF0E0;
-  border-radius: 0 20px 20px 0;
-  font-size: 42px;
-  color: var(--caramel);
-  font-weight: bold;
-  margin: 24px 0;
-  text-indent: 0;
-}
-
-.fig {
-  background: #fff;
-  border: 3px dashed var(--gold);
-  border-radius: 24px;
-  padding: 36px;
-  margin: 36px 0;
+  justify-content: center;
+  align-items: center;
   text-align: center;
+  padding: 12px 0 8px;
 }
-.fig-cap { font-size:26px; color:#999; margin-top:14px; }
 
-.flow { display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center; }
-.box  { border:4px solid; border-radius:18px; padding:14px 20px;
-        font-size:28px; text-align:center; background:#fff; line-height:1.3; }
-.caramel-bg { background:#FFF0E0; border-color:var(--caramel); }
-.gold-bg    { background:var(--gold); border-color:#D0A040; }
-.rust-bg    { background:#FFE0D5; border-color:var(--rust); }
+.chem-hero {
+  position: relative;
+  width: 340px;
+  height: 340px;
+  margin-bottom: 44px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 3px solid var(--accent-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-soft);
+  color: var(--accent-text);
+}
 
-.lane { border-radius:22px; padding:24px 30px; margin-bottom:18px; text-align:left; }
-.lane-title { font-size:34px; margin-bottom:14px; font-weight:bold; }
+.chem-hero::before {
+  content: '';
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  border: 2px dashed var(--accent-border);
+}
 
-.panel   { flex:1; border:5px solid; border-radius:24px; padding:28px; }
-.divider { font-size:80px; color:var(--warm); align-self:center; font-weight:900; }
+.chem-hero .temp-chip {
+  position: absolute;
+  right: -28px;
+  top: 18px;
+  padding: 10px 22px;
+  border-radius: var(--radius-chip);
+  background: var(--accent);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 700;
+  border: 5px solid var(--paper);
+  box-shadow: var(--shadow-soft);
+}
 
-.warn {
-  background: #FFF3B0;
-  border: 3px dashed #C0A000;
-  padding: 20px;
-  border-radius: 18px;
-  font-size: 32px;
+.cover-center .eyebrow {
+  align-self: center;
+  margin-bottom: 26px;
+}
+
+.cover-center .cover-title {
+  font-size: 80px;
+  line-height: 1.18;
+  margin-bottom: 26px;
+}
+
+.cover-center .cover-subtitle {
+  max-width: 820px;
+  margin-bottom: 42px;
+  font-size: 36px;
+}
+
+.formula-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: nowrap;
+  background: var(--paper-elevated);
+  border: 2px solid var(--accent-border);
+  border-radius: var(--radius-panel);
+  padding: 20px 28px;
+  box-shadow: var(--shadow-soft);
+}
+
+.formula-pill {
+  padding: 8px 18px;
+  border-radius: var(--radius-chip);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 26px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.formula-pill.is-result {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.formula-op {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+/* 第 2 张：关键数据卡片与时间轴 */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin: 26px 0;
+}
+
+.stat-card {
+  background: var(--paper-elevated);
+  border: 2px solid var(--accent-border);
+  border-radius: var(--radius-panel);
+  padding: 28px 18px;
   text-align: center;
-  color: var(--rust);
-  font-weight: bold;
-  margin: 20px 0;
+  box-shadow: var(--shadow-sm);
 }
 
-/* === text-image-mix 混合排版（v0.2） === */
-.mix {
-  flex-direction: row !important;
+.stat-num {
+  font-family: var(--font-mono);
+  font-size: 56px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.1;
+}
+
+.stat-unit {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--secondary);
+  margin-top: 4px;
+}
+
+.stat-label {
+  font-size: 26px;
+  color: var(--ink-secondary);
+  margin-top: 10px;
+  line-height: 1.35;
+}
+
+.timeline-row {
+  display: flex;
   align-items: stretch;
-  gap: 30px;
-  padding-top: 70px !important;
+  gap: 16px;
+  margin-top: 14px;
 }
-.mix-text  { flex: 1.1; padding-right: 10px; display:flex; flex-direction:column; }
-.mix-image { flex: 1; display:flex; align-items:center; justify-content:center; }
-.mix-image .food-grid { width:100%; }
-.mix-image .food-cell { padding:12px 10px; }
-.mix-image .food-emoji { font-size:42px; }
-.mix-image .food-label { font-size:20px; }
-.mix-image .food-detail { font-size:16px; }
-.mix .subhead { margin-bottom: 18px; }
 
-/* 01 封面 */
-#c1 { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
-#c1 .hero { position:relative; width:380px; height:380px; margin-bottom:30px;
-             background: radial-gradient(circle, var(--gold) 0%, var(--caramel) 100%);
-             border-radius: 50%; display:flex; align-items:center; justify-content:center;
-             font-size:160px; }
-#c1 .hero .tag-chip { position:absolute; left:-10px; top:-10px;
-                        background:var(--warm); color:#fff; font-size:28px;
-                        padding:8px 24px; border-radius:40px;
-                        transform:rotate(-8deg); font-weight:bold; }
+.timeline-node {
+  flex: 1;
+  background: var(--surface-tint);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-panel);
+  padding: 22px 24px;
+}
 
-/* 06 结尾 */
-#c7 { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+.timeline-year {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--accent-text);
+  margin-bottom: 8px;
+}
 
-/* food grid */
-.food-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
-.food-cell { background:#fff; border-radius:18px; padding:18px; text-align:center;
-             border:2px solid var(--gold); }
-.food-emoji { font-size:56px; display:block; margin-bottom:8px; }
-.food-label { font-size:24px; color:var(--dark); font-weight:bold; }
-.food-detail { font-size:20px; color:var(--soft); margin-top:4px; }
+.timeline-note {
+  font-size: 28px;
+  line-height: 1.48;
+  color: var(--ink);
+  text-align: left;
+}
 
-/* stage boxes */
-.stage { border-radius:20px; padding:24px 28px; text-align:left; margin-bottom:14px; }
-.stage-1 { background:#E8F5E9; border:3px solid #7FC4A6; }
-.stage-2 { background:#FFF8E1; border:3px solid #F0C060; }
-.stage-3 { background:#FFE0D5; border:3px solid var(--rust); }
-.stage-num { font-size:72px; font-weight:900; line-height:1; }
-.stage-title { font-size:32px; font-weight:bold; margin:6px 0 8px; }
-.stage-desc { font-size:26px; color:var(--ink); line-height:1.5; }
+.timeline-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
 
+/* 第 3 张：3×3 美食网格 */
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin: 22px 0 24px;
+}
+
+.food-cell {
+  background: var(--paper-elevated);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-panel);
+  padding: 24px 16px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.food-emoji {
+  display: block;
+  font-size: 56px;
+  line-height: 1.15;
+  margin-bottom: 10px;
+}
+
+.food-name {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.food-note {
+  font-size: 24px;
+  color: var(--ink-secondary);
+  margin-top: 6px;
+  line-height: 1.3;
+}
+
+.aroma-card {
+  background: var(--surface-tint);
+  border: 2px solid var(--accent-border);
+  border-radius: var(--radius-panel);
+  padding: 22px 26px;
+}
+
+.aroma-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--accent-text);
+  margin-bottom: 10px;
+}
+
+.aroma-row {
+  font-size: 26px;
+  line-height: 1.55;
+  color: var(--ink);
+  text-align: left;
+}
+
+/* 第 4 张：三阶段流程图 */
+.stage-card {
+  background: var(--paper-elevated);
+  border: 2px solid var(--border-color);
+  border-left: 10px solid var(--accent);
+  border-radius: var(--radius-panel);
+  padding: 24px 28px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+}
+
+.stage-card.is-mid {
+  border-left-color: #D49A2A;
+}
+
+.stage-card.is-end {
+  border-left-color: var(--secondary);
+}
+
+.stage-num {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stage-card.is-mid .stage-num {
+  background: #FBF1D6;
+  color: #9A6B12;
+}
+
+.stage-card.is-end .stage-num {
+  background: var(--secondary-soft);
+  color: var(--secondary);
+}
+
+.stage-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.stage-title {
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.25;
+  margin-bottom: 8px;
+}
+
+.stage-text {
+  font-size: 28px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+  text-align: left;
+}
+
+.ph-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ph-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 26px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.ph-tag {
+  flex-shrink: 0;
+  min-width: 184px;
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  color: #9A6B12;
+  background: #FBF1D6;
+  padding: 2px 12px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.stage-arrow-v {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  color: var(--accent);
+}
+
+/* 第 5 张：应用与提醒 */
+.duo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 14px;
+}
+
+.duo-panel {
+  background: var(--paper-elevated);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-panel);
+  padding: 28px 32px;
+  box-shadow: var(--shadow-soft);
+}
+
+.duo-panel.is-warn {
+  border-color: var(--accent-border);
+  background: var(--surface-tint);
+}
+
+.duo-panel.is-good {
+  border-color: rgba(79, 125, 138, 0.35);
+  background: var(--secondary-soft);
+}
+
+.duo-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.duo-badge {
+  padding: 6px 18px;
+  border-radius: var(--radius-chip);
+  font-size: 24px;
+  font-weight: 800;
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.duo-panel.is-good .duo-badge {
+  background: var(--secondary);
+}
+
+.duo-title {
+  font-size: 36px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.duo-body {
+  font-size: 32px;
+  line-height: 1.58;
+  color: var(--ink);
+  text-align: left;
+}
+
+.duo-tip {
+  margin-top: 16px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: var(--paper-elevated);
+  border: 2px dashed var(--accent-border);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.duo-panel.is-good .duo-tip {
+  border-color: rgba(79, 125, 138, 0.45);
+  color: var(--secondary);
+}
+
+/* 第 6 张：总结卡 */
+.summary-formula {
+  background: var(--paper-elevated);
+  border: 2px solid var(--accent-border);
+  border-radius: var(--radius-panel);
+  padding: 32px 26px;
+  margin: 10px 0 26px;
+  box-shadow: var(--shadow-soft);
+  text-align: center;
+}
+
+.summary-formula-main {
+  font-size: 40px;
+  font-weight: 900;
+  color: var(--accent-text);
+  line-height: 1.4;
+}
+
+.summary-formula-sub {
+  margin-top: 10px;
+  font-size: 26px;
+  color: var(--ink-secondary);
+}
+
+.summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.summary-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.summary-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 18px;
+  flex-shrink: 0;
+}
+
+.summary-dot.is-sec {
+  background: var(--secondary);
+}
+
+.summary-text {
+  font-size: 32px;
+  line-height: 1.56;
+  color: var(--ink);
+  text-align: left;
+  flex: 1;
+}
+
+.summary-text strong {
+  color: var(--accent-text);
+}
+
+.ending-badge-row {
+  display: flex;
+  gap: 14px;
+  margin-top: 26px;
+  flex-wrap: wrap;
+}
+
+.ending-badge {
+  padding: 10px 22px;
+  border-radius: var(--radius-chip);
+  background: var(--paper-elevated);
+  border: 2px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
 </style>
 </head>
 <body>
@@ -157,180 +509,339 @@ body {
 <!-- 01 封面 -->
 <!-- ============================================ -->
 <div class="card" id="c1" data-name="01-cover">
-  <div class="hero">
-    <div class="tag-chip">食物科学</div>
-    🍖
+  <header class="identity-bar">
+    <div class="identity-left">
+      <span class="identity-name">中路法师王昭君</span>
+    </div>
+    <span class="identity-meta">生活科普 · 食物化学</span>
+  </header>
+
+  <div class="cover-center">
+    <div class="chem-hero">
+      <svg width="156" height="156" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M25 10v16L12 49a5 5 0 0 0 4.4 7.4h31.2A5 5 0 0 0 52 49L39 26V10"/>
+        <line x1="21" y1="10" x2="43" y2="10"/>
+        <path d="M18 41c6-4 12 4 18 0s8 0 10 1" stroke="#C97A2B"/>
+        <circle cx="27" cy="48" r="2.2" fill="currentColor" stroke="none"/>
+        <circle cx="38" cy="46" r="2.8" fill="currentColor" stroke="none"/>
+        <path d="M27 5c0-2 2-3 2-3M37 5c0-2 2-3 2-3" opacity="0.65"/>
+      </svg>
+      <span class="temp-chip">140°C+</span>
+    </div>
+
+    <div class="eyebrow">一图看懂 · 美食科学</div>
+    <h1 class="cover-title"><span class="hl">美拉德反应</span>：<br>食物焦香背后的化学魔法</h1>
+    <p class="cover-subtitle">从牛排、面包到咖啡，让你欲罢不能的色与香<br>其实源于同一场热化学反应</p>
+
+    <div class="formula-bar">
+      <span class="formula-pill">还原糖</span>
+      <span class="formula-op">+</span>
+      <span class="formula-pill">氨基酸</span>
+      <span class="formula-op">+</span>
+      <span class="formula-pill">加热</span>
+      <span class="formula-op">→</span>
+      <span class="formula-pill is-result">色·香·味</span>
+    </div>
   </div>
-  <div class="headline">美拉德反应</div>
-  <div style="margin-top:24px; font-size:36px; color:var(--dark);">
-    还原糖 + 氨基酸 + 加热
-  </div>
-  <div style="margin-top:10px; font-size:38px; color:var(--warm); font-weight:bold;">
-    → 色·香·味
-  </div>
-  <div style="margin-top:40px; font-size:28px; background:var(--caramel); color:#fff;
-              padding:14px 50px; border-radius:50px; letter-spacing:2px;">
-    你爱的焦香，都是化学魔法
-  </div>
-  <div class="src">维基百科</div>
-  <div class="tag">@王小明</div>
-  <div class="page-num">1/6</div>
+
+  <footer class="card-footer">
+    <span>01 / 06</span>
+    <span>美拉德反应科普</span>
+  </footer>
 </div>
 
 <!-- ============================================ -->
-<!-- 02 opener：什么是美拉德 -->
+<!-- 02 什么是美拉德反应 -->
 <!-- ============================================ -->
 <div class="card" id="c2" data-name="02-overview">
-  <div class="subhead">什么是美拉德反应</div>
+  <header class="identity-bar">
+    <div class="identity-left">
+      <span class="identity-name">中路法师王昭君</span>
+    </div>
+    <span class="identity-meta">生活科普 · 食物化学</span>
+  </header>
+
+  <div class="eyebrow">基础概念</div>
+  <h2 class="section-title">什么是美拉德反应？</h2>
   <div class="body-text">
-    <p><span class="em">美拉德反应</span>是食物中的还原糖与氨基酸/蛋白质在加热时发生的一系列复杂反应。结果生成了棕黑色的大分子——<span class="em">类黑精</span>，同时产生数百种不同气味的中间体分子。</p>
+    <p><span class="em">美拉德反应</span>（又称梅纳反应）是典型的非酶褐变反应：食物中的还原糖与氨基酸或蛋白质相遇加热，生成棕黑色的<span class="em">类黑精</span>与大量风味中间体。</p>
   </div>
-  <div class="quote">数百种风味化合物，来自同一场化学反应</div>
-  <div style="display:flex; gap:20px; margin-top:24px;">
-    <div style="flex:1; background:#FFF0E0; border-radius:20px; padding:28px; text-align:center; border:3px solid var(--caramel);">
-      <div style="font-size:64px; font-weight:900; color:var(--caramel);">1912</div>
-      <div style="font-size:26px; color:var(--dark); margin-top:8px;">马亚尔首次发现</div>
+
+  <div class="quote-box">数百种令人愉悦的焦香，都源于同一场化学反应。</div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-num">1912</div>
+      <div class="stat-unit">年</div>
+      <div class="stat-label">马亚尔首次描述</div>
     </div>
-    <div style="flex:1; background:#FFF0E0; border-radius:20px; padding:28px; text-align:center; border:3px solid var(--caramel);">
-      <div style="font-size:64px; font-weight:900; color:var(--caramel);">140°C</div>
-      <div style="font-size:26px; color:var(--dark); margin-top:8px;">反应启动温度</div>
+    <div class="stat-card">
+      <div class="stat-num">140</div>
+      <div class="stat-unit">至 170°C</div>
+      <div class="stat-label">快速反应温度段</div>
     </div>
-    <div style="flex:1; background:#FFF0E0; border-radius:20px; padding:28px; text-align:center; border:3px solid var(--caramel);">
-      <div style="font-size:64px; font-weight:900; color:var(--caramel);">0.06</div>
-      <div style="font-size:26px; color:var(--dark); margin-top:8px;">气味阈值 ng/l</div>
+    <div class="stat-card">
+      <div class="stat-num">0.06</div>
+      <div class="stat-unit">ng/l</div>
+      <div class="stat-label">典型香气阈值</div>
     </div>
   </div>
-  <div class="body-text" style="margin-top:20px;">
-    <p>法国化学家马亚尔在1912年首次描述，1953年霍奇建立完整反应机制。如今已是<span class="em">现代食品工业的基石</span>。</p>
+
+  <div class="timeline-row">
+    <div class="timeline-node">
+      <div class="timeline-year">1912 年</div>
+      <div class="timeline-note">法国化学家马亚尔将氨基酸与糖水溶液加热，观察到溶液转为黄棕色。</div>
+    </div>
+    <div class="timeline-arrow">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+    </div>
+    <div class="timeline-node">
+      <div class="timeline-year">1953 年</div>
+      <div class="timeline-note">化学家霍奇建立完整反应机制，并正式将其命名为美拉德反应。</div>
+    </div>
   </div>
-  <div class="src">维基百科</div>
-  <div class="tag">@王小明</div>
-  <div class="page-num">2/6</div>
+
+  <footer class="card-footer">
+    <span>02 / 06</span>
+    <span>美拉德反应科普</span>
+  </footer>
 </div>
 
 <!-- ============================================ -->
-<!-- 03 美食清单（text-image-mix 半屏图混排演示） -->
+<!-- 03 9 种美食网格 -->
 <!-- ============================================ -->
-<div class="card mix" id="c3" data-name="03-food-grid">
-  <div class="mix-text">
-    <div class="subhead">9 种美食里的美拉德</div>
-    <div class="body-text">
-      <p>美拉德反应几乎存在于所有<span class="em">高温烹饪的蛋白质+碳水食物</span>中。</p>
-      <p>两种关键香气分子气味阈值 <span class="em">&lt; 0.06 ng/l</span>，极其微量即可被感知，这也是为什么<span class="em">焦香</span>令人无法抗拒。</p>
+<div class="card" id="c3" data-name="03-food-grid">
+  <header class="identity-bar">
+    <div class="identity-left">
+      <span class="identity-name">中路法师王昭君</span>
     </div>
-    <div class="quote" style="margin-top:auto;">气味阈值 0.06 ng/l = 浓度极低就有强烈香气</div>
+    <span class="identity-meta">生活科普 · 食物化学</span>
+  </header>
+
+  <div class="eyebrow">餐桌图鉴</div>
+  <h2 class="section-title">身边的美拉德：9 种典型美食</h2>
+  <div class="body-text">
+    <p>从日常主食到烘焙饮品，只要同时含有糖、蛋白质并经历加热或发酵，就能找到它的身影：</p>
   </div>
-  <div class="mix-image">
-    <div class="food-grid">
-      <div class="food-cell"><span class="food-emoji">🥩</span><span class="food-label">牛排</span><span class="food-detail">焦褐色外壳</span></div>
-      <div class="food-cell"><span class="food-emoji">🍞</span><span class="food-label">面包</span><span class="food-detail">金棕色脆皮</span></div>
-      <div class="food-cell"><span class="food-emoji">☕</span><span class="food-label">咖啡</span><span class="food-detail">烘焙焦香</span></div>
-      <div class="food-cell"><span class="food-emoji">🍟</span><span class="food-label">薯条</span><span class="food-detail">金棕色外酥</span></div>
-      <div class="food-cell"><span class="food-emoji">🧅</span><span class="food-label">炸洋葱</span><span class="food-detail">焦香鲜味</span></div>
-      <div class="food-cell"><span class="food-emoji">🍫</span><span class="food-label">巧克力</span><span class="food-detail">烘焙发酵</span></div>
-      <div class="food-cell"><span class="food-emoji">🍺</span><span class="food-label">啤酒</span><span class="food-detail">麦芽烘焙</span></div>
-      <div class="food-cell"><span class="food-emoji">🧄</span><span class="food-label">黑蒜</span><span class="food-detail">发酵褐变</span></div>
-      <div class="food-cell"><span class="food-emoji">🥜</span><span class="food-label">烤花生</span><span class="food-detail">焦香酥脆</span></div>
+
+  <div class="food-grid">
+    <div class="food-cell">
+      <span class="food-emoji">🥩</span>
+      <div class="food-name">牛排烧烤</div>
+      <div class="food-note">焦褐色外壳</div>
+    </div>
+    <div class="food-cell">
+      <span class="food-emoji">🍞</span>
+      <div class="food-name">面包烤吐司</div>
+      <div class="food-note">金棕色脆皮</div>
+    </div>
+    <div class="food-cell">
+      <span class="food-emoji">☕</span>
+      <div class="food-name">烘焙咖啡</div>
+      <div class="food-note">醇厚焦香</div>
+    </div>
+    <div class="food-cell">
+      <span class="food-emoji">🍟</span>
+      <div class="food-name">金黄薯条</div>
+      <div class="food-note">外酥里绵</div>
+    </div>
+    <div class="food-cell">
+      <span class="food-emoji">🧅</span>
+      <div class="food-name">油炸洋葱</div>
+      <div class="food-note">褐变增鲜</div>
+    </div>
+    <div class="food-cell">
+      <span class="food-emoji">🍫</span>
+      <div class="food-name">巧克力</div>
+      <div class="food-note">可可烘焙香</div>
+    </div>
+    <div class="food-cell">
+      <span class="food-emoji">🍺</span>
+      <div class="food-name">麦芽啤酒</div>
+      <div class="food-note">大麦烘焙风味</div>
+    </div>
+    <div class="food-cell">
+      <span class="food-emoji">🧄</span>
+      <div class="food-name">黑蒜</div>
+      <div class="food-note">低温缓慢褐变</div>
+    </div>
+    <div class="food-cell">
+      <span class="food-emoji">🥜</span>
+      <div class="food-name">烤花生</div>
+      <div class="food-note">酥脆坚果香</div>
     </div>
   </div>
-  <div class="src">维基百科</div>
-  <div class="tag">@王小明</div>
-  <div class="page-num">3/6</div>
+
+  <div class="aroma-card">
+    <div class="aroma-title">两种极具代表性的香气分子（阈值均低于 0.06 ng/l）</div>
+    <div class="aroma-row"><strong>6-乙酰基-2,3,4,5-四氢吡啶：</strong>赋予面包、爆米花经典的饼干香气。</div>
+    <div class="aroma-row" style="margin-top: 8px;"><strong>2-乙酰吡咯啉：</strong>带来熟米饭与七叶兰的典型清香。</div>
+  </div>
+
+  <footer class="card-footer">
+    <span>03 / 06</span>
+    <span>美拉德反应科普</span>
+  </footer>
 </div>
 
 <!-- ============================================ -->
-<!-- 04 反应过程 -->
+<!-- 04 三阶段反应历程 -->
 <!-- ============================================ -->
 <div class="card" id="c4" data-name="04-reaction">
-  <div class="subhead">三阶段反应过程（霍奇机制）</div>
-  <div class="stage stage-1">
-    <div style="display:flex; align-items:flex-start; gap:20px;">
-      <div class="stage-num" style="color:#4CAF50;">1</div>
-      <div>
-        <div class="stage-title">起始阶段：缩合 + 重排</div>
-        <div class="stage-desc">氨基酸的氨基进攻糖羰基 → 生成N-糖基胺 → <span style="font-weight:bold;color:#4CAF50;">阿马道里重排</span>（不可逆）→ 1-氨基-1-脱氧-2-酮糖</div>
+  <header class="identity-bar">
+    <div class="identity-left">
+      <span class="identity-name">中路法师王昭君</span>
+    </div>
+    <span class="identity-meta">生活科普 · 食物化学</span>
+  </header>
+
+  <div class="eyebrow">反应机理</div>
+  <h2 class="section-title">霍奇机制：反应经历哪 3 个阶段？</h2>
+
+  <div class="stage-card" style="margin-top: 8px;">
+    <div class="stage-num">01</div>
+    <div class="stage-main">
+      <div class="stage-title">起始阶段：缩合与重排</div>
+      <div class="stage-text">氨基进攻糖羰基生成 N-糖基胺，经酸催化发生不可逆的阿马道里重排，转为 1-氨基-1-脱氧-2-酮糖。</div>
+    </div>
+  </div>
+
+  <div class="stage-arrow-v" aria-hidden="true">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg>
+  </div>
+
+  <div class="stage-card is-mid">
+    <div class="stage-num">02</div>
+    <div class="stage-main">
+      <div class="stage-title">中间阶段：随 pH 与温度分化</div>
+      <div class="ph-table">
+        <div class="ph-row">
+          <span class="ph-tag">pH ≤ 7</span>
+          <span>1,2-烯醇化，生成 5-羟甲基糠醛和糠醛</span>
+        </div>
+        <div class="ph-row">
+          <span class="ph-tag">pH &gt; 7 低温</span>
+          <span>2,3-烯醇化，引发施特雷克尔降解</span>
+        </div>
+        <div class="ph-row">
+          <span class="ph-tag">pH &gt; 7 高温</span>
+          <span>发生裂解，产生丙酮醇、丙酮醛、丁二酮</span>
+        </div>
       </div>
     </div>
   </div>
-  <div style="text-align:center; font-size:44px; color:var(--caramel); margin:4px 0;">↓</div>
-  <div class="stage stage-2">
-    <div style="display:flex; align-items:flex-start; gap:20px;">
-      <div class="stage-num" style="color:#F0A020;">2</div>
-      <div>
-        <div class="stage-title">中间阶段：降解</div>
-        <div class="stage-desc"><span style="font-weight:bold;">pH≤7</span> → 1,2-烯醇化 → 糠醛<br><span style="font-weight:bold;">pH>7 低温</span> → 2,3-烯醇化 → 施特雷克尔降解<br><span style="font-weight:bold;">pH>7 高温</span> → 裂解 → 丙酮醛、丁二酮</div>
-      </div>
+
+  <div class="stage-arrow-v" aria-hidden="true">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg>
+  </div>
+
+  <div class="stage-card is-end">
+    <div class="stage-num">03</div>
+    <div class="stage-main">
+      <div class="stage-title">最终阶段：聚合成类黑素</div>
+      <div class="stage-text">醛酮羟醛缩合后与胺类进一步聚合，形成棕黑色固体<strong>类黑素</strong>（含氮 3–4%），已知含咪唑、吡咯、吡啶、吡嗪等杂环。</div>
     </div>
   </div>
-  <div style="text-align:center; font-size:44px; color:var(--caramel); margin:4px 0;">↓</div>
-  <div class="stage stage-3">
-    <div style="display:flex; align-items:flex-start; gap:20px;">
-      <div class="stage-num" style="color:var(--rust);">3</div>
-      <div>
-        <div class="stage-title">最终阶段：聚合为类黑素</div>
-        <div class="stage-desc">醛酮羟醛缩合 → 醛类+胺类聚合 → <span style="font-weight:bold;color:var(--rust);">类黑素</span>（棕黑色固体，含氮3-4%）</div>
-      </div>
-    </div>
-  </div>
-  <div class="warn" style="margin-top:16px;">类黑素结构尚未完全明确，已知含咪唑、吡咯、吡啶、吡嗪等杂环</div>
-  <div class="src">维基百科</div>
-  <div class="tag">@王小明</div>
-  <div class="page-num">4/6</div>
+
+  <div class="quote-box" style="margin-top: 24px; font-size: 32px;">温度更高时，焦糖化与裂解加剧，风味转向焦苦。</div>
+
+  <footer class="card-footer">
+    <span>04 / 06</span>
+    <span>美拉德反应科普</span>
+  </footer>
 </div>
 
 <!-- ============================================ -->
-<!-- 05 应用对比 -->
+<!-- 05 应用与健康提醒 -->
 <!-- ============================================ -->
 <div class="card" id="c5" data-name="05-application">
-  <div class="subhead">美拉德反应的应用与提醒</div>
+  <header class="identity-bar">
+    <div class="identity-left">
+      <span class="identity-name">中路法师王昭君</span>
+    </div>
+    <span class="identity-meta">生活科普 · 食物化学</span>
+  </header>
+
+  <div class="eyebrow">生活应用</div>
+  <h2 class="section-title">餐桌两面：健康提醒与中厨智慧</h2>
   <div class="body-text">
-    <p>美拉德反应既能创造美味，也需要注意副产物：</p>
+    <p>美拉德反应既能带来迷人风味，也在高温油炸时伴随需要注意的副产物：</p>
   </div>
-  <div style="display:flex; gap:20px;">
-    <div class="panel" style="border-color:#E57373; background:#FFF5F5;">
-      <div style="font-size:36px; margin-bottom:14px; text-align:center; font-weight:bold; color:#E57373;">⚠ 注意风险</div>
-      <div style="font-size:28px; line-height:1.7;">
-        <p style="margin-bottom:12px;">薯条、薯片高温油炸产生<span style="font-weight:bold;color:#E57373;">丙烯酰胺</span>（潜在致癌物）</p>
-        <p>天冬酰胺+淀粉+高温 = 丙烯酰胺</p>
+
+  <div class="duo-stack">
+    <div class="duo-panel is-warn">
+      <div class="duo-head">
+        <span class="duo-badge">注意风险</span>
+        <div class="duo-title">高温油炸与丙烯酰胺</div>
       </div>
-      <div style="background:#FFF0E0; border-radius:14px; padding:14px; margin-top:12px; font-size:26px; color:var(--rust);">
-        工业对策：加天冬酰胺酶水解
-      </div>
+      <div class="duo-body">天冬酰胺含量较高的马铃薯与谷类（如薯条、薯片）在高温加热时，会产生潜在致癌物<strong>丙烯酰胺</strong>。</div>
+      <div class="duo-tip">食品工业对策：加入天冬酰胺酶水解前体，减少生成。</div>
     </div>
-    <div class="panel" style="border-color:#4CAF50; background:#F1F8E9;">
-      <div style="font-size:36px; margin-bottom:14px; text-align:center; font-weight:bold; color:#4CAF50;">✅ 中式智慧</div>
-      <div style="font-size:28px; line-height:1.7;">
-        <p style="margin-bottom:12px;">蛋炒饭粒粒分明，靠的正是美拉德反应</p>
-        <p>糖腌肉 + 先撒淀粉再炒，锁鲜不出水</p>
+
+    <div class="duo-panel is-good">
+      <div class="duo-head">
+        <span class="duo-badge">中式智慧</span>
+        <div class="duo-title">控温增香的小技巧</div>
       </div>
-      <div style="background:#E8F5E9; border-radius:14px; padding:14px; margin-top:12px; font-size:26px; color:#2E7D32;">
-        焦香不焦黑 = 中式美拉德
-      </div>
+      <div class="duo-body">蛋炒饭的粒粒分明，离不开蛋液与米粒受热后的焦化与结晶；糖腌肉、先撒淀粉再炒，同样利用了这一反应锁住水分与肉香。</div>
+      <div class="duo-tip">核心目标：炒出焦香风味，同时避免焦黑过火。</div>
     </div>
   </div>
-  <div class="src">维基百科</div>
-  <div class="tag">@王小明</div>
-  <div class="page-num">5/6</div>
+
+  <footer class="card-footer">
+    <span>05 / 06</span>
+    <span>美拉德反应科普</span>
+  </footer>
 </div>
 
 <!-- ============================================ -->
-<!-- 06 结尾 -->
+<!-- 06 总结（纯收尾卡，无关注/评论引导） -->
 <!-- ============================================ -->
 <div class="card" id="c6" data-name="06-ending">
-  <div style="font-size:68px; font-weight:900; color:var(--caramel); margin-bottom:30px; text-align:center; line-height:1.3;">
-    每一口焦香<br>都经历了<br>百年化学反应
+  <header class="identity-bar">
+    <div class="identity-left">
+      <span class="identity-name">中路法师王昭君</span>
+    </div>
+    <span class="identity-meta">生活科普 · 食物化学</span>
+  </header>
+
+  <div class="eyebrow">一页速记</div>
+  <h2 class="section-title">读懂每一口焦香的底层公式</h2>
+
+  <div class="summary-formula">
+    <div class="summary-formula-main">还原糖 ＋ 氨基酸 ＋ 140–170°C</div>
+    <div class="summary-formula-sub">生成类黑精与数百种风味化合物，成就诱人色、香、味</div>
   </div>
-  <div class="quote" style="text-align:center; margin-bottom:30px;">
-    还原糖 + 氨基酸 + 热 = 美拉德
+
+  <div class="surface-card">
+    <div class="summary-list">
+      <div class="summary-row">
+        <span class="summary-dot"></span>
+        <div class="summary-text"><strong>化学本质：</strong>非酶褐变反应，经起始重排、中间分化、最终聚合三阶段完成。</div>
+      </div>
+      <div class="summary-row">
+        <span class="summary-dot is-sec"></span>
+        <div class="summary-text"><strong>香气密码：</strong>极低阈值（&lt; 0.06 ng/l）的杂环香气分子，少量就能唤醒嗅觉记忆。</div>
+      </div>
+      <div class="summary-row">
+        <span class="summary-dot"></span>
+        <div class="summary-text"><strong>下厨要点：</strong>善用恰到好处的焦香增味，高淀粉食物避免长期高温炸至焦黑。</div>
+      </div>
+    </div>
   </div>
-  <div style="font-size:36px; color:var(--dark); text-align:center; margin-bottom:36px;">
-    从1912年马亚尔的发现<br>到今天每一块牛排、每一片面包、每一杯咖啡
+
+  <div class="quote-box" style="margin-top: 28px;">从 1912 年实验室的黄棕色溶液，到今天每一块牛排、每一片面包、每一杯咖啡，都是百年化学的味道。</div>
+
+  <div class="ending-badge-row">
+    <span class="ending-badge">1912 Maillard</span>
+    <span class="ending-badge">1953 Hodge</span>
+    <span class="ending-badge">140–170°C</span>
   </div>
-  <div style="margin-top:20px; font-size:36px;">你最喜欢的美拉德美食是？</div>
-  <div style="margin-top:14px; font-size:30px; color:#888;">评论区聊聊 👇</div>
-  <div class="src">维基百科</div>
-  <div class="tag">@王小明</div>
-  <div class="page-num">6/6</div>
+
+  <footer class="card-footer">
+    <span>06 / 06</span>
+    <span>美拉德反应科普</span>
+  </footer>
 </div>
 
 </body>

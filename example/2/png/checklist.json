@@ -1,44 +1,118 @@
-[
-  {
-    "file": "01-cover.png",
-    "card": "c1",
-    "width": 1080,
-    "height": 1440,
-    "timestamp": "2026-07-28T09:44:01.207Z"
+{
+  "schemaVersion": 2,
+  "engine": "cdp",
+  "platform": "xhs",
+  "htmlPath": "/Users/suvern/orca/workspaces/article-to-pic/skill-review-refactor/example/2/html/cards.html",
+  "cardCount": 6,
+  "deviceScaleFactor": 2,
+  "staticCheck": {
+    "ok": true,
+    "errors": [],
+    "warnings": []
   },
-  {
-    "file": "02-overview.png",
-    "card": "c2",
-    "width": 1080,
-    "height": 1440,
-    "timestamp": "2026-07-28T09:44:02.259Z"
-  },
-  {
-    "file": "03-food-grid.png",
-    "card": "c3",
-    "width": 1080,
-    "height": 1440,
-    "timestamp": "2026-07-28T09:44:03.224Z"
-  },
-  {
-    "file": "04-reaction.png",
-    "card": "c4",
-    "width": 1080,
-    "height": 1440,
-    "timestamp": "2026-07-28T09:44:04.188Z"
-  },
-  {
-    "file": "05-application.png",
-    "card": "c5",
-    "width": 1080,
-    "height": 1440,
-    "timestamp": "2026-07-28T09:44:05.136Z"
-  },
-  {
-    "file": "06-ending.png",
-    "card": "c7",
-    "width": 1080,
-    "height": 1440,
-    "timestamp": "2026-07-28T09:44:06.086Z"
-  }
-]
+  "domIssues": [],
+  "cards": [
+    {
+      "file": "01-cover.png",
+      "card": "c1",
+      "width": 1080,
+      "height": 1440,
+      "deviceScaleFactor": 2,
+      "pixelWidth": 2160,
+      "pixelHeight": 2880,
+      "bytes": 310003,
+      "scrollHeight": 1436,
+      "scrollWidth": 1076,
+      "contentBottom": 1334,
+      "footerTop": 1375,
+      "footerGapPx": 41,
+      "issues": [],
+      "timestamp": "2026-12-24T09:54:58.342Z"
+    },
+    {
+      "file": "02-overview.png",
+      "card": "c2",
+      "width": 1080,
+      "height": 1440,
+      "deviceScaleFactor": 2,
+      "pixelWidth": 2160,
+      "pixelHeight": 2880,
+      "bytes": 393524,
+      "scrollHeight": 1436,
+      "scrollWidth": 1076,
+      "contentBottom": 1133,
+      "footerTop": 1375,
+      "footerGapPx": 242,
+      "issues": [],
+      "timestamp": "2026-12-24T09:54:58.343Z"
+    },
+    {
+      "file": "03-food-grid.png",
+      "card": "c3",
+      "width": 1080,
+      "height": 1440,
+      "deviceScaleFactor": 2,
+      "pixelWidth": 2160,
+      "pixelHeight": 2880,
+      "bytes": 546164,
+      "scrollHeight": 1436,
+      "scrollWidth": 1076,
+      "contentBottom": 1320,
+      "footerTop": 1375,
+      "footerGapPx": 55,
+      "issues": [],
+      "timestamp": "2026-12-24T09:54:58.343Z"
+    },
+    {
+      "file": "04-reaction.png",
+      "card": "c4",
+      "width": 1080,
+      "height": 1440,
+      "deviceScaleFactor": 2,
+      "pixelWidth": 2160,
+      "pixelHeight": 2880,
+      "bytes": 409320,
+      "scrollHeight": 1436,
+      "scrollWidth": 1076,
+      "contentBottom": 1137,
+      "footerTop": 1375,
+      "footerGapPx": 238,
+      "issues": [],
+      "timestamp": "2026-12-24T09:54:58.343Z"
+    },
+    {
+      "file": "05-application.png",
+      "card": "c5",
+      "width": 1080,
+      "height": 1440,
+      "deviceScaleFactor": 2,
+      "pixelWidth": 2160,
+      "pixelHeight": 2880,
+      "bytes": 430502,
+      "scrollHeight": 1436,
+      "scrollWidth": 1076,
+      "contentBottom": 1167,
+      "footerTop": 1375,
+      "footerGapPx": 208,
+      "issues": [],
+      "timestamp": "2026-12-24T09:54:58.343Z"
+    },
+    {
+      "file": "06-ending.png",
+      "card": "c6",
+      "width": 1080,
+      "height": 1440,
+      "deviceScaleFactor": 2,
+      "pixelWidth": 2160,
+      "pixelHeight": 2880,
+      "bytes": 408596,
+      "scrollHeight": 1436,
+      "scrollWidth": 1076,
+      "contentBottom": 1201,
+      "footerTop": 1375,
+      "footerGapPx": 174,
+      "issues": [],
+      "timestamp": "2026-12-24T09:54:58.343Z"
+    }
+  ]
+}

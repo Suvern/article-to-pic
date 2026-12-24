@@ -1,44 +1,118 @@
-[
-  {
-    "file": "01-cover.png",
-    "card": "c1",
-    "width": 1080,
-    "height": 1440,
-    "timestamp": "2026-07-28T09:34:03.073Z"
+{
+  "schemaVersion": 2,
+  "engine": "cdp",
+  "platform": "xhs",
+  "htmlPath": "/Users/suvern/orca/workspaces/article-to-pic/skill-review-refactor/example/1/html/cards.html",
+  "cardCount": 6,
+  "deviceScaleFactor": 2,
+  "staticCheck": {
+    "ok": true,
+    "errors": [],
+    "warnings": []
   },
-  {
-    "file": "02-overview.png",
-    "card": "c2",
-    "width": 1080,
-    "height": 1440,
-    "timestamp": "2026-07-28T09:34:04.131Z"
-  },
-  {
-    "file": "03-state-comp.png",
-    "card": "c3",
-    "width": 1080,
-    "height": 1440,
-    "timestamp": "2026-07-28T09:34:05.107Z"
-  },
-  {
-    "file": "04-use-keyword.png",
-    "card": "c4",
-    "width": 1080,
-    "height": 1440,
-    "timestamp": "2026-07-28T09:34:06.078Z"
-  },
-  {
-    "file": "05-more-features.png",
-    "card": "c5",
-    "width": 1080,
-    "height": 1440,
-    "timestamp": "2026-07-28T09:34:07.057Z"
-  },
-  {
-    "file": "06-ending.png",
-    "card": "c7",
-    "width": 1080,
-    "height": 1440,
-    "timestamp": "2026-07-28T09:34:08.036Z"
-  }
-]
+  "domIssues": [],
+  "cards": [
+    {
+      "file": "01-cover.png",
+      "card": "c1",
+      "width": 1080,
+      "height": 1440,
+      "deviceScaleFactor": 2,
+      "pixelWidth": 2160,
+      "pixelHeight": 2880,
+      "bytes": 327346,
+      "scrollHeight": 1436,
+      "scrollWidth": 1076,
+      "contentBottom": 1334,
+      "footerTop": 1375,
+      "footerGapPx": 41,
+      "issues": [],
+      "timestamp": "2026-12-24T09:54:54.905Z"
+    },
+    {
+      "file": "02-overview.png",
+      "card": "c2",
+      "width": 1080,
+      "height": 1440,
+      "deviceScaleFactor": 2,
+      "pixelWidth": 2160,
+      "pixelHeight": 2880,
+      "bytes": 458247,
+      "scrollHeight": 1436,
+      "scrollWidth": 1076,
+      "contentBottom": 1238,
+      "footerTop": 1375,
+      "footerGapPx": 137,
+      "issues": [],
+      "timestamp": "2026-12-24T09:54:54.906Z"
+    },
+    {
+      "file": "03-state-hooks.png",
+      "card": "c3",
+      "width": 1080,
+      "height": 1440,
+      "deviceScaleFactor": 2,
+      "pixelWidth": 2160,
+      "pixelHeight": 2880,
+      "bytes": 440527,
+      "scrollHeight": 1436,
+      "scrollWidth": 1076,
+      "contentBottom": 1294,
+      "footerTop": 1375,
+      "footerGapPx": 81,
+      "issues": [],
+      "timestamp": "2026-12-24T09:54:54.906Z"
+    },
+    {
+      "file": "04-use-keyword.png",
+      "card": "c4",
+      "width": 1080,
+      "height": 1440,
+      "deviceScaleFactor": 2,
+      "pixelWidth": 2160,
+      "pixelHeight": 2880,
+      "bytes": 380510,
+      "scrollHeight": 1436,
+      "scrollWidth": 1076,
+      "contentBottom": 1220,
+      "footerTop": 1375,
+      "footerGapPx": 155,
+      "issues": [],
+      "timestamp": "2026-12-24T09:54:54.906Z"
+    },
+    {
+      "file": "05-more-features.png",
+      "card": "c5",
+      "width": 1080,
+      "height": 1440,
+      "deviceScaleFactor": 2,
+      "pixelWidth": 2160,
+      "pixelHeight": 2880,
+      "bytes": 444633,
+      "scrollHeight": 1436,
+      "scrollWidth": 1076,
+      "contentBottom": 1234,
+      "footerTop": 1375,
+      "footerGapPx": 141,
+      "issues": [],
+      "timestamp": "2026-12-24T09:54:54.906Z"
+    },
+    {
+      "file": "06-ending.png",
+      "card": "c6",
+      "width": 1080,
+      "height": 1440,
+      "deviceScaleFactor": 2,
+      "pixelWidth": 2160,
+      "pixelHeight": 2880,
+      "bytes": 404925,
+      "scrollHeight": 1436,
+      "scrollWidth": 1076,
+      "contentBottom": 1161,
+      "footerTop": 1375,
+      "footerGapPx": 214,
+      "issues": [],
+      "timestamp": "2026-12-24T09:54:54.906Z"
+    }
+  ]
+}

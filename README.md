@@ -24,14 +24,14 @@
 - ✅ **发布文案包 `publish.md`**：每期输出标题候选、正文、tag 与评论区引导语
 - ✅ **跨平台多尺寸**：小红书 / 微信图文 `1080×1440`、抖音 `1080×1920`、朋友圈 `1080×1080`、自定义 `--size WxH`（默认 2x 输出）
 
-## 作品展示（历史示例）
+## 作品展示（v0.4.2 示例）
 
-> 以下为 `v0.2.0` 时期生成的历史示例，仅供直观感受排版参考；`v0.4.0` 起已统一视觉骨架并强化防溢出检测。
+> 以下两篇示例均基于 `v0.4.2` 统一暖纸点阵骨架（`templates/base-tokens.css`）重新生成，仅切换主题色 token（`ocean` / `amber`）与局部 HTML/CSS/SVG 组件；顶部署名 `中路法师王昭君`，纯卡片收尾（无引导关注 / 无评论引导）。
 
-| 内容简介 | 原文链接 | 抓取后的 MD | 生成效果 |
-|---|---|---|---|
-| React 19 新特性 | [掘金](https://juejin.cn/post/7445112318694146085) | [source.md](example/1/source.md) | [![React 19](assets/example-1-preview.png)](assets/example-1-preview.png) |
-| 美拉德反应科普 | [维基百科](https://zh.wikipedia.org/wiki/%E7%BE%8E%E6%8B%89%E5%BE%B7%E5%8F%8D%E5%BA%94) | [source.md](example/2/source.md) | [![美拉德反应](assets/example-2-preview.png)](assets/example-2-preview.png) |
+| 内容简介 | 主题色 | 原文链接 | 抓取后的 MD | 生成效果 |
+|---|---|---|---|---|
+| React 19 新特性速览（6 张） | `ocean` | [掘金](https://juejin.cn/post/7445112318694146085) | [source.md](example/1/source.md) | [![React 19](assets/example-1-preview.png)](assets/example-1-preview.png) |
+| 美拉德反应科普（6 张） | `amber` | [维基百科](https://zh.wikipedia.org/wiki/%E7%BE%8E%E6%8B%89%E5%BE%B7%E5%8F%8D%E5%BA%94) | [source.md](example/2/source.md) | [![美拉德反应](assets/example-2-preview.png)](assets/example-2-preview.png) |
 
 ## 安装与初始化
 

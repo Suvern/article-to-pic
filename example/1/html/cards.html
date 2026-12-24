@@ -1,323 +1,822 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="ocean">
 <head>
 <meta charset="UTF-8">
+<title>React 19 正式发布，有哪些必看升级？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="base-tokens.css">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
-:root {
-  --card-w: 1080px;
-  --card-h: 1440px;
-  --pad-bottom: 120px;
+/* 语法高亮（局部深色代码块） */
+.frame-body { font-variant-ligatures: none; }
+.tk-kw  { color: #7AA2F7; }
+.tk-fn  { color: #E0AF68; }
+.tk-var { color: #C0CAF5; }
+.tk-cmt { color: #7B86A2; }
+.tk-str { color: #9ECE6A; }
+.tk-tag { color: #7DCFFF; }
+.tk-op  { color: #89DDFF; }
 
-  --cream: #F5F0E8;
-  --coral: #E8655A;
-  --blue:  #A8D8EA;
-  --mint:  #B5E5CF;
-  --peach: #F8D5C4;
-  --lav:   #D5C6E0;
-  --ink:   #2A2A2A;
-  --soft:  #666;
-  --react: #61DAFB;
-}
-
-* { margin:0; padding:0; box-sizing:border-box; }
-
-body {
-  background: #ddd;
-  font-family: 'Noto Sans SC','Microsoft YaHei','微软雅黑',sans-serif;
-  display: flex; flex-direction: column; align-items: center; gap: 40px;
-  padding: 40px;
-}
-
-.card {
-  width: var(--card-w);
-  height: var(--card-h);
-  background: var(--cream);
-  color: var(--ink);
-  padding: 90px 100px var(--pad-bottom);
-  box-shadow: 0 8px 30px rgba(0,0,0,.12);
-  position: relative;
-  overflow: hidden;
+/* 封面 */
+.cover-center {
+  flex: 1;
   display: flex;
   flex-direction: column;
-}
-
-.card > * { flex: 0 0 auto; }
-
-.tag      { position:absolute; bottom:36px; right:50px;  font-size:28px; color:#AAA; letter-spacing:1px; }
-.page-num { position:absolute; bottom:36px; left:50px;   font-size:28px; color:#AAA; }
-
-.headline { font-size:88px; font-weight:900; color:var(--coral); text-align:center; line-height:1.15; }
-.subhead  { font-size:48px; color:var(--ink); font-weight:bold;
-            margin:0 0 24px; padding-left:24px; border-left:10px solid var(--blue); }
-
-.body-text     { font-size:38px; line-height:1.7; color:var(--ink); text-align:justify; }
-.body-text p   { margin-bottom:20px; text-indent:2em; }
-.body-text .em { color:var(--coral); font-weight:bold; }
-
-.quote {
-  border-left: 8px solid var(--coral);
-  padding: 20px 36px;
-  background: #FFE0DC;
-  border-radius: 0 20px 20px 0;
-  font-size: 42px;
-  color: var(--coral);
-  font-weight: bold;
-  margin: 24px 0;
-  text-indent: 0;
-}
-
-.fig {
-  background: #fff;
-  border: 3px dashed var(--blue);
-  border-radius: 24px;
-  padding: 36px;
-  margin: 36px 0;
+  justify-content: center;
+  align-items: center;
   text-align: center;
+  padding: 16px 0 8px;
 }
-.fig-cap { font-size:26px; color:#888; margin-top:14px; }
 
-.flow { display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center; }
-.box  { border:4px solid; border-radius:18px; padding:14px 20px;
-        font-size:28px; text-align:center; background:#fff; line-height:1.3; }
-.mint  { background:var(--mint);  border-color:#7FC4A6; }
-.blue  { background:var(--blue);  border-color:#7FB6D6; }
-.coral { background:#FFE0DC;      border-color:var(--coral); }
-.peach { background:var(--peach); border-color:#E8A988; }
-.lav   { background:var(--lav);   border-color:#B5A3CC; }
+.react-hero {
+  position: relative;
+  width: 340px;
+  height: 340px;
+  margin-bottom: 44px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 3px solid var(--accent-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-soft);
+}
 
-.lane { border-radius:22px; padding:24px 30px; margin-bottom:18px; text-align:left; }
-.lane-title { font-size:34px; margin-bottom:14px; font-weight:bold; }
+.react-hero::before {
+  content: '';
+  position: absolute;
+  inset: 20px;
+  border-radius: 50%;
+  border: 2px dashed var(--accent-border);
+}
 
-.panel   { flex:1; border:5px solid; border-radius:24px; padding:28px; }
-.divider { font-size:80px; color:var(--coral); align-self:center; font-weight:900; }
+.react-hero img {
+  width: 210px;
+  height: 210px;
+  position: relative;
+  z-index: 1;
+}
 
-.warn {
-  background: #FFF3B0;
-  border: 3px dashed #E0B400;
-  padding: 20px;
+.react-hero .ver-badge {
+  position: absolute;
+  right: -8px;
+  top: 6px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 52px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 6px solid var(--paper);
+  box-shadow: var(--shadow-soft);
+  z-index: 2;
+}
+
+.cover-center .eyebrow {
+  align-self: center;
+  margin-bottom: 28px;
+}
+
+.cover-center .cover-title {
+  font-size: 80px;
+  line-height: 1.18;
+  margin-bottom: 26px;
+}
+
+.cover-center .cover-subtitle {
+  max-width: 780px;
+  margin-bottom: 44px;
+  font-size: 36px;
+}
+
+.cover-chips {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.cover-chip {
+  padding: 12px 24px;
+  border-radius: var(--radius-chip);
+  background: var(--paper-elevated);
+  border: 2px solid var(--border-color);
+  color: var(--ink-secondary);
+  font-size: 26px;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
+.cover-chip.is-accent {
+  background: var(--secondary-soft);
+  border-color: rgba(47, 160, 132, 0.35);
+  color: var(--secondary);
+}
+
+/* 第 2 张：6 特性网格 */
+.feat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.feat-card {
+  background: var(--paper-elevated);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-panel);
+  padding: 18px 22px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.feat-icon {
+  width: 68px;
+  height: 68px;
   border-radius: 18px;
+  background: var(--accent-soft);
+  border: 2px solid var(--accent-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--accent-text);
+}
+
+.feat-icon.is-sec {
+  background: var(--secondary-soft);
+  border-color: rgba(47, 160, 132, 0.35);
+  color: var(--secondary);
+}
+
+.feat-title {
   font-size: 32px;
-  text-align: center;
-  color: var(--coral);
-  font-weight: bold;
-  margin: 20px 0;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.25;
 }
 
-.code-block {
-  background: #1E1E1E;
-  color: #D4D4D4;
-  border-radius: 16px;
-  padding: 24px 28px;
+.feat-sub {
+  font-size: 24px;
+  font-family: var(--font-mono);
+  color: var(--ink-secondary);
+  margin-top: 6px;
+  line-height: 1.3;
+}
+
+/* 第 3 张：上下代码对比 */
+.diff-badge {
+  margin-left: auto;
+  padding: 4px 16px;
+  border-radius: var(--radius-chip);
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.diff-badge.is-old {
+  background: rgba(255, 255, 255, 0.12);
+  color: #D2D8E4;
+}
+
+.diff-badge.is-new {
+  background: rgba(47, 160, 132, 0.25);
+  color: #88E5CA;
+}
+
+.flow-arrow-v {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  color: var(--accent);
+}
+
+.pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.pair-item {
+  background: var(--paper-elevated);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-panel);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.pair-name {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--accent-text);
+  margin-bottom: 8px;
+}
+
+.pair-note {
   font-size: 28px;
-  line-height: 1.55;
-  font-family: 'Consolas','Courier New',monospace;
-  text-align: left;
-  overflow: hidden;
+  line-height: 1.45;
+  color: var(--ink-secondary);
 }
-.code-block .kw  { color: #569CD6; }
-.code-block .fn  { color: #DCDCAA; }
-.code-block .str { color: #CE9178; }
-.code-block .cmt { color: #6A9955; }
-.code-block .var { color: #9CDCFE; }
 
-/* 01 封面 */
-#c1 { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
-#c1 .hero { position:relative; width:400px; height:400px; margin-bottom:24px;
-             background: linear-gradient(135deg, var(--react) 0%, var(--blue) 100%);
-             border-radius: 50%; display:flex; align-items:center; justify-content:center; }
-#c1 .hero img { width:220px; height:220px; }
-#c1 .hero .num { position:absolute; right:-20px; top:-10px;
-                  font-size:120px; font-weight:900; color:var(--coral);
-                  text-shadow: 4px 4px 0 rgba(0,0,0,.1); }
+/* 第 4 张：流程图 */
+.step-flow {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 22px 0 26px;
+}
 
-/* 02 opener */
-#c2 .feature-grid { display:flex; flex-wrap:wrap; gap:16px; margin-top:30px; }
-#c2 .feature-item { flex:1 1 calc(33% - 16px); background:#fff; border-radius:18px;
-                     padding:20px; text-align:center; font-size:28px; border:2px solid var(--blue); }
-#c2 .feature-emoji { font-size:56px; display:block; margin-bottom:8px; }
+.step-node {
+  flex: 1;
+  min-width: 0;
+  background: var(--paper-elevated);
+  border: 2px solid var(--accent-border);
+  border-radius: 18px;
+  padding: 20px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
 
-/* 06 结尾 */
-#c7 { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+.step-node.is-sec {
+  border-color: rgba(47, 160, 132, 0.45);
+  background: var(--secondary-soft);
+}
 
+.step-index {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent-text);
+  margin-bottom: 8px;
+}
+
+.step-node.is-sec .step-index {
+  color: var(--secondary);
+}
+
+.step-label {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.step-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.api-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 20px 24px;
+  background: var(--surface-tint);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-panel);
+  align-items: center;
+}
+
+.api-strip-title {
+  width: 100%;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  margin-bottom: 2px;
+}
+
+.api-chip {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border: 1.5px solid var(--accent-border);
+  border-radius: var(--radius-chip);
+  padding: 8px 18px;
+}
+
+/* 第 5 张：3 条核心改进 */
+.item-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.item-card {
+  background: var(--paper-elevated);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-panel);
+  padding: 20px 26px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+}
+
+.item-num {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.item-num.is-sec {
+  background: var(--secondary);
+}
+
+.item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-head {
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.28;
+  margin-bottom: 6px;
+}
+
+.item-body {
+  font-size: 32px;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+.inline-code-pill {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 18px;
+  border-radius: 12px;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font-family: var(--font-mono);
+  font-size: 24px;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+/* 第 6 张：总结卡 */
+.summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.summary-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.summary-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 18px;
+  flex-shrink: 0;
+}
+
+.summary-dot.is-sec {
+  background: var(--secondary);
+}
+
+.summary-text {
+  font-size: 32px;
+  line-height: 1.55;
+  color: var(--ink);
+  text-align: left;
+  flex: 1;
+}
+
+.summary-text strong {
+  color: var(--accent-text);
+}
+
+.ending-badge-row {
+  display: flex;
+  gap: 14px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+.ending-badge {
+  padding: 10px 22px;
+  border-radius: var(--radius-chip);
+  background: var(--paper-elevated);
+  border: 2px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
 </style>
 </head>
 <body>
 
 <!-- ============================================ -->
-<!-- 01 封面：React 19 来了 -->
+<!-- 01 封面 -->
 <!-- ============================================ -->
 <div class="card" id="c1" data-name="01-cover">
-  <div class="hero">
-    <img src="assets/react-logo.svg" alt="React" />
-    <div class="num">19</div>
+  <header class="identity-bar">
+    <div class="identity-left">
+      <span class="identity-name">中路法师王昭君</span>
+    </div>
+    <span class="identity-meta">前端实战 · React 19</span>
+  </header>
+
+  <div class="cover-center">
+    <div class="react-hero">
+      <img src="assets/react-logo.svg" alt="React Logo" />
+      <span class="ver-badge">19</span>
+    </div>
+    <div class="eyebrow">一图看懂 · 2024.12 Stable</div>
+    <h1 class="cover-title">React 19 正式发布，<br>有哪些<span class="hl">必看升级</span>？</h1>
+    <p class="cover-subtitle">从异步状态、use 关键字到表单与 Ref，一图理清 6 大核心变化</p>
+    <div class="cover-chips">
+      <span class="cover-chip is-accent">useActionState</span>
+      <span class="cover-chip">use 关键字</span>
+      <span class="cover-chip">useFormStatus</span>
+      <span class="cover-chip">Ref 即 Props</span>
+    </div>
   </div>
-  <div class="headline">React 19 来了</div>
-  <div style="margin-top:24px; font-size:38px; color:var(--soft);">3 个新 Hook，告别 80% 样板代码</div>
-  <div style="margin-top:50px; font-size:32px; background:var(--coral); color:#fff;
-              padding:14px 50px; border-radius:50px; letter-spacing:2px;">速览 5 大新特性 →</div>
-  <div class="tag">@中路法师王昭君</div>
-  <div class="page-num">1/6</div>
+
+  <footer class="card-footer">
+    <span>01 / 06</span>
+    <span>React 19 新特性速览</span>
+  </footer>
 </div>
 
 <!-- ============================================ -->
-<!-- 02 opener：React 19 概述 -->
+<!-- 02 概览 -->
 <!-- ============================================ -->
 <div class="card" id="c2" data-name="02-overview">
-  <div class="subhead">React 19 Stable 发布</div>
-  <div class="body-text">
-    <p>2024 年 12 月 5 日，<span class="em">React 19 正式进入 stable 状态</span>。团队在 react.dev 上公布了新特性、Breaking Changes 和升级指南。</p>
-    <p>相比 React 18 推出 Concurrent Mode 大改架构，React 19 更像是一次<span class="em">开发体验的升级</span>。</p>
-  </div>
-  <div class="quote">React 19：更少的代码，更好的体验</div>
-  <div class="feature-grid">
-    <div class="feature-item"><span class="feature-emoji">🔄</span>异步状态管理</div>
-    <div class="feature-item"><span class="feature-emoji">⚡</span>use 关键字</div>
-    <div class="feature-item"><span class="feature-emoji">📋</span>Form 内置状态</div>
-    <div class="feature-item"><span class="feature-emoji">🔗</span>Ref 直接传</div>
-    <div class="feature-item"><span class="feature-emoji">🏷</span>Context 即标签</div>
-    <div class="feature-item"><span class="feature-emoji">🚀</span>资源预加载</div>
-  </div>
-  <div class="tag">@中路法师王昭君</div>
-  <div class="page-num">2/6</div>
-</div>
+  <header class="identity-bar">
+    <div class="identity-left">
+      <span class="identity-name">中路法师王昭君</span>
+    </div>
+    <span class="identity-meta">前端实战 · React 19</span>
+  </header>
 
-<!-- ============================================ -->
-<!-- 03 内容卡：状态管理 新 vs 旧 -->
-<!-- ============================================ -->
-<div class="card" id="c3" data-name="03-state-comp">
-  <div class="subhead">状态管理：告别手写 3 个 useState</div>
+  <div class="eyebrow">版本概览</div>
+  <h2 class="section-title">React 19：聚焦开发体验的升级</h2>
   <div class="body-text">
-    <p>以前处理异步请求要写 <span class="em">3 个 useState</span>：data、error、isPending。每次都要手动 set。</p>
+    <p>2024 年 12 月 5 日，React 团队在 react.dev 宣布 <span class="em">React 19 进入 stable 状态</span>，并同步公布了新特性、Breaking Changes 与升级指南。</p>
   </div>
-  <div class="fig" style="padding:24px;">
-    <div style="display:flex; gap:16px;">
-      <div class="panel coral" style="flex:1;">
-        <div style="font-size:32px; margin-bottom:12px; text-align:center; color:var(--coral); font-weight:bold;">Before ❌</div>
-        <div class="code-block" style="font-size:24px;">
-          <span class="kw">const</span> [<span class="var">data</span>, setData] = <span class="fn">useState</span>()<br>
-          <span class="kw">const</span> [<span class="var">error</span>, setError] = <span class="fn">useState</span>()<br>
-          <span class="kw">const</span> [<span class="var">pending</span>, setPending] = <span class="fn">useState</span>()<br>
-          <br>
-          <span class="cmt">// 手动管理三态...</span>
-        </div>
+
+  <div class="quote-box" style="margin: 12px 0; padding: 18px 26px; font-size: 34px;">相比 React 18 的架构重构，React 19 更专注于让你写更少、更顺手的代码。</div>
+
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
       </div>
-      <div class="divider">VS</div>
-      <div class="panel blue" style="flex:1;">
-        <div style="font-size:32px; margin-bottom:12px; text-align:center; font-weight:bold; color:#4A90D9;">After ✅</div>
-        <div class="code-block" style="font-size:24px;">
-          <span class="kw">const</span> [<span class="var">error</span>, <span class="var">submit</span>, <span class="var">pending</span>]<br>
-          &nbsp;&nbsp;= <span class="fn">useActionState</span>(<span class="var">action</span>, <span class="kw">null</span>)<br>
-          <br>
-          <span class="cmt">// 一行搞定！</span>
-        </div>
+      <div>
+        <div class="feat-title">异步状态管理</div>
+        <div class="feat-sub">useTransition / Action</div>
       </div>
     </div>
-    <div class="fig-cap">useTransition + useActionState：自动管理 pending 状态</div>
+    <div class="feat-card">
+      <div class="feat-icon is-sec">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <div>
+        <div class="feat-title">use 关键字</div>
+        <div class="feat-sub">Promise &amp; Context</div>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon is-sec">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+      </div>
+      <div>
+        <div class="feat-title">Form 内置状态</div>
+        <div class="feat-sub">useFormStatus()</div>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      </div>
+      <div>
+        <div class="feat-title">Ref 直接传</div>
+        <div class="feat-sub">告别 forwardRef</div>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      </div>
+      <div>
+        <div class="feat-title">Context 即标签</div>
+        <div class="feat-sub">省去 .Provider</div>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon is-sec">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
+      </div>
+      <div>
+        <div class="feat-title">资源预加载</div>
+        <div class="feat-sub">preload / preinit</div>
+      </div>
+    </div>
   </div>
-  <div class="body-text">
-    <p>结合 useTransition 和 useActionState，基本可以<span class="em">告别 useRequest 之类的请求封装库</span>。</p>
+
+  <div class="surface-card" style="margin-top: 18px; padding: 20px 26px; background: var(--surface-tint);">
+    <div class="body-text" style="font-size: 32px;">
+      <p style="margin: 0;">官方建议直接阅读文档中的 <span class="em">Breaking Changes</span> 清单，已有 React 18 项目可以平滑评估迁移。</p>
+    </div>
   </div>
-  <div class="tag">@中路法师王昭君</div>
-  <div class="page-num">3/6</div>
+
+  <footer class="card-footer">
+    <span>02 / 06</span>
+    <span>React 19 新特性速览</span>
+  </footer>
 </div>
 
 <!-- ============================================ -->
-<!-- 04 内容卡：use 关键字 + 预加载 -->
+<!-- 03 异步状态对比 -->
+<!-- ============================================ -->
+<div class="card" id="c3" data-name="03-state-hooks">
+  <header class="identity-bar">
+    <div class="identity-left">
+      <span class="identity-name">中路法师王昭君</span>
+    </div>
+    <span class="identity-meta">前端实战 · React 19</span>
+  </header>
+
+  <div class="eyebrow">01 · 状态管理</div>
+  <h2 class="section-title">告别手写 3 个 useState</h2>
+  <div class="body-text">
+    <p>以往写接口请求更新状态，常常要建 <span class="em">data、error、isPending</span> 三个状态变量，并在回调里反复手动切换。</p>
+  </div>
+
+  <div class="code-frame" style="margin-top: 10px;">
+    <div class="frame-header">
+      <span class="frame-dot r"></span>
+      <span class="frame-dot y"></span>
+      <span class="frame-dot g"></span>
+      <span>UpdateName.before.jsx</span>
+      <span class="diff-badge is-old">旧写法</span>
+    </div>
+    <div class="frame-body"><span class="tk-kw">const</span> [<span class="tk-var">name</span>, <span class="tk-fn">setName</span>] <span class="tk-op">=</span> <span class="tk-fn">useState</span>(<span class="tk-str">''</span>);
+<span class="tk-kw">const</span> [<span class="tk-var">error</span>, <span class="tk-fn">setError</span>] <span class="tk-op">=</span> <span class="tk-fn">useState</span>(<span class="tk-kw">null</span>);
+<span class="tk-kw">const</span> [<span class="tk-var">isPending</span>, <span class="tk-fn">setIsPending</span>] <span class="tk-op">=</span> <span class="tk-fn">useState</span>(<span class="tk-kw">false</span>);
+<span class="tk-cmt">// 请求开始前、结束后都要手动维护三态</span></div>
+  </div>
+
+  <div class="flow-arrow-v" aria-hidden="true">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg>
+  </div>
+
+  <div class="code-frame" style="border: 2px solid var(--secondary);">
+    <div class="frame-header">
+      <span class="frame-dot r"></span>
+      <span class="frame-dot y"></span>
+      <span class="frame-dot g"></span>
+      <span>UpdateName.react19.jsx</span>
+      <span class="diff-badge is-new">React 19</span>
+    </div>
+    <div class="frame-body"><span class="tk-kw">const</span> [<span class="tk-var">error</span>, <span class="tk-var">submitAction</span>, <span class="tk-var">isPending</span>] <span class="tk-op">=</span>
+  <span class="tk-fn">useActionState</span>(<span class="tk-kw">async</span> (<span class="tk-var">prev</span>, <span class="tk-var">formData</span>) <span class="tk-op">=&gt;</span> {
+    <span class="tk-kw">return await</span> <span class="tk-fn">updateName</span>(<span class="tk-var">formData</span>);
+  }, <span class="tk-kw">null</span>);</div>
+  </div>
+
+  <div class="pair-grid">
+    <div class="pair-item">
+      <div class="pair-name">useTransition</div>
+      <div class="pair-note">传入异步函数后，isPending 自动在 true 与 false 间切换。</div>
+    </div>
+    <div class="pair-item">
+      <div class="pair-name">useActionState</div>
+      <div class="pair-note">一次返回 error、action、pending，少写不少自定义请求 Hook。</div>
+    </div>
+  </div>
+
+  <footer class="card-footer">
+    <span>03 / 06</span>
+    <span>React 19 新特性速览</span>
+  </footer>
+</div>
+
+<!-- ============================================ -->
+<!-- 04 use 关键字 -->
 <!-- ============================================ -->
 <div class="card" id="c4" data-name="04-use-keyword">
-  <div class="subhead">use 关键字：Promise & Context 一把梭</div>
+  <header class="identity-bar">
+    <div class="identity-left">
+      <span class="identity-name">中路法师王昭君</span>
+    </div>
+    <span class="identity-meta">前端实战 · React 19</span>
+  </header>
+
+  <div class="eyebrow">02 · 异步资源</div>
+  <h2 class="section-title">use 关键字：Promise 与 Context 通吃</h2>
   <div class="body-text">
-    <p>React 19 的 <span class="em">use</span> 关键字可以传入 Promise，在组件内<span class="em">把异步转同步渲染</span>。使用时需要用 &lt;Suspense&gt; 包裹。</p>
+    <p><span class="em">use</span> 支持直接传入 Promise，在渲染逻辑中把它解包为同步数据；外层配合 <span class="em">&lt;Suspense&gt;</span> 接管加载状态。</p>
   </div>
-  <div class="fig">
-    <div class="lane mint">
-      <div class="lane-title">use Promise → 同步渲染</div>
-      <div class="flow">
-        <div class="box mint">传入 Promise</div><span style="font-size:36px;">→</span>
-        <div class="box mint">use 挂起</div><span style="font-size:36px;">→</span>
-        <div class="box mint">Promise resolve</div><span style="font-size:36px;">→</span>
-        <div class="box mint">渲染结果</div>
-      </div>
+
+  <div class="step-flow">
+    <div class="step-node">
+      <span class="step-index">01</span>
+      <span class="step-label">传入<br>Promise</span>
     </div>
-    <div class="lane blue" style="margin-top:16px;">
-      <div class="lane-title">use Context：可在条件分支中使用</div>
-      <div class="code-block" style="font-size:26px;">
-        <span class="kw">if</span> (<span class="var">children</span> == <span class="kw">null</span>) <span class="kw">return</span> <span class="kw">null</span>;<br>
-        <span class="kw">const</span> <span class="var">theme</span> = <span class="fn">use</span>(<span class="var">ThemeContext</span>); <span class="cmt">// ✅ 不同于 useContext</span>
-      </div>
+    <div class="step-arrow">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
     </div>
-    <div class="warn">⚠ 预加载 API：prefetchDNS / preconnect / preload / preinit</div>
+    <div class="step-node">
+      <span class="step-index">02</span>
+      <span class="step-label">use 挂起<br>组件</span>
+    </div>
+    <div class="step-arrow">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+    </div>
+    <div class="step-node">
+      <span class="step-index">03</span>
+      <span class="step-label">Suspense<br>兜底展示</span>
+    </div>
+    <div class="step-arrow">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+    </div>
+    <div class="step-node is-sec">
+      <span class="step-index">04</span>
+      <span class="step-label">同步返回<br>渲染结果</span>
+    </div>
   </div>
-  <div class="quote">不同于 useContext，use 支持在条件分支中使用</div>
-  <div class="tag">@中路法师王昭君</div>
-  <div class="page-num">4/6</div>
+
+  <div class="code-frame">
+    <div class="frame-header">
+      <span class="frame-dot r"></span>
+      <span class="frame-dot y"></span>
+      <span class="frame-dot g"></span>
+      <span>Heading.jsx — 读取 Context</span>
+    </div>
+    <div class="frame-body"><span class="tk-kw">if</span> (<span class="tk-var">children</span> <span class="tk-op">==</span> <span class="tk-kw">null</span>) <span class="tk-kw">return null</span>;
+
+<span class="tk-cmt">// 允许在条件分支中调用</span>
+<span class="tk-kw">const</span> <span class="tk-var">theme</span> <span class="tk-op">=</span> <span class="tk-fn">use</span>(<span class="tk-var">ThemeContext</span>);</div>
+  </div>
+
+  <div class="quote-box" style="margin-top: 24px;">不同于 useContext，use 支持在条件分支里调用。</div>
+
+  <div class="api-strip">
+    <div class="api-strip-title">react-dom 同步提供的资源预加载 API：</div>
+    <span class="api-chip">prefetchDNS</span>
+    <span class="api-chip">preconnect</span>
+    <span class="api-chip">preload</span>
+    <span class="api-chip">preinit</span>
+  </div>
+
+  <footer class="card-footer">
+    <span>04 / 06</span>
+    <span>React 19 新特性速览</span>
+  </footer>
 </div>
 
 <!-- ============================================ -->
-<!-- 05 清单卡：Form + Ref + Context -->
+<!-- 05 Form · Ref · Context -->
 <!-- ============================================ -->
 <div class="card" id="c5" data-name="05-more-features">
-  <div class="subhead">更多新特性：Form · Ref · Context</div>
+  <header class="identity-bar">
+    <div class="identity-left">
+      <span class="identity-name">中路法师王昭君</span>
+    </div>
+    <span class="identity-meta">前端实战 · React 19</span>
+  </header>
+
+  <div class="eyebrow">03 · 日常改进</div>
+  <h2 class="section-title">Form、Ref 与 Context 更顺手</h2>
   <div class="body-text">
-    <p>除了状态管理和异步资源，React 19 还带来了这些<span class="em">开发者友好</span>的改进：</p>
+    <p>除了异步能力，这三处高频写法也进一步精简，日常业务代码可读性明显提升：</p>
   </div>
-  <div class="fig" style="text-align:left;">
-    <div style="display:flex; align-items:flex-start; gap:20px; padding:18px 0; border-bottom:2px dashed #EEE;">
-      <span style="font-size:60px; color:var(--coral); font-weight:900; width:60px; flex-shrink:0;">1</span>
-      <div>
-        <div style="font-size:34px; font-weight:bold; margin-bottom:6px;">useFormStatus：表单状态内置</div>
-        <div style="font-size:28px; color:var(--soft);">子组件读取 form 的 pending 状态，不用再层层传 props 或引入组件库</div>
+
+  <div class="item-stack">
+    <div class="item-card">
+      <div class="item-num">01</div>
+      <div class="item-main">
+        <div class="item-head">useFormStatus：读取整张表单状态</div>
+        <div class="item-body">react-dom 新增 Hook，form 内的子组件可直接获取提交状态，处理复杂表单更省心。</div>
+        <div class="inline-code-pill">const { pending } = useFormStatus();</div>
       </div>
     </div>
-    <div style="display:flex; align-items:flex-start; gap:20px; padding:18px 0; border-bottom:2px dashed #EEE;">
-      <span style="font-size:60px; color:var(--coral); font-weight:900; width:60px; flex-shrink:0;">2</span>
-      <div>
-        <div style="font-size:34px; font-weight:bold; margin-bottom:6px;">Ref 即 Props：告别 forwardRef</div>
-        <div style="font-size:28px; color:var(--soft);">ref 直接在 props 中传递，官方计划未来删除 forwardRef</div>
+
+    <div class="item-card">
+      <div class="item-num is-sec">02</div>
+      <div class="item-main">
+        <div class="item-head">Ref 即 Props：不必再包 forwardRef</div>
+        <div class="item-body">函数组件可直接接收 ref 属性；回调式 ref 也支持返回清理函数，写法贴近 useEffect。</div>
+        <div class="inline-code-pill">const Input = ({ ref }) =&gt; &lt;input ref={ref} /&gt;;</div>
       </div>
     </div>
-    <div style="display:flex; align-items:flex-start; gap:20px; padding:18px 0;">
-      <span style="font-size:60px; color:var(--coral); font-weight:900; width:60px; flex-shrink:0;">3</span>
-      <div>
-        <div style="font-size:34px; font-weight:bold; margin-bottom:6px;">Context 即标签：告别 Provider</div>
-        <div style="font-size:28px; color:var(--soft);">Context 可直接作为组件标签使用，写法更简洁</div>
+
+    <div class="item-card">
+      <div class="item-num">03</div>
+      <div class="item-main">
+        <div class="item-head">Context 即标签：省去 .Provider</div>
+        <div class="item-body">直接把 Context 本身当作包装标签渲染，模板层级更干净清爽。</div>
+        <div class="inline-code-pill">&lt;ThemeContext value="ocean"&gt;...&lt;/ThemeContext&gt;</div>
       </div>
     </div>
   </div>
-  <div class="tag">@中路法师王昭君</div>
-  <div class="page-num">5/6</div>
+
+  <footer class="card-footer">
+    <span>05 / 06</span>
+    <span>React 19 新特性速览</span>
+  </footer>
 </div>
 
 <!-- ============================================ -->
-<!-- 06 结尾：总结 + CTA -->
+<!-- 06 总结（纯收尾卡，无关注/评论引导） -->
 <!-- ============================================ -->
 <div class="card" id="c6" data-name="06-ending">
-  <div style="font-size:72px; margin-bottom:36px; line-height:1.3;">
-    React 19<br>
-    <span style="font-size:56px; color:var(--coral);">不是大改架构</span><br>
-    <span style="font-size:56px;">只是更好用了</span>
-  </div>
-  <div class="quote" style="text-align:center; margin-bottom:36px;">
-    项目已接 React 18？不妨试试 19
-  </div>
-  <div style="font-size:36px; color:var(--soft); margin-bottom:20px;">
-    注意阅读官方文档，避免 Breaking Change
-  </div>
+  <header class="identity-bar">
+    <div class="identity-left">
+      <span class="identity-name">中路法师王昭君</span>
+    </div>
+    <span class="identity-meta">前端实战 · React 19</span>
+  </header>
 
-  <div style="background:#1E1E1E; border-radius:16px; padding:28px 36px; margin-top:10px;">
-    <div class="code-block" style="background:transparent; padding:0; font-size:30px;">
-      <span class="cmt"># 一步创建 React 19 项目</span><br>
-      <span class="var">$</span> npx create-next-app@latest
+  <div class="eyebrow">一页速记</div>
+  <h2 class="section-title">React 19 升级要点总结</h2>
+
+  <div class="surface-card" style="margin-top: 8px;">
+    <div class="summary-list">
+      <div class="summary-row">
+        <span class="summary-dot"></span>
+        <div class="summary-text"><strong>定位清晰：</strong>相比 React 18 的并发架构革新，19 聚焦日常开发体验与样板代码减负。</div>
+      </div>
+      <div class="summary-row">
+        <span class="summary-dot is-sec"></span>
+        <div class="summary-text"><strong>核心亮点：</strong>useTransition、useActionState、use 关键字、useFormStatus、Ref 直传与 Context 标签化。</div>
+      </div>
+      <div class="summary-row">
+        <span class="summary-dot"></span>
+        <div class="summary-text"><strong>迁移建议：</strong>生产环境已上 React 18 可逐步尝鲜，升级前对照官方 Breaking Changes 逐项核查。</div>
+      </div>
     </div>
   </div>
 
-  <div style="margin-top:36px; font-size:36px;">你的项目升级 React 19 了吗？</div>
-  <div style="margin-top:14px; font-size:30px; color:#888;">评论区聊聊 👇</div>
+  <div class="terminal-frame" style="margin-top: 28px;">
+    <div class="frame-header">
+      <span class="frame-dot r"></span>
+      <span class="frame-dot y"></span>
+      <span class="frame-dot g"></span>
+      <span>快速体验 · 官方脚手架</span>
+    </div>
+    <div class="frame-body"><span class="tk-cmt"># 新建项目（官方新示例已用 create-next-app 替代 CRA）</span>
+<span class="tk-str">$</span> npx create-next-app@latest</div>
+  </div>
 
-  <div class="tag">@中路法师王昭君</div>
-  <div class="page-num">6/6</div>
+  <div class="quote-box" style="margin-top: 28px;">不是推翻重来，而是让写 React 更轻盈、更直觉。</div>
+
+  <div class="ending-badge-row">
+    <span class="ending-badge">react.dev</span>
+    <span class="ending-badge">2024.12.05 Stable</span>
+    <span class="ending-badge">Smooth Upgrade</span>
+  </div>
+
+  <footer class="card-footer">
+    <span>06 / 06</span>
+    <span>React 19 新特性速览</span>
+  </footer>
 </div>
 
 </body>
