@@ -54,6 +54,9 @@ npx --yes github:Suvern/article-to-pic --dir /path/to/article-to-pic
 npx --yes github:Suvern/article-to-pic --dry-run
 ```
 
+> npm 12+ 说明：npm 12 默认禁用 git 依赖拉取（报 `EALLOWGIT`）。遇到该报错时请在命令前加上 `npm_config_allow_git=all`，例如：
+> `npm_config_allow_git=all npx --yes github:Suvern/article-to-pic`（Windows PowerShell 先执行 `$env:npm_config_allow_git='all'`）。
+>
 > 私有仓库说明：需先配置本机 Git 凭据（如 `gh auth login` 配套 `gh auth git-credential`），或克隆后在仓库目录执行 `node bin/install.js`。
 >
 > 升级 / 重新安装：重复执行上述命令即可，脚本以临时目录切换方式幂等覆盖 Skill 运行文件，**绝不会修改或覆盖 `~/.config/article-to-pic/`**（或 Windows `%APPDATA%\article-to-pic\`）中的 `config.json` 与托管头像。
