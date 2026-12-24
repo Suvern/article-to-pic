@@ -356,7 +356,7 @@ body {
   color: var(--secondary);
 }
 
-/* 局部 AIGC 插画槽位（仅允许无文字简笔画/漫画/小插画嵌入） */
+/* 局部 AIGC 插画槽位（仅允许无文字简笔画/漫画/小插画嵌入；multiply 让纯白底融入暖纸） */
 .aigc-slot {
   background: var(--paper-elevated);
   border: 2px dashed var(--accent-border);
@@ -375,6 +375,13 @@ body {
   max-height: 100%;
   object-fit: contain;
   border-radius: var(--radius-sm);
+  mix-blend-mode: multiply;
+}
+
+.aigc-slot.is-blend {
+  background: transparent;
+  border-color: transparent;
+  padding: 8px;
 }
 
 .aigc-caption {
@@ -531,25 +538,36 @@ body {
   white-space: nowrap;
 }
 
-/* 评论区引导框（尾卡可选展示） */
-.comment-cta-box {
-  background: var(--accent-soft);
-  border: 2px solid var(--accent-border);
+/* 评论区引导框（尾卡轻量样式，避免多层实底色块堆叠） */
+.comment-cta {
+  background: transparent;
+  border: 2px dashed var(--accent-border);
   border-radius: var(--radius-panel);
-  padding: 24px 30px;
-  margin-top: 24px;
+  padding: 18px 26px;
+  margin-top: 20px;
 }
 
+.comment-cta .comment-cta-label,
 .comment-cta-label {
   font-size: 24px;
   font-weight: 700;
   color: var(--accent-text);
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 
+.comment-cta .comment-cta-text,
 .comment-cta-text {
-  font-size: 32px;
-  font-weight: 700;
+  font-size: 30px;
+  font-weight: 600;
   line-height: 1.45;
   color: var(--ink);
+}
+
+/* 兼容旧类名 .comment-cta-box */
+.comment-cta-box {
+  background: var(--accent-soft);
+  border: 2px solid var(--accent-border);
+  border-radius: var(--radius-panel);
+  padding: 20px 26px;
+  margin-top: 20px;
 }

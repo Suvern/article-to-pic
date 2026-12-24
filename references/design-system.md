@@ -1,4 +1,4 @@
-# 统一视觉规范与设计系统（v0.4.0）
+# 统一视觉规范与设计系统（v0.4.1）
 
 > 本文档是 `article-to-pic` 整体画风的 **唯一权威来源**，与 [`templates/base-tokens.css`](../templates/base-tokens.css) 一一对应。
 
@@ -83,18 +83,19 @@
 | `true` | 仅头像（无 ID） | 渲染头像 + 引导文案 + 按钮 |
 | `true` | 均未配置 | 不渲染头像/ID 槽位；仅当 `followCta.text` 非空时显示精简纯文字引导条，否则完全省略 |
 
-### 3. 评论区引导（`.comment-cta-box` 与 `publish.md`）
+### 3. 评论区引导（轻量 `.comment-cta` 与 `publish.md`）
 
-- 受 `commentCta.enabled` 控制：
-  - `true` + 自定义 `commentCta.text` → 尾卡与 `publish.md` 优先使用用户配置文案（可按主题微调并保留用户确认）。
-  - `true` + `commentCta.text` 为空 → Agent 在 `outline.md` 提供 2–3 条开放式互动问题供用户选择，确认后写入尾卡与 `publish.md`。
-  - `false` → 不强制添加评论区引导语。
+- 受 `commentCta.enabled` 控制（单一权威规则）：
+  - `true` + 自定义 `commentCta.text` → `publish.md` 与尾卡均采用该文案（尾卡默认展示 1 条，使用轻量 `.comment-cta` 虚线框样式）。
+  - `true` + `commentCta.text` 为空 → `config.js` 返回空串是预期行为；由 Agent 按本期主题拟 **2–3 条开放式问题** 写入 `publish.md`，并**默认选 1 条精简问题**放入尾卡 `.comment-cta`。
+  - `false` → 尾卡与 `publish.md` 均不展示评论区引导语。
 
 ## 五、AIGC 局部内部元素（`.aigc-slot`）约束
 
 - **只能**作为卡片内部的局部插图位（如封面右上角小贴纸、内容卡旁边的简笔画/漫画分格、结尾小吉祥物）。
+- **点缀节奏**：开启 AIGC 时，建议整组卡片放 **1–3 处**无字局部 `.aigc-slot` 元素（如封面 + 1 张关键内页/尾卡），兼顾暖纸清爽感与小红书笔记活人感。
 - 建议尺寸：占比不超过单卡内容区的 **35%–45%**（封面局部插画可至 50%，但绝不可铺满整张卡充当整卡成图）。
-- 生成 prompt 必须包含：`no text, no letters, no words, no Chinese characters, clean flat doodle / spot illustration on solid #FFFFFF or #F7F3EC background`。
+- 生成 prompt 必须包含：`no text, no letters, no words, no Chinese characters`，并优先要求透明背景或 `#F7F3EC` 暖纸底；`.aigc-slot img` 已内置 `mix-blend-mode: multiply;` 让纯白底插画自然融入暖纸。
 - 图片必须放在 `<work-dir>/html/assets/` 下或转为 base64 data URI 内联进 HTML，严禁使用不可靠的临时外链或跨盘符绝对路径。
 
 ## 六、常见排版防踩坑
@@ -103,4 +104,6 @@
 2. **禁止 `overflow: scroll` / `overflow-y: scroll`**：溢出必须通过收紧间距、精简文字或拆卡解决。
 3. **长 URL / 长英文标识**：必须加 `overflow-wrap: break-word` 或 `word-break: break-word`。
 4. **标题防孤字**：`.cover-title` 与 `.section-title` 使用 `text-wrap: balance`。
-5. **留足底部安全区**：正文区底部与 `.card-footer` 之间至少留出 `24px` 净空。
+5. **留足底部安全区**：正文区底部与 `.card-footer` 之间至少留出 **`24px`** 净空（由 `render-cards.js` 按 `footerGapPx < 24` 自动判定拦截）。
+6. **标点全角一致性**：中文标题/小标题统一使用全角标点（`？` / `！` / `：`），避免封面半角 `?` 与内页全角 `？` 混用。
+7. **尾卡视觉密度**：避免超过 **3 个**重实底色块盒子堆叠，评论引导优先用轻量 `.comment-cta` 或留白分隔。

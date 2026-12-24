@@ -1,4 +1,4 @@
-# Step 5 — HTML/CSS 编写指导（v0.4.0）
+# Step 5 — HTML/CSS 编写指导（v0.4.1）
 
 > 卡片本体 **100% 必须由 HTML/CSS 渲染并截图**。
 > 所有期次必须沿用 [`references/design-system.md`](design-system.md) 与 [`templates/base-tokens.css`](../templates/base-tokens.css) 的统一视觉骨架，只按期切换 **主题色 Token** 与 **局部 AIGC 元素**。
@@ -70,8 +70,8 @@
   <h2 class="section-title">总结一下</h2>
   <div class="quote-box">只需要服务端向浏览器单向推送，SSE 往往比 WebSocket 更轻、更稳。</div>
 
-  <!-- 受 commentCta.enabled 控制 -->
-  <div class="comment-cta-box">
+  <!-- 受 commentCta.enabled 控制（开启时尾卡默认展示 1 条轻量引导，避免多层实底色块堆叠） -->
+  <div class="comment-cta">
     <div class="comment-cta-label">评论区聊聊</div>
     <div class="comment-cta-text">你在流式输出场景里优先用 SSE 还是 WebSocket？</div>
   </div>
@@ -160,7 +160,7 @@ node scripts/config.js snippet --inline-avatar --series "<本期短标签>"
 ## Step 5 完成后必跑
 
 ```bash
-node scripts/validate-html.js <work-dir>/html/cards.html --use-default-config
+node scripts/validate-html.js <work-dir>/html/cards.html --config "<config-path>"
 ```
 
 无 error 后再进入 Step 6 渲染截图。

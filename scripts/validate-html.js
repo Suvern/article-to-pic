@@ -1,10 +1,72 @@
 #!/usr/bin/env node
-// article-to-pic 静态 HTML 校验器（v0.4.0，无需浏览器）
-// 用法：node scripts/validate-html.js <cards.html> [--config <path>] [--strict]
+// article-to-pic 静态 HTML 校验器（v0.4.1，无需浏览器）
+// 用法：node scripts/validate-html.js <cards.html> [--config <path> | --use-default-config] [--strict]
 
 const fs = require('fs');
 const path = require('path');
 const { loadConfig, resolveIdentity, getDefaultConfigPath } = require('./config');
+
+const PLACEHOLDER_TEXT_PATTERN = /(?:\bTODO\b|\bTBD\b|占位|你的\s*ID|示例账号|your[-_\s]*id|placeholder)/i;
+
+const AUXILIARY_SELECTOR_PATTERN = /(?:\.code-frame|\.terminal-frame|\.frame-body|\.frame-header|\bcode\b|\bpre\b|\.page-num|\.card-footer|\.tag\b|\.badge\b|\.pill\b|\.eyebrow\b|\.identity-bar|\.identity-name|\.identity-meta|\.caption\b|\.aigc-caption|\.follow-card-text|\.follow-card-sub|\.follow-card-btn|\.comment-cta-label|\.comment-cta-text|\.path\b|\.arrow\b|\.percent\b|\.index\b|\bsmall\b|\bfigcaption\b|\bsup\b|\bsub\b)/i;
+
+const BODY_SELECTOR_PATTERN = /(?:\.body-text|\.card-body|\.content-text|\.desc\b|\.para\b|\.card\s+p\b|\.card\s+li\b|\.item\s+p\b|\bp\b|\bli\b)/i;
+
+function stripTags(htmlFragment) {
+  return String(htmlFragment || '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractElementsByClass(html, className) {
+  const results = [];
+  const tagPattern = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)\b[^>]*>/g;
+  const classRegex = new RegExp(`\\bclass\\s*=\\s*["'][^"']*\\b${className}\\b[^"']*["']`, 'i');
+  let match;
+  let stack = null;
+
+  while ((match = tagPattern.exec(html)) !== null) {
+    const fullTag = match[0];
+    const isClose = match[1] === '/';
+    const tagName = match[2].toLowerCase();
+    const isSelfClose = fullTag.endsWith('/>') || ['img', 'br', 'hr', 'meta', 'link', 'input'].includes(tagName);
+
+    if (!stack) {
+      if (!isClose && classRegex.test(fullTag)) {
+        stack = { tagName, depth: isSelfClose ? 0 : 1, start: match.index, openTag: fullTag };
+        if (stack.depth === 0) {
+          results.push({ openTag: fullTag, start: stack.start, end: match.index + fullTag.length, html: fullTag });
+          stack = null;
+        }
+      }
+      continue;
+    }
+
+    if (tagName === stack.tagName && !isSelfClose) {
+      stack.depth += isClose ? -1 : 1;
+      if (stack.depth === 0) {
+        const end = match.index + fullTag.length;
+        results.push({
+          openTag: stack.openTag,
+          start: stack.start,
+          end,
+          html: html.slice(stack.start, end),
+        });
+        stack = null;
+      }
+    }
+  }
+  return results;
+}
 
 function extractCards(html) {
   const cards = [];
@@ -57,6 +119,70 @@ function extractCards(html) {
   return cards;
 }
 
+function parseCssBodyFontSizes(styleCss) {
+  const cleaned = styleCss.replace(/\/\*[\s\S]*?\*\//g, '');
+  const hits = [];
+  const rulePattern = /([^{}]+)\{([^{}]+)\}/g;
+  let match;
+  while ((match = rulePattern.exec(cleaned)) !== null) {
+    const rawSelector = match[1].trim();
+    const declarations = match[2];
+    if (rawSelector.startsWith('@')) continue;
+
+    const selectors = rawSelector.split(',').map(s => s.trim()).filter(Boolean);
+    const hasBodySelector = selectors.some(sel =>
+      BODY_SELECTOR_PATTERN.test(sel) && !AUXILIARY_SELECTOR_PATTERN.test(sel),
+    );
+    if (!hasBodySelector) continue;
+
+    const fsMatch = declarations.match(/font-size\s*:\s*(\d+(?:\.\d+)?)px/i);
+    const shorthandMatch = declarations.match(/\bfont\s*:\s*[^;]*?(\d+(?:\.\d+)?)px(?:\s*\/\s*[^;\s]+)?/i);
+    const size = fsMatch ? Number(fsMatch[1]) : (shorthandMatch ? Number(shorthandMatch[1]) : null);
+    if (size !== null && size < 32) {
+      hits.push({ selector: rawSelector, size });
+    }
+  }
+  return hits;
+}
+
+function checkStylesheetLinks(html, baseDir) {
+  const errors = [];
+  const linkPattern = /<link\b[^>]*>/gi;
+  let match;
+  while ((match = linkPattern.exec(html)) !== null) {
+    const tag = match[0];
+    if (!/\brel\s*=\s*["'][^"']*\bstylesheet\b[^"']*["']/i.test(tag)) continue;
+    const hrefMatch = tag.match(/\bhref\s*=\s*["']([^"']*)["']/i);
+    if (!hrefMatch || !hrefMatch[1].trim()) {
+      errors.push(`检测到空 href 的样式表链接: ${tag.slice(0, 80)}`);
+      continue;
+    }
+    const href = hrefMatch[1].trim();
+    if (/^(https?:\/\/|\/\/|data:)/i.test(href)) continue;
+    const cleanHref = href.split(/[?#]/)[0];
+    const absCss = path.resolve(baseDir, cleanHref);
+    if (!fs.existsSync(absCss)) {
+      errors.push(`外链 CSS 文件不存在: ${href} (解析路径: ${absCss})`);
+    }
+  }
+  return errors;
+}
+
+function checkHeadingPunctuation(html) {
+  const warnings = [];
+  const headingPattern = /<(h1|h2)\b[^>]*>([\s\S]*?)<\/\1>/gi;
+  let match;
+  while ((match = headingPattern.exec(html)) !== null) {
+    const text = stripTags(match[2]);
+    if (!/[\u4e00-\u9fff]/.test(text)) continue;
+    // 检测紧跟中文或句尾的半角标点（避开时间 12:30 与英文缩写）
+    if (/(?:[\u4e00-\u9fffA-Za-z0-9]\s*[?!](?:\s|$)|[\u4e00-\u9fff]\s*:(?:\s|$|[\u4e00-\u9fff]))/.test(text)) {
+      warnings.push(`标题混用半角标点，建议统一为全角标点（？/！/：）: "${text}"`);
+    }
+  }
+  return warnings;
+}
+
 function validateHtmlString(html, options = {}) {
   const errors = [];
   const warnings = [];
@@ -66,6 +192,9 @@ function validateHtmlString(html, options = {}) {
   if (cards.length === 0) {
     errors.push('未找到任何 .card 卡片元素');
   }
+
+  // 检查外链 CSS 存在性
+  errors.push(...checkStylesheetLinks(html, baseDir));
 
   // 检查卡片 ID / data-name 唯一性
   const seenIds = new Set();
@@ -116,18 +245,25 @@ function validateHtmlString(html, options = {}) {
     warnings.push('检测到 text-align: justify；中英文混排易产生大段空白，建议改为 text-align: left');
   }
 
-  // 检查正文字号与底部页码字号规范（仅针对 <style> 块）
+  // 检查 <style> 块内的正文字号与底部页码字号规范
   const styleBlocks = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1]).join('\n');
-  const bodySizeMatch = styleBlocks.match(/\.body-text\s*\{[^}]*font-size\s*:\s*(\d+)px/i);
-  if (bodySizeMatch && Number(bodySizeMatch[1]) < 32) {
-    warnings.push(`正文字号过小 (.body-text font-size: ${bodySizeMatch[1]}px)，小红书最低可读线建议 ≥ 32px`);
+  for (const hit of parseCssBodyFontSizes(styleBlocks)) {
+    warnings.push(`正文字号过小 (${hit.selector} font-size: ${hit.size}px)，小红书最低可读线建议 ≥ 32px`);
   }
-  const footerRuleMatch = styleBlocks.match(/\.(?:card-footer|tag|page-num)\s*\{[^}]*font-size\s*:\s*(\d+)px/i);
+  const footerRuleMatch = styleBlocks.match(/\.(?:card-footer|tag|page-num)\s*\{[^}]*font-size\s*:\s*(\d+(?:\.\d+)?)px/i);
   if (footerRuleMatch && Number(footerRuleMatch[1]) > 28) {
     warnings.push(`底部页码/签名字号偏大 (${footerRuleMatch[1]}px)，建议 ≤ 28px`);
   }
 
-  // 红线：禁止整卡 AI 生图标记与疑似整卡铺满 <img>
+  // 标题半角标点提醒
+  warnings.push(...checkHeadingPunctuation(html));
+
+  // 建议尾卡使用轻量 .comment-cta 替代旧 .comment-cta-box
+  if (/class\s*=\s*["'][^"']*\bcomment-cta-box\b/i.test(html)) {
+    warnings.push('检测到旧类名 .comment-cta-box；建议使用轻量 .comment-cta 避免尾卡多层实底色块堆叠');
+  }
+
+  // 红线：禁止整卡 AI 生图标记
   if (/data-full-card-ai\s*=\s*["']?(?:true|1|yes)/i.test(html)) {
     errors.push('违反制卡硬约束：检测到 data-full-card-ai；严禁使用 AI 直接生成整张卡片');
   }
@@ -157,15 +293,49 @@ function validateHtmlString(html, options = {}) {
     }
   }
 
-  // 可疑整卡铺满检查（含 inset:0 / width:100%+height:100% 且标有 full-card）
+  // 可疑整卡铺满检查
   const fullCardImgPattern = /<img\b[^>]*data-role\s*=\s*["']full-card["'][^>]*>/gi;
   if (fullCardImgPattern.test(html)) {
     errors.push('违反制卡硬约束：检测到 data-role="full-card" 的图片；整张卡片必须由 HTML/CSS 渲染');
   }
 
+  // 检查 .identity-bar 与 .follow-card 中的占位词
+  const allBars = extractElementsByClass(html, 'identity-bar');
+  allBars.forEach((bar, idx) => {
+    const text = stripTags(bar.html);
+    if (PLACEHOLDER_TEXT_PATTERN.test(text)) {
+      errors.push(`第 ${idx + 1} 个 .identity-bar 含疑似占位词: "${text}"`);
+    }
+  });
+
+  const allFollowCards = extractElementsByClass(html, 'follow-card');
+  allFollowCards.forEach((fc, idx) => {
+    const text = stripTags(fc.html);
+    if (PLACEHOLDER_TEXT_PATTERN.test(text)) {
+      errors.push(`第 ${idx + 1} 个 .follow-card 含疑似占位词: "${text}"`);
+    }
+  });
+
+  // .follow-card 数量与位置校验（多卡时只允许出现在最后一张卡内且最多 1 个）
+  if (allFollowCards.length > 1) {
+    errors.push(`检测到 ${allFollowCards.length} 个 .follow-card；整套卡片最多只允许在尾卡出现 1 个`);
+  }
+  if (allFollowCards.length > 0 && cards.length > 0) {
+    const lastCard = cards[cards.length - 1];
+    allFollowCards.forEach(fc => {
+      if (cards.length > 1 && (fc.start < lastCard.start || fc.end > lastCard.end)) {
+        errors.push(`.follow-card 必须放在最后一张卡片（${lastCard.name || lastCard.id}）内，不能出现在非尾卡或卡片外`);
+      } else if (fc.start < cards[0].start || fc.end > lastCard.end) {
+        errors.push('.follow-card 必须放在 .card 元素内');
+      }
+    });
+  }
+
   // 与用户配置核对头像 / ID / 尾卡一致性
   if (options.config) {
     const identity = resolveIdentity(options.config);
+    const expectedId = identity.hasId ? identity.id.replace(/^@+/, '').trim() : '';
+
     if (identity.identityState !== 'none') {
       const missingBar = cards.filter(c => !/class\s*=\s*["'][^"']*\bidentity-bar\b/i.test(c.html));
       if (missingBar.length > 0) {
@@ -177,6 +347,17 @@ function validateHtmlString(html, options = {}) {
           errors.push(`已配置有效头像，但以下卡片缺少 .identity-avatar: ${missingAvatar.map(c => c.name || c.id).join(', ')}`);
         }
       }
+      if (expectedId) {
+        const wrongIdCards = cards.filter(c => {
+          const bars = extractElementsByClass(c.html, 'identity-bar');
+          if (bars.length === 0) return false;
+          const barText = stripTags(bars[0].html);
+          return !barText.includes(expectedId);
+        });
+        if (wrongIdCards.length > 0) {
+          errors.push(`以下卡片 .identity-bar 未包含配置 ID「${expectedId}」: ${wrongIdCards.map(c => c.name || c.id).join(', ')}`);
+        }
+      }
     } else {
       const strayBar = cards.filter(c => /class\s*=\s*["'][^"']*\bidentity-bar\b/i.test(c.html));
       if (strayBar.length > 0) {
@@ -185,12 +366,12 @@ function validateHtmlString(html, options = {}) {
     }
 
     if (options.config.followCta?.enabled) {
-      const hasFollowCard = /class\s*=\s*["'][^"']*\bfollow-card\b/i.test(html);
+      const hasFollowCard = allFollowCards.length > 0;
       const shouldHaveFollow = identity.identityState !== 'none' || Boolean((options.config.followCta.text || '').trim());
       if (shouldHaveFollow && !hasFollowCard) {
         warnings.push('配置已开启 followCta.enabled，但 HTML 中未找到尾卡 .follow-card');
       }
-    } else if (/class\s*=\s*["'][^"']*\bfollow-card\b/i.test(html)) {
+    } else if (allFollowCards.length > 0) {
       warnings.push('配置已关闭 followCta.enabled，但 HTML 中仍包含 .follow-card');
     }
   }
@@ -273,6 +454,8 @@ function main() {
 
 module.exports = {
   extractCards,
+  extractElementsByClass,
+  parseCssBodyFontSizes,
   validateHtmlString,
   validateHtmlFile,
 };

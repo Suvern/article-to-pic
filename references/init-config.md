@@ -1,4 +1,4 @@
-# `init` 初始化与用户配置说明（v0.4.0）
+# `init` 初始化与用户配置说明（v0.4.1）
 
 ## 为什么需要 `init`
 
@@ -21,6 +21,12 @@
 托管头像副本路径（与配置文件同级）：
 
 - `<config-dir>/assets/avatar.<ext>`（默认将本地头像文件复制到此处，避免原路径移动或删除导致破图；可用 `--no-copy-avatar` 关闭复制）。
+
+> **头像资产 vs 单篇素材职责区分**：
+> - `<config-dir>/assets/avatar.*`：跨期复用的**账号级头像托管副本**，配置 JSON 内保存其绝对路径。**跨机器迁移配置文件后需重新执行 `init --avatar <新路径>` 绑定头像**，渲染 HTML 时建议配合 `--inline-avatar` base64 内联确保移动 HTML 目录不丢图。
+> - `<work-dir>/html/assets/*`：当期**单篇文章素材**（局部 AIGC 无字小插画、真实截图、SVG logo 等），HTML 用相对路径 `assets/xxx.png` 引用。
+>
+> **多账号与隔离试产**：隔离验证、测试或切换账号时，所有 `config.js` / `validate-html.js` / `render-cards.js` 命令务必**显式传递 `--config <path>`**，避免误读写全局默认配置。
 
 ## 配置 Schema（`schemaVersion: 1`）
 
@@ -72,7 +78,7 @@
 | `profile.avatar.path` | string | `""` | 托管头像路径、本地路径、`http(s)://` URL 或 `data:image/...` |
 | `profile.avatar.sourcePath` | string | `""` | 原始来源路径（仅追溯用） |
 | `commentCta.enabled` | boolean | `true` | 评论区引导语开关（控制尾卡与 `publish.md`） |
-| `commentCta.text` | string | `""` | 可选自定义引导文案；留空时由 Agent 按当期主题生成 2–3 条候选供用户选择 |
+| `commentCta.text` | string | `""` | 可选自定义引导文案；**`config.js` 在此字段为空时返回空串属预期分工**，由 Agent 按当期主题补 2–3 条开放式候选写入 `publish.md` 并选 1 条放入尾卡 `.comment-cta` |
 | `followCta.enabled` | boolean | `false` | 引导关注开关（控制尾卡 `.follow-card`） |
 | `followCta.text` | string | `"关注我，持续拆解更多实用干货"` | 尾卡引导关注主文案 |
 | `followCta.subtitle` | string | `""` | 尾卡可选副文案 |

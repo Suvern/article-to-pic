@@ -15,24 +15,27 @@
 ### 常用命令（macOS / Linux / Windows 通用）
 
 ```bash
-# 1. 静态校验（无需浏览器）
-node scripts/validate-html.js "<work-dir>/html/cards.html" --use-default-config
+# 1. 静态校验（无需浏览器；隔离/多账号环境请显式传 --config <path>）
+node scripts/validate-html.js "<work-dir>/html/cards.html" --config "<config-path>"
 
-# 2. 渲染小红书默认（1080×1440，2x 导出 2160×2880）
-node scripts/render-cards.js "<work-dir>/html/cards.html" --out "<work-dir>/png" --platform xhs
+# 2. 渲染小红书默认（1080×1440，2x 导出 2160×2880；发现任何静态 error 或 DOM 问题默认非零退出）
+node scripts/render-cards.js "<work-dir>/html/cards.html" --out "<work-dir>/png" --platform xhs --config "<config-path>"
 
 # 3. 抖音 / 视频号（1080×1920，2x 导出 2160×3840）
-node scripts/render-cards.js "<work-dir>/html/cards.html" --out "<work-dir>/png" --platform douyin
+node scripts/render-cards.js "<work-dir>/html/cards.html" --out "<work-dir>/png" --platform douyin --config "<config-path>"
 
 # 4. 微信图文（1080×1440） / 朋友圈（1080×1080）
-node scripts/render-cards.js "<work-dir>/html/cards.html" --out "<work-dir>/png" --platform wechat
-node scripts/render-cards.js "<work-dir>/html/cards.html" --out "<work-dir>/png" --platform circle
+node scripts/render-cards.js "<work-dir>/html/cards.html" --out "<work-dir>/png" --platform wechat --config "<config-path>"
+node scripts/render-cards.js "<work-dir>/html/cards.html" --out "<work-dir>/png" --platform circle --config "<config-path>"
 
-# 5. 自定义尺寸 + 严格模式（任何警告/溢出/破图均非零退出）
+# 5. 自定义尺寸 + 严格模式（连同静态 warning 一并返回非零退出码）
 node scripts/render-cards.js "<work-dir>/html/cards.html" --out "<work-dir>/png" --size 1200x1600 --scale 2 --strict
 
 # 6. 仅做 DOM 测量校验，不落盘 PNG
-node scripts/render-cards.js "<work-dir>/html/cards.html" --check-only --use-default-config
+node scripts/render-cards.js "<work-dir>/html/cards.html" --check-only --config "<config-path>"
+
+# 7. 调试时临时跳过非零退出（禁止用于正式交付验收）
+node scripts/render-cards.js "<work-dir>/html/cards.html" --out "<work-dir>/png" --platform xhs --allow-issues
 ```
 
 ## 独立可拷贝方案：`templates/shoot.js.tmpl`
@@ -61,10 +64,13 @@ node shoot.js cards.html --out ../png --platform xhs
 
 - `overflow-y`：垂直溢出（`scrollHeight > clientHeight + 2`）
 - `overflow-x`：水平溢出（`scrollWidth > clientWidth + 2`）
-- `footer-overlap`：内容底部侵入或压住页码栏 `.card-footer` / `.tag` / `.page-num`
+- `footer-overlap`：内容覆盖页码栏（`contentBottom > footerTop`）
+- `footer-gap-tight`：内容与页码栏净空不足 24px（`footerGapPx < 24`）
 - `broken-image`：图片加载失败或 `naturalWidth === 0`
 - `full-card-image`：占卡片面积 ≥ 85% 的非 `data-role="screenshot"` 图片（红线提醒）
 - PNG 文件魔数与 IHDR 实际像素尺寸校验
+- **默认退出门禁**：只要静态校验存在 error 或 `domIssues` 非空，默认返回退出码 `1`（`--strict` 进一步拦截静态 warning；`--allow-issues` 仅调试用）。
+- `checklist.json` 每张卡额外记录 `contentBottom`、`footerTop`、`footerGapPx`（整数逻辑像素）。
 
 ## 字体与图片加载说明
 

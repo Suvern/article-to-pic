@@ -1,27 +1,28 @@
-# Step 6 — 交付终检清单（v0.4.0）
+# Step 6 — 交付终检清单（v0.4.1）
 
 输出交付前，逐项核对以下内容：
 
 ## 一、制卡红线与统一画风
 
 - [ ] 所有卡片本体均为 HTML/CSS + 无头浏览器截图生成，**无** AI 整卡生图
-- [ ] 局部 AIGC 元素（如有）仅位于 `.aigc-slot`，无文字/无乱码/未铺满整卡
+- [ ] 局部 AIGC 元素（如有）仅位于 `.aigc-slot`（建议整组 1–3 处），无文字/无乱码/未铺满整卡，纯白底已用 `mix-blend-mode: multiply` 自然融入暖纸
 - [ ] 沿用 [`templates/base-tokens.css`](../templates/base-tokens.css) 暖纸点阵骨架，未跳脱成暗黑/霓虹等异构画风
 - [ ] 差异仅体现在主题色 token 与局部 AIGC 元素
 
 ## 二、用户配置与优雅降级
 
 - [ ] 配置文件存储在 Skill 仓库之外（`node scripts/config.js path`）
-- [ ] 已配置头像/ID 时：每张卡片顶部均正确展示 `.identity-bar`
+- [ ] 已配置头像/ID 时：每张卡片顶部均正确展示 `.identity-bar`，且文本包含真实配置 ID（无「占位 / TODO / 示例账号」等词）
 - [ ] 未配置或头像缺失时：无破图、无空圆框占位、无报错
-- [ ] `followCta.enabled === true` 时：尾卡按状态正确渲染 `.follow-card`；为 `false` 时未误插入
+- [ ] `followCta.enabled === true` 时：`.follow-card` 仅在最后一张尾卡出现 1 次；为 `false` 时未误插入
 
 ## 三、排版与渲染质量
 
-- [ ] `node scripts/validate-html.js <work-dir>/html/cards.html --use-default-config` 通过
-- [ ] `checklist.json` 中 `domIssues` 为空（无 `overflow-y` / `overflow-x` / `footer-overlap` / `broken-image` / `full-card-image`）
+- [ ] `node scripts/validate-html.js <work-dir>/html/cards.html --config "<config-path>"` 通过（含外链 CSS 存在性、字号、ID 实值、尾卡位置校验）
+- [ ] `scripts/render-cards.js` 默认退出码为 `0`（未加 `--allow-issues`），`checklist.json` 中 `domIssues` 为空（无 `overflow-y` / `overflow-x` / `footer-overlap` / `footer-gap-tight` / `broken-image` / `full-card-image`）
+- [ ] 每张卡 `footerGapPx ≥ 24`（见 `checklist.json`）
 - [ ] 实际 PNG 像素尺寸符合目标平台（小红书 2x 默认 `2160×2880`）
-- [ ] 抽检或全检 PNG：中文清晰无方框、无孤字尴尬换行、无 `justify` 空白断层、底部页码清晰可见
+- [ ] 抽检或全检 PNG：中文清晰无方框、标题统一全角标点、无孤字尴尬换行、无 `justify` 空白断层、尾卡未超过 3 个重色块堆叠、底部页码清晰可见
 
 ## 四、内容与发布文案包
 
@@ -31,7 +32,7 @@
   - [ ] 3 个标题候选（≤ 20 字）
   - [ ] 简明正文（100–300 字）
   - [ ] 5–8 个精准话题 `#Tag`
-  - [ ] 评论区引导语（受 `commentCta.enabled` 控制）
+  - [ ] 评论区引导语（`commentCta.enabled === true` 时 `publish.md` 必含完整候选，尾卡同步展示 1 条轻量 `.comment-cta`；`false` 时两者均不展示）
 
 ## `checklist.json` Schema（v2）
 
@@ -61,8 +62,11 @@
       "pixelWidth": 2160,
       "pixelHeight": 2880,
       "bytes": 312480,
-      "scrollHeight": 1440,
-      "scrollWidth": 1080,
+      "scrollHeight": 1436,
+      "scrollWidth": 1076,
+      "contentBottom": 1280,
+      "footerTop": 1372,
+      "footerGapPx": 92,
       "issues": [],
       "timestamp": "2026-12-24T08:00:00.000Z"
     }

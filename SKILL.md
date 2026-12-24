@@ -2,7 +2,7 @@
 name: article-to-pic
 description: Generate vertical image cards for 小红书/抖音/微信图文/朋友圈 from articles or topics (公众号/掘金/CSDN/blogs/markdown/主题). ALWAYS renders cards via HTML/CSS + headless browser screenshots (never full-card AI generation) with a unified warm-paper visual skeleton, customizable theme color tokens, optional local AIGC spot illustrations, decoupled user init config (avatar, ID, comment CTA, follow CTA, AIGC mode), and publish copy pack. Use when user says "文章转图片", "长文做图文笔记", "公众号文章发小红书", "博客转图文卡", "做小红书图文", or wants to initialize account config ("init", "配置头像", "配置 ID").
 metadata:
-  version: 0.4.0
+  version: 0.4.1
   openclaw:
     homepage: local://article-to-pic
 ---
@@ -97,7 +97,7 @@ node scripts/config.js snippet --inline-avatar --series "<本期短标签>"
 
 - **每张卡片顶部**：若 `headerHtml` 非空，在每张 `.card` 顶部插入 `.identity-bar`；为空则**完全省略**，正文自然上移，不留空占位。
 - **尾卡引导关注**：若 `followCta.enabled === true` 且 `followCardHtml` 非空，在结尾卡插入 `.follow-card`（头像 + ID + 文案 + `+ 关注` 按钮，缺头像时自动降级为无头像版）；为 `false` 则不插入。
-- **评论区引导语**：受 `commentCta.enabled` 控制。开启且 `commentCta.text` 非空时优先使用用户文案；留空时由 Agent 生成 2–3 条开放式问题供用户选择，并同时写入尾卡（可选）和 `publish.md`。
+- **评论区引导语**：受 `commentCta.enabled` 控制。为 `true` 时，**`publish.md` 必含完整候选**（若 `commentCta.text` 为空由 Agent 按本期主题拟 2–3 条开放式问题，否则优先采用配置文案），**尾卡默认同步展示 1 条精简引导**（使用轻量 `.comment-cta` 样式，避免多层实底色块堆叠）；为 `false` 时，尾卡与 `publish.md` 均不展示。
 
 ## 关键约束（执行清单）
 
@@ -105,10 +105,10 @@ node scripts/config.js snippet --inline-avatar --series "<本期短标签>"
 2. **统一视觉骨架**：沿用 `templates/base-tokens.css` 的暖纸底色、点阵背景、圆角、边距、字体层级与组件样式，主要调整主题色 token 与局部 AIGC 元素。
 3. **正文可读线**：小红书正文字号 **≥ 32px**（抖音 ≥ 36–40px），底部页码/署名 **≤ 28px**；**禁止 `text-align: justify`**（改 `text-align: left`），标题加 `text-wrap: balance`。
 4. **用户确认闸门**：`outline.md`（含闸门 A 示意图点表）须经用户确认后再进入 Step 5。
-5. **溢出处理**：禁止 `overflow: scroll`；装不下时优先精简/拆卡，不要缩字号到 32px 以下。
-6. **卡数范围**：按内容长度选 **3–10 张**（推荐 5–8 张；超长文建议拆篇），详见 [`references/card-design.md`](references/card-design.md)。
-7. **本地图片可靠引用**：头像优先 `--inline-avatar` base64 内联；其他本地素材放 `<work-dir>/html/assets/` 用相对路径引用，严禁硬编码不可靠绝对路径。
-8. **发布文案包必交付**：每期产出 `publish.md`，包含 3 个标题候选、正文摘要、5–8 个话题 tag、以及（若 `commentCta.enabled`）评论区引导语。
+5. **溢出与净空硬门禁**：禁止 `overflow: scroll`；内容与底部页码栏净空须 **≥ 24px**。`scripts/render-cards.js` 检测到任何静态 error 或 DOM 问题（溢出、破图、`footerGapPx < 24`、整卡图片警告）时**默认返回非零退出码**（`--allow-issues` 仅限调试）。
+6. **卡数范围与局部 AIGC 节奏**：按内容长度选 **3–10 张**（推荐 5–8 张；超长文建议拆篇），详见 [`references/card-design.md`](references/card-design.md)。开启 AIGC 时建议整组卡片放 **1–3 处**无字局部 `.aigc-slot`（如封面 + 1 张关键内页/尾卡），兼顾暖纸清爽感与活人感。
+7. **本地图片与配置隔离**：头像托管在 `<config-dir>/assets/avatar.*`，优先 `--inline-avatar` base64 内联；当期素材放 `<work-dir>/html/assets/` 用相对路径引用。多账号/隔离试产时所有命令**显式传 `--config <path>`**。
+8. **标点与发布文案包**：中文标题/小标题统一用**全角标点**（`？` / `！` / `：`）；每期产出 `publish.md`，包含 3 个标题候选、正文摘要、5–8 个话题 tag，以及（若 `commentCta.enabled`）评论区引导候选。
 
 ## 快速开始
 
@@ -129,11 +129,11 @@ node scripts/config.js snippet --inline-avatar --series "前端实战 · SSE"
 
 # 4. 基于 templates/base-tokens.css 生成 my-article-pic/html/cards.html
 
-# 5. 静态校验（零浏览器，可在任何环境先跑）
-node scripts/validate-html.js my-article-pic/html/cards.html --use-default-config
+# 5. 静态校验（零浏览器；隔离试产请显式传 --config <path>）
+node scripts/validate-html.js my-article-pic/html/cards.html --config "<config-path>"
 
-# 6. 渲染 PNG + DOM 溢出/破图检测（自动选择 puppeteer / playwright / Chrome CDP）
-node scripts/render-cards.js my-article-pic/html/cards.html --out my-article-pic/png --platform xhs --use-default-config
+# 6. 渲染 PNG + DOM 溢出/净空/破图检测（默认发现问题即非零退出；--allow-issues 仅调试用）
+node scripts/render-cards.js my-article-pic/html/cards.html --out my-article-pic/png --platform xhs --config "<config-path>"
 ```
 
 ## References
@@ -166,6 +166,7 @@ node scripts/render-cards.js my-article-pic/html/cards.html --out my-article-pic
 
 ## 版本记录
 
+- **0.4.1** — 基于首轮《前端如何使用 SSE》试产验收定向修复：`render-cards.js` 检测到静态 error 或任何 `domIssues` 默认返回非零退出码（新增 `--allow-issues` 调试开关）；净空阈值对齐 `footerGapPx < 24` 并在 `checklist.json` 输出 `footerGapPx`/`contentBottom`/`footerTop`；`validate-html.js` 补齐外链 CSS 存在性、`.identity-bar` 实值/占位词、`.follow-card` 数量与尾卡位置、`<style>` 块正文字号 `< 32px` 与标题半角标点提醒；`base-tokens.css` 新增 `.aigc-slot img { mix-blend-mode: multiply; }` 与轻量 `.comment-cta`；统一 `commentCta` 尾卡+`publish.md` 规则；对齐 `.identity-bar` 高度（`104px`）、隔离 `--config` 示例、`native` 生图落盘与无原生能力降级规范。
 - **0.4.0** — 新增解耦式 `init` 配置（头像/ID/评论区引导/引导关注/AIGC 模式）、每卡顶部头像+ID 栏与尾卡关注卡片及优雅降级；强化「100% HTML+截图、严禁 AI 整卡生图」红线；建立统一视觉骨架（`design-system.md` + `base-tokens.css`）+ 主题色 token 机制；新增零依赖校验/渲染脚本与单元测试；修复所有死链、冲突规则、跨平台路径与脚本 bug；补齐 `publish.md` 发布文案包规范；新增 `AGENTS.md` 护栏。
 - **0.3.0** — 移除固定整卡内容模板，支持按分镜灵活布局与领域化视觉组件。
 - **0.2.0** — 新增自然分段、闸门 A、`text-image-mix` 布局、多平台尺寸。

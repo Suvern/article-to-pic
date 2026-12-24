@@ -1,4 +1,4 @@
-# 视觉素材与局部 AIGC 策略（v0.4.0）
+# 视觉素材与局部 AIGC 策略（v0.4.1）
 
 ## 硬红线
 
@@ -24,11 +24,13 @@ node scripts/config.js show
 
 | `aigc.mode` | 执行方式 |
 |---|---|
-| `native`（默认） | 直接使用当前模型 / Agent 自带的生图能力，生成**局部无文字**小插画并保存到 `<work-dir>/html/assets/` |
+| `native`（默认） | 使用当前模型 / Agent 自带的生图工具生成**局部无文字**小插画；`config.js` 只负责路由配置，**不代为调用生图**。生成后请核对画面确实无文字/无乱码，再将其移动/复制到 `<work-dir>/html/assets/`（不要直接引用工具临时缓存目录）。若当前 Agent 没有原生生图能力，直接优雅降级为内联 SVG/CSS 自绘示意组件。 |
 | `external` | 按用户配置的 `aigc.command`（替换 `{prompt}` / `{out}` / `{aspect}`）或 `aigc.apiBase` + 环境变量 `process.env[aigc.apiKeyEnv]` 调用外部生图能力。**禁止把密钥写进代码、HTML 或仓库** |
 | `none` | 不调用任何 AI 生图，全部视觉辅助走 CSS/SVG 组件、真实截图或用户素材 |
 
 > 若配置的 `native` / `external` 不可用或连续失败，**直接降级为 CSS/SVG 自绘或简洁纯排版卡**，严禁退化为「整卡 AI 生图」。
+
+> **点缀节奏建议**：开启 AIGC 时，整组卡片放 **1–3 处**无字局部 `.aigc-slot`（如封面 + 1 张关键内页/尾卡），兼顾暖纸清爽感与小红书笔记活人感。
 
 ## 局部 AIGC Prompt 模板
 
@@ -37,8 +39,8 @@ Clean minimalist flat doodle / spot illustration, no text, no letters, no words,
 
 Subject: <单一具体的形象/隐喻，例如：一个简洁的快递小信使沿着蓝白虚线向小屏幕递送纸飞机信件>.
 Color palette: warm cream paper friendly, accent <本期主题色名称与 hex>, soft charcoal linework (#22201D).
-Background: solid flat #F7F3EC (or pure #FFFFFF) so it blends cleanly inside a rounded HTML card slot.
-Composition: centered single spot object with generous margin, 1:1 square.
+Background: transparent background or solid flat #F7F3EC warm cream paper (fallback solid pure #FFFFFF; CSS applies mix-blend-mode: multiply so white merges seamlessly into paper).
+Composition: centered single spot object with generous margin.
 ```
 
 ### 明确条款
@@ -50,7 +52,7 @@ Composition: centered single spot object with generous margin, 1:1 square.
 
 Chromium 通过 `file://` 打开 `html/cards.html` 时，跨目录绝对路径或错误斜杠容易导致破图：
 
-1. **用户头像**：优先用 `node scripts/config.js snippet --inline-avatar` 转为 `data:image/...;base64,...` 内联，任何机器/路径都能稳定出图。
+1. **用户头像**：托管在 `<config-dir>/assets/avatar.*`，优先用 `node scripts/config.js snippet --config "<config-path>" --inline-avatar` 转为 `data:image/...;base64,...` 内联，任何机器/路径都能稳定出图（跨机迁移配置后需重绑头像）。
 2. **当期插画 / 截图 / SVG**：统一放在 `<work-dir>/html/assets/` 下，HTML 用相对路径引用：
    ```html
    <div class="aigc-slot">

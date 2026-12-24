@@ -64,7 +64,7 @@ ${BASE_TOKENS_CSS}
   ${headerHtml}
   <h2 class="section-title">总结一下</h2>
   <div class="quote-box">只需要单向推送时，SSE 往往比 WebSocket 更轻更稳。</div>
-  <div class="comment-cta-box">
+  <div class="comment-cta">
     <div class="comment-cta-label">评论区聊聊</div>
     <div class="comment-cta-text">你在流式输出场景优先选 SSE 还是 WebSocket？</div>
   </div>
@@ -277,6 +277,10 @@ test('e2e render smoke: renders with & without avatar/ID and detects overflow & 
     const reportWith = JSON.parse(renderOutWith);
     assert.equal(reportWith.cardCount, 2);
     assert.equal(reportWith.domIssues.length, 0);
+    assert.equal(typeof reportWith.cards[0].footerGapPx, 'number');
+    assert.equal(reportWith.cards[0].footerGapPx >= 24, true);
+    assert.equal(typeof reportWith.cards[1].footerGapPx, 'number');
+    assert.equal(reportWith.cards[1].footerGapPx >= 24, true);
     const png1 = readPngSize(path.join(outWith, '01-cover.png'));
     assert.equal(png1.pixelWidth, 1080);
     assert.equal(png1.pixelHeight, 1440);
@@ -302,17 +306,55 @@ test('e2e render smoke: renders with & without avatar/ID and detects overflow & 
     assert.equal(reportWithout.domIssues.length, 0);
     assert.equal(fs.existsSync(path.join(outWithout, 'checklist.json')), true);
 
-    // 场景 C：故意制造溢出，验证 --check-only 能准确检测
+    // 场景 C：故意制造溢出，验证默认退出码非零（无需 --strict）且 --allow-issues 可放行调试
     const overflowHtmlPath = path.join(dir, 'overflow.html');
     fs.writeFileSync(overflowHtmlPath, buildSampleHtml({
       bodyExtra: '<div style="height:1600px;background:#eee;">溢出测试块</div>',
     }));
-    const overflowOut = execFileSync(process.execPath, [
-      path.join(REPO_ROOT, 'scripts/render-cards.js'),
-      overflowHtmlPath, '--check-only', '--platform', 'xhs',
-    ], { encoding: 'utf-8' });
-    const overflowReport = JSON.parse(overflowOut);
+    let overflowExitCode = 0;
+    let overflowStdout = '';
+    try {
+      overflowStdout = execFileSync(process.execPath, [
+        path.join(REPO_ROOT, 'scripts/render-cards.js'),
+        overflowHtmlPath, '--check-only', '--platform', 'xhs',
+      ], { encoding: 'utf-8' });
+    } catch (err) {
+      overflowExitCode = err.status;
+      overflowStdout = err.stdout || '';
+    }
+    assert.notEqual(overflowExitCode, 0, '溢出时默认应返回非零退出码');
+    const overflowReport = JSON.parse(overflowStdout);
     assert.equal(overflowReport.domIssues.some(i => i.type === 'overflow-y'), true);
+
+    const allowOut = execFileSync(process.execPath, [
+      path.join(REPO_ROOT, 'scripts/render-cards.js'),
+      overflowHtmlPath, '--check-only', '--platform', 'xhs', '--allow-issues',
+    ], { encoding: 'utf-8' });
+    assert.equal(JSON.parse(allowOut).domIssues.some(i => i.type === 'overflow-y'), true);
+
+    // 场景 D：故意制造 footerGapPx < 24（未溢出但净空过紧），验证默认返回非零退出码
+    const tightHtmlPath = path.join(dir, 'tight-gap.html');
+    fs.writeFileSync(tightHtmlPath, `<!DOCTYPE html><html lang="zh-CN" data-theme="ocean"><head><meta charset="UTF-8"><style>${BASE_TOKENS_CSS}</style></head><body>
+      <div class="card" id="c1" data-name="01-tight">
+        <div style="height: 1295px; margin-bottom: -40px; background: #eee;">净空测试块</div>
+        <footer class="card-footer"><span>01 / 01</span><span>测试</span></footer>
+      </div>
+    </body></html>`);
+    let tightExitCode = 0;
+    let tightStdout = '';
+    try {
+      tightStdout = execFileSync(process.execPath, [
+        path.join(REPO_ROOT, 'scripts/render-cards.js'),
+        tightHtmlPath, '--check-only', '--platform', 'xhs',
+      ], { encoding: 'utf-8' });
+    } catch (err) {
+      tightExitCode = err.status;
+      tightStdout = err.stdout || '';
+    }
+    assert.notEqual(tightExitCode, 0, 'footerGapPx < 24 时默认应返回非零退出码');
+    const tightReport = JSON.parse(tightStdout);
+    assert.equal(tightReport.cards[0].footerGapPx < 24, true);
+    assert.equal(tightReport.domIssues.some(i => i.type === 'footer-gap-tight'), true);
 
     // 验证 validate-html 直接通过文件检查
     const staticOk = validateHtmlFile(htmlWithPath, { config: loadConfig(cfgPath).config });
@@ -320,4 +362,64 @@ test('e2e render smoke: renders with & without avatar/ID and detects overflow & 
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('validate-html v0.4.1: missing stylesheet, placeholder/wrong ID, follow-card position/count, style font-size, punctuation', () => {
+  const dir = makeTmpDir('a2p-val041-');
+  try {
+    // 1) 外链 CSS 缺失报错
+    const cssMissingHtml = `<!DOCTYPE html><html><head>
+      <link rel="stylesheet" href="missing-base-tokens.css">
+    </head><body>
+      <div class="card" id="c1" data-name="01-cover"><h1 class="cover-title">前端如何使用 SSE?</h1></div>
+    </body></html>`;
+    const r1 = validateHtmlString(cssMissingHtml, { baseDir: dir });
+    assert.equal(r1.ok, false);
+    assert.match(r1.errors.join('\n'), /外链 CSS 文件不存在/);
+    assert.match(r1.warnings.join('\n'), /半角标点/);
+
+    // 2) .identity-bar 占位词与配置 ID 不匹配报错
+    const cfg = createDefaultConfig();
+    cfg.profile.id = '前端小墨';
+    cfg.followCta.enabled = true;
+    const badIdHtml = `<!DOCTYPE html><html><head><style>${BASE_TOKENS_CSS}</style></head><body>
+      <div class="card" id="c1" data-name="01-cover">
+        <header class="identity-bar"><span class="identity-name">占位</span></header>
+        <section class="follow-card"><div class="follow-card-name">前端小墨</div></section>
+      </div>
+      <div class="card" id="c2" data-name="02-ending">
+        <header class="identity-bar"><span class="identity-name">错误账号</span></header>
+        <section class="follow-card"><div class="follow-card-name">示例账号</div></section>
+      </div>
+    </body></html>`;
+    const r2 = validateHtmlString(badIdHtml, { baseDir: dir, config: cfg });
+    assert.equal(r2.ok, false);
+    const e2 = r2.errors.join('\n');
+    assert.match(e2, /疑似占位词/);
+    assert.match(e2, /未包含配置 ID「前端小墨」/);
+    assert.match(e2, /检测到 2 个 \.follow-card/);
+    assert.match(e2, /必须放在最后一张卡片/);
+
+    // 3) <style> 块内正文选择器字号 < 32px 检测（忽略辅助选择器）
+    const styleFontHtml = `<!DOCTYPE html><html><head><style>
+      :root { --card-w: 1080px; --card-h: 1440px; --pad-bottom: 104px; }
+      .card p { font-size: 26px; }
+      .code-frame code { font-size: 22px; }
+      .card-footer { font-size: 24px; }
+      .badge { font-size: 24px; }
+    </style></head><body>
+      <div class="card" id="c1" data-name="01-cover"><p>正文过小</p></div>
+    </body></html>`;
+    const r3 = validateHtmlString(styleFontHtml, { baseDir: dir });
+    assert.equal(r3.ok, true);
+    assert.equal(r3.warnings.length, 1, `应只报 .card p 字号过小，实际: ${JSON.stringify(r3.warnings)}`);
+    assert.match(r3.warnings[0], /\.card p/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('base-tokens.css v0.4.1: includes mix-blend-mode multiply and lightweight .comment-cta', () => {
+  assert.match(BASE_TOKENS_CSS, /\.aigc-slot\s+img\s*\{[^}]*mix-blend-mode\s*:\s*multiply/i);
+  assert.match(BASE_TOKENS_CSS, /\.comment-cta\s*\{/);
 });

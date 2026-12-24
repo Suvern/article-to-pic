@@ -23,7 +23,9 @@
 1. **所有卡片本体 100% HTML/CSS + 无头浏览器截图**，严禁规划「AI 直接生成整张卡片」的方案。
 2. **固定整体画风**：沿用 [`references/design-system.md`](design-system.md) 与 [`templates/base-tokens.css`](../templates/base-tokens.css) 的暖纸骨架。
 3. **期与期差异只放在两处**：`data-theme`（或 7 个主题色 token）+ `.aigc-slot` 局部无文字元素（简笔画/漫画/小插画/装饰贴纸）。
-4. **预留顶部 `.identity-bar` 空间**：若用户配置了头像或 ID，每张卡顶部都要留出 `.identity-bar`（约 `86px–100px`）；未配置则不渲染、不占位。
+4. **预留顶部 `.identity-bar` 空间**：若用户配置了头像或 ID，每张卡顶部都要留出 `.identity-bar`（按 `base-tokens.css` 实际高度 `52 + 18 + 2 + 32 = 104px`，含下外边距）；未配置则不渲染、不占位。
+5. **局部 AIGC 点缀节奏**：开启 AIGC 时，建议整组卡片配置 **1–3 处**无字局部 `.aigc-slot`（如封面 + 1 张关键内页/尾卡），避免过空或过度堆砌。
+6. **标点全角一致性**：中文标题与小标题统一使用全角标点（`？` / `！` / `：`）。
 
 ## 卡片类型与布局
 
@@ -45,19 +47,20 @@
 
 > **语义理解优先**：先问「这段内容在描述什么场景？」，再从 [`references/visual-visualization.md`](visual-visualization.md) 选择合适的局部组件。
 
-## 尾卡设计规范（`.comment-cta-box` + `.follow-card`）
+## 尾卡设计规范（轻量 `.comment-cta` + `.follow-card`）
 
 1. **总结金句**：提炼 1–2 句贴合本期主题的收束结论，不用空洞模板。
-2. **评论区引导语**（受 `commentCta.enabled` 控制）：
-   - 开启且用户配置了 `commentCta.text` → 直接采用（或微调后请用户确认）。
-   - 开启且 `commentCta.text` 为空 → 生成 **2–3 个开放式问题** 供用户选择：
+2. **控制视觉密度**：尾卡避免超过 **3 个**重实底色块盒子堆叠，优先使用轻量 `.comment-cta`（细虚线框、极浅/透明底）与留白分隔。
+3. **评论区引导语**（受 `commentCta.enabled` 控制，单一规则）：
+   - 开启且用户配置了 `commentCta.text` → `publish.md` 与尾卡均采用该文案。
+   - 开启且 `commentCta.text` 为空 → 由 Agent 按主题生成 **2–3 个开放式问题** 写入 `publish.md`，并**默认选 1 条精简问题**放入尾卡 `.comment-cta`：
      - ✅ "你在项目里遇到过 SSE 断线或超时吗？怎么处理的？"
      - ✅ "流式输出场景你会优先选 SSE 还是 WebSocket？"
      - ❌ "评论区聊聊"（太泛）
      - ❌ "你应该马上用 SSE"（替用户做决定）
-   - 关闭 → 不添加强制评论引导语。
-3. **引导关注卡片**（受 `followCta.enabled` 控制）：
-   - 开启 → 在结尾卡底部预留 `.follow-card`（约 `160px` 高），展示头像 + ID + 关注引导文案 + `+ 关注` 按钮；若用户缺头像或未配置，按 `design-system.md` 优雅降级。
+   - 关闭 → 尾卡与 `publish.md` 均不展示评论区引导语。
+4. **引导关注卡片**（受 `followCta.enabled` 控制）：
+   - 开启 → 在结尾卡底部预留 `.follow-card`（约 `160px` 高），展示头像 + ID + 关注引导文案 + `+ 关注` 按钮；若用户缺头像或未配置，按 `design-system.md` 优雅降级。**禁止**在非尾卡或重复放置 `.follow-card`。
    - 关闭 → 不渲染 `.follow-card`。
 
 ## 发布文案包 `publish.md` 规划

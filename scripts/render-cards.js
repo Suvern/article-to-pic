@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// article-to-pic HTML → PNG 渲染与 DOM 自检脚本（v0.4.0）
+// article-to-pic HTML → PNG 渲染与 DOM 自检脚本（v0.4.1）
 // 支持引擎自动回退：puppeteer → playwright → 零依赖 Chrome CDP（Node 22+ 内置 WebSocket）
-// 用法：node scripts/render-cards.js <cards.html> [--out <dir>] [--platform xhs|douyin|wechat|circle] [--size WxH] [--scale N] [--config <path>] [--check-only] [--strict] [--engine auto|puppeteer|playwright|cdp]
+// 用法：node scripts/render-cards.js <cards.html> [--out <dir>] [--platform xhs|douyin|wechat|circle] [--size WxH] [--scale N] [--config <path> | --use-default-config] [--check-only] [--strict] [--allow-issues] [--engine auto|puppeteer|playwright|cdp]
 
 const fs = require('fs');
 const os = require('os');
@@ -40,7 +40,7 @@ function parseDims(platform, customSize) {
 function parseRenderArgs(argv) {
   const positionals = [];
   const flags = {};
-  const booleanFlags = new Set(['check-only', 'strict', 'use-default-config', 'help']);
+  const booleanFlags = new Set(['check-only', 'strict', 'allow-issues', 'use-default-config', 'help']);
 
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
@@ -94,6 +94,7 @@ function parseRenderArgs(argv) {
     useDefaultConfig: Boolean(flags['use-default-config']),
     checkOnly: Boolean(flags['check-only']),
     strict: Boolean(flags.strict),
+    allowIssues: Boolean(flags['allow-issues']),
   };
 }
 
@@ -215,7 +216,7 @@ function buildMeasureCardScript(index) {
       issues.push({ type: 'overflow-x', message: '卡片内容水平溢出: scrollWidth=' + scrollW + ' > clientWidth=' + clientW });
     }
 
-    // 检查最后一个非 footer 元素是否压住底部页码/署名
+    // 检查最后一个非 footer 元素与页码栏的净空（design-system 要求 ≥ 24px）
     const nonFooterChildren = [...card.children].filter(el => {
       if (el.matches('.card-footer, .tag, .page-num')) return false;
       const st = getComputedStyle(el);
@@ -223,10 +224,15 @@ function buildMeasureCardScript(index) {
       if (st.display === 'none' || st.visibility === 'hidden') return false;
       return true;
     });
+    const contentBottom = nonFooterChildren.length > 0
+      ? Math.max(...nonFooterChildren.map(el => el.getBoundingClientRect().bottom - rect.top))
+      : 0;
+    const footerGapPx = Math.round(footerTop - contentBottom);
     if (nonFooterChildren.length > 0 && footerEl) {
-      const maxBottom = Math.max(...nonFooterChildren.map(el => el.getBoundingClientRect().bottom - rect.top));
-      if (maxBottom > footerTop - 6) {
-        issues.push({ type: 'footer-overlap', message: '内容底部接近/覆盖页码栏: maxBottom=' + Math.round(maxBottom) + ' >= footerTop=' + Math.round(footerTop) });
+      if (contentBottom > footerTop) {
+        issues.push({ type: 'footer-overlap', message: '内容覆盖页码栏: contentBottom=' + Math.round(contentBottom) + ' > footerTop=' + Math.round(footerTop) + ' (footerGapPx=' + footerGapPx + ')' });
+      } else if (footerGapPx < 24) {
+        issues.push({ type: 'footer-gap-tight', message: '内容距页码栏净空不足 24px: footerGapPx=' + footerGapPx + 'px (contentBottom=' + Math.round(contentBottom) + ', footerTop=' + Math.round(footerTop) + ')' });
       }
     }
 
@@ -253,7 +259,9 @@ function buildMeasureCardScript(index) {
       height: Math.round(rect.height),
       scrollHeight: scrollH,
       scrollWidth: scrollW,
+      contentBottom: Math.round(contentBottom),
       footerTop: Math.round(footerTop),
+      footerGapPx,
       issues,
     };
   })()`;
@@ -478,7 +486,8 @@ function printHelp() {
   --engine <auto|puppeteer|playwright|cdp>  渲染引擎（默认: auto）
   --timeout <ms>                 字体与图片加载等待上限（默认: 5000）
   --check-only                   仅执行静态与 DOM 校验，不导出 PNG
-  --strict                       出现警告/溢出/破图时返回非零退出码
+  --strict                       严格模式（连同静态 warning 一并返回非零退出码）
+  --allow-issues                 仅调试用：即使存在静态 error 或 DOM 问题也返回 0
 `);
 }
 
@@ -502,7 +511,7 @@ async function main() {
     ? loadConfig(opts.configPath).config
     : (opts.useDefaultConfig ? loadConfig(getDefaultConfigPath()).config : null);
   const staticCheck = validateHtmlFile(htmlPath, { config });
-  if (!staticCheck.ok && opts.strict) {
+  if (!staticCheck.ok && !opts.allowIssues && (opts.strict || opts.checkOnly)) {
     console.error(JSON.stringify({ ok: false, stage: 'static-validation', ...staticCheck }, null, 2));
     process.exit(1);
   }
@@ -544,6 +553,9 @@ async function main() {
       bytes: fileInfo ? fileInfo.bytes : null,
       scrollHeight: metrics.scrollHeight,
       scrollWidth: metrics.scrollWidth,
+      contentBottom: metrics.contentBottom,
+      footerTop: metrics.footerTop,
+      footerGapPx: metrics.footerGapPx,
       issues: metrics.issues || [],
       timestamp: new Date().toISOString(),
     };
@@ -572,8 +584,9 @@ async function main() {
   }
 
   console.log(JSON.stringify(checklist, null, 2));
-  const hasBlockingIssues = !staticCheck.ok || domIssues.some(i => ['overflow-y', 'overflow-x', 'broken-image', 'full-card-image'].includes(i.type));
-  if (opts.strict && (hasBlockingIssues || staticCheck.warnings.length > 0 || domIssues.length > 0)) {
+  const hasAnyError = !staticCheck.ok || domIssues.length > 0;
+  const hasStrictWarning = opts.strict && staticCheck.warnings.length > 0;
+  if (!opts.allowIssues && (hasAnyError || hasStrictWarning)) {
     process.exit(1);
   }
 }

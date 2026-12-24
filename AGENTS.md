@@ -28,6 +28,7 @@
    - 修改 `SKILL.md`、工作流步骤、配置 schema 或设计 token 时，同步更新 `references/`、`scripts/`、`templates/`、`tests/`。
    - 禁止保留指向已删除文件的死链。
    - 修改 `scripts/` 或 `templates/` 后必须运行 `node tests/run-tests.js` 验证通过。
+   - `scripts/render-cards.js` 检测到静态 error 或任何 `domIssues`（包括 `overflow-*`、`broken-image`、`footer-overlap`、`footer-gap-tight` `footerGapPx < 24`）时**默认返回非零退出码**；严禁把默认退出行为改回静默返回 `0`。
 
 ## 仓库约定
 

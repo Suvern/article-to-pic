@@ -3,7 +3,7 @@
 > 把任意长文或主题转成小红书 / 抖音 / 微信图文 / 朋友圈 可用的竖图卡片。
 > **100% HTML/CSS 渲染 + 无头浏览器截图**，严禁 AI 直接生整张卡片；统一暖纸画风骨架，按期切换主题色 token 与局部 AIGC 小插画。
 
-![Version](https://img.shields.io/badge/version-0.4.0-blue)
+![Version](https://img.shields.io/badge/version-0.4.1-blue)
 ![Node](https://img.shields.io/badge/node-%E2%89%A518%20(CDP%20%E2%89%A522)-green)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -20,7 +20,7 @@
 - ✅ **解耦式 `init` 配置**：账号头像、ID、评论区引导语开关/文案、引导关注开关/文案、AIGC 生图方式（`native` / `external` / `none`）存储在 Skill 目录外，升级不覆盖
 - ✅ **头像 + ID 置入 & 优雅降级**：有配置则每卡顶部置入 `.identity-bar`、尾卡置入 `.follow-card`；未配置或头像缺失时自动省略，无破图、无空占位
 - ✅ **固定视觉骨架 + 主题微调**：统一暖纸底色、点阵质感、圆角、边距、字体层级与组件样式，期与期主要差异集中在主题色 token（6 套预设 + 自定义）与局部 AIGC 元素
-- ✅ **静态校验 + DOM 溢出/破图检测**：`scripts/validate-html.js` 零浏览器预检，`scripts/render-cards.js` 支持 Puppeteer / Playwright / 零依赖 Chrome CDP
+- ✅ **静态校验 + DOM 溢出/净空/破图检测**：`scripts/validate-html.js` 零浏览器预检，`scripts/render-cards.js` 支持 Puppeteer / Playwright / 零依赖 Chrome CDP（发现任何问题默认返回非零退出码，`checklist.json` 输出 `footerGapPx`）
 - ✅ **发布文案包 `publish.md`**：每期输出标题候选、正文、tag 与评论区引导语
 - ✅ **跨平台多尺寸**：小红书 / 微信图文 `1080×1440`、抖音 `1080×1920`、朋友圈 `1080×1080`、自定义 `--size WxH`（默认 2x 输出）
 
@@ -66,11 +66,11 @@ flowchart TD
 # 运行仓库单元测试
 node tests/run-tests.js
 
-# 静态校验 HTML（无需浏览器）
-node scripts/validate-html.js <work-dir>/html/cards.html --config "$(node scripts/config.js path)"
+# 静态校验 HTML（无需浏览器；多账号/隔离环境请显式传 --config <path>）
+node scripts/validate-html.js <work-dir>/html/cards.html --config "<config-path>"
 
-# 渲染 PNG 并生成 checklist.json（自动选用 puppeteer / playwright / Chrome CDP）
-node scripts/render-cards.js <work-dir>/html/cards.html --out <work-dir>/png --platform xhs
+# 渲染 PNG 并生成 checklist.json（自动选用 puppeteer / playwright / Chrome CDP；有问题默认非零退出）
+node scripts/render-cards.js <work-dir>/html/cards.html --out <work-dir>/png --platform xhs --config "<config-path>"
 ```
 
 ## 平台尺寸对照
