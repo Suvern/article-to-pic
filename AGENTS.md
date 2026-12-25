@@ -9,7 +9,7 @@
    - **严禁** 直接调用模型生图能力生成整张卡片（包括整卡封面底图+文字、整卡信息图），避免 AI 味过浓及中文变形。
    - **允许** 仅在卡片内部局部区域（`.aigc-slot`：简笔画、漫画、小插画、装饰贴纸）使用 AI 生图，prompt 必须声明 `no text, no letters, no words, no Chinese characters`，然后作为图片资源嵌入 HTML。
    - 严禁在任何文档或兜底策略中重新引入「AI 生图全图派」。
-   - 严禁把 Emoji 或裸字符 `✓ / ✕ / 🔄` 当作卡片主图标；优先使用 `node scripts/icons.js` 获取开源双色 SVG 图标（内置 Phosphor Icons `duotone` 1,526 枚，MIT），并遵守「真图解」与「少字多图」预算（封面 ≤ 35–45 字，内容卡 ≤ 80–100 字，每卡至少 1 个视觉锚点）。
+   - 严禁把 Emoji 或裸字符 `✓ / ✕ / 🔄` 当作卡片主图标；优先使用 `node scripts/icons.js` 获取开源双色 SVG 图标（内置 Phosphor Icons `duotone` 1,526 枚，MIT），并遵守「图文平衡」黄金预算（图负责一眼看懂结构与重点，字负责讲透为什么和怎么做：封面 35–60 字、内容卡正文 95–135 字；非矩阵卡每卡 1 个主视觉锚点 + 最多 1–3 个辅助语义图标，`> 5` 个 `<svg>` 告警；锯齿印章/贴纸胶带整组最多 1–2 处）。
 
 2. **固定整体画风 + 主题微调**：
    - 整体视觉骨架由 [`references/design-system.md`](references/design-system.md) 与 [`templates/base-tokens.css`](templates/base-tokens.css) 统一锁定：暖纸底色、极细点阵质感、卡片尺寸与圆角、安全边距、字体层级、头部头像栏、底部页码栏、尾卡结构与核心组件样式均不得随意大改。

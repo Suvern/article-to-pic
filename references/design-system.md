@@ -1,4 +1,4 @@
-# 统一视觉规范与设计系统（v0.5.0）
+# 统一视觉规范与设计系统（v0.5.1）
 
 > 本文档是 `article-to-pic` 整体画风的 **唯一权威来源**，与 [`templates/base-tokens.css`](../templates/base-tokens.css) 一一对应。
 
@@ -109,7 +109,7 @@
 4. **标题防孤字**：`.cover-title` 与 `.section-title` 使用 `text-wrap: balance`。
 5. **留足底部安全区**：正文区底部与 `.card-footer` 之间至少留出 **`24px`** 净空（由 `render-cards.js` 按 `footerGapPx < 24` 自动判定拦截）。
 6. **标点全角一致性**：中文标题/小标题统一使用全角标点（`？` / `！` / `：`），避免封面半角 `?` 与内页全角 `？` 混用。
-## 七、开源双色图标库与真图解规范（v0.5.0）
+## 七、开源双色图标库与图文平衡规范（v0.5.1）
 
 - **开源图标来源**：离线内置全量 **Phosphor Icons v2.1.1 `duotone`（1,526 枚，MIT）**，通过零依赖 CLI 调用：
   ```bash
@@ -118,5 +118,6 @@
   node scripts/icons.js fetch lucide:flame --out <work-dir>/html/assets/icons
   ```
 - **主题自动换肤**：默认输出的 `<svg class="svg-icon">` 主层使用 `currentColor`，浅色底衬使用 `var(--icon-soft, currentColor)` + `opacity: var(--icon-soft-opacity, 0.2)`；配合 `.svg-icon-badge` 及其语义修饰符（`.is-secondary` / `.is-bad` / `.is-good` / `.is-warn`），在全部 6 套 `data-theme` 下自动和谐换肤。
-- **少字多图硬预算**：封面可见文字 ≤ **35–45 字**，内容卡正文 ≤ **80–100 字**（不含代码/终端、身份栏、页码、SVG 极短标签）；长解释移入 `publish.md`。
+- **黄金图文平衡预算**：图负责「一眼看懂结构与重点」，字负责「讲透为什么和怎么做」。封面可见文字 **35–60 字**（> 70 告警），内容卡正文 **95–135 字**（不含代码/终端、身份栏、页码、SVG 极短标签；> 165 过密告警；不含代码/终端且 < 45 字给「信息偏少」软提示）；冗长背景移入 `publish.md`。
+- **图标与印章节制**：每张内容卡 **1 个主视觉锚点** + **最多 1–3 个辅助语义图标**；禁止给胶囊标签、小标题、底部结论栏机械塞图标；非矩阵卡 `<svg>` > 5 告警（豁免 `.icon-grid` / `.food-grid` 等矩阵容器）；锯齿印章与贴纸胶带整组卡片 **最多 1–2 处**。
 - **真图解原语**：设备链路图、刻度温度计/仪表盘、分子/决策树、锯齿印章、斜贴胶带与荧光笔笔触蓝本详见 [`references/visual-visualization.md`](visual-visualization.md)。

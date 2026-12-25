@@ -701,56 +701,103 @@ test('icons v0.5.0: bundled Phosphor duotone list, CN/EN search, themed SVG get,
   );
 });
 
-test('validate-html v0.5.0: word budget, plain-text card, emoji icon warnings, and 0 warnings on clean SVG cards', () => {
-  const longText = '这是一段刻意写得很长用来测试单卡字数上限告警的正文内容。'.repeat(6);
+test('validate-html v0.5.1: word budget upper/lower bounds, icon density (>5) & matrix exemption, plain-text, emoji, and 0 warnings on balanced cards', () => {
+  const longText = '这是一段刻意写得很长用来测试单卡字数上限告警的正文内容，包含原因分析、实际做法与完整说明。'.repeat(6);
+  const sixSvgs = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>'.repeat(6);
+  const tenSvgs = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>'.repeat(10);
   const badHtml = `<!DOCTYPE html><html lang="zh-CN" data-theme="ocean"><head><meta charset="UTF-8"><style>${BASE_TOKENS_CSS}</style></head><body>
     <div class="card" id="c1" data-name="01-cover">
       <h1 class="cover-title">测试标题</h1>
-      <p class="cover-subtitle">${'封面副标题很长'.repeat(10)}</p>
+      <p class="cover-subtitle">${'封面副标题确实很长用来触发七十字告警线'.repeat(5)}</p>
       <div class="icon">🚀</div>
-      <footer class="card-footer"><span>01 / 02</span><span>测试</span></footer>
+      <footer class="card-footer"><span>01 / 06</span><span>测试</span></footer>
     </div>
     <div class="card" id="c2" data-name="02-text-only">
       <h2 class="section-title">纯文字卡片</h2>
       <div class="body-text"><p>${longText}</p></div>
       <div class="svg-icon-badge">🔥</div>
-      <footer class="card-footer"><span>02 / 03</span><span>测试</span></footer>
+      <footer class="card-footer"><span>02 / 06</span><span>测试</span></footer>
     </div>
-    <div class="card" id="c3" data-name="03-ending">
+    <div class="card" id="c3" data-name="03-too-sparse">
+      <h2 class="section-title">字太少</h2>
+      <div class="diagram-frame"><svg viewBox="0 0 100 40"><rect width="80" height="20"/></svg></div>
+      <div class="body-text"><p>只有一句话，没有原因也没有做法。</p></div>
+      <footer class="card-footer"><span>03 / 06</span><span>测试</span></footer>
+    </div>
+    <div class="card" id="c4" data-name="04-icon-dense">
+      <h2 class="section-title">图标过密测试卡片用来验证超过五个图标的告警规则</h2>
+      <div class="body-text"><p>这里补充一段足够长度的正常正文内容，讲清楚为什么会出现这个问题以及具体的解决步骤，确保只触发图标过密告警而不触发字数偏少提示，方便精准验证校验逻辑。</p></div>
+      ${sixSvgs}
+      <footer class="card-footer"><span>04 / 06</span><span>测试</span></footer>
+    </div>
+    <div class="card" id="c5" data-name="05-matrix-exempt">
+      <h2 class="section-title">九宫格矩阵豁免验证卡片标题</h2>
+      <div class="body-text"><p>这里也有一段完整长度的正文说明，解释九宫格内各个经典食物风味的来源与核心特征，确保不会触发字数告警，并且因为带有矩阵容器类名所以十个图标也不会触发图标过密提示。</p></div>
+      <div class="food-grid">${tenSvgs}</div>
+      <footer class="card-footer"><span>05 / 06</span><span>测试</span></footer>
+    </div>
+    <div class="card" id="c6" data-name="06-ending">
       <h2 class="section-title">结尾</h2>
-      <footer class="card-footer"><span>03 / 03</span><span>测试</span></footer>
+      <footer class="card-footer"><span>06 / 06</span><span>测试</span></footer>
     </div>
   </body></html>`;
 
   const badRes = validateHtmlString(badHtml);
-  assert.equal(badRes.ok, true, 'v0.5.0 新增告警应为非阻断 warning');
+  assert.equal(badRes.ok, true, 'v0.5.1 新增告警应为非阻断 warning');
   const warnText = badRes.warnings.join('\n');
-  assert.match(warnText, /封面可见字数偏多/);
-  assert.match(warnText, /正文可见字数偏多/);
-  assert.match(warnText, /缺乏视觉锚点（纯文字卡）/);
+  assert.match(warnText, /01-cover 封面可见字数偏多/);
+  assert.match(warnText, /02-text-only 正文可见字数偏多/);
+  assert.match(warnText, /02-text-only 缺乏视觉锚点（纯文字卡）/);
+  assert.match(warnText, /03-too-sparse 信息偏少、建议补足原因\/做法/);
+  assert.match(warnText, /04-icon-dense 图标偏密/);
+  assert.doesNotMatch(warnText, /05-matrix-exempt 图标偏密/, '矩阵容器（.food-grid / .icon-grid）应豁免 >5 图标过密告警');
   assert.match(warnText, /Emoji/);
 
-  // 精简字数 + 内联 <svg> 图解与图标 → 0 warnings
+  // 黄金平衡：封面 35–60 字、内容卡 95–135 字 + 代码卡豁免下限 + 非矩阵 ≤5 SVG → 0 warnings
   const iconSvg = execFileSync(process.execPath, [path.join(REPO_ROOT, 'scripts/icons.js'), 'get', 'lightning', '--size', '40', '--inline'], { encoding: 'utf-8' }).trim();
   const cleanHtml = `<!DOCTYPE html><html lang="zh-CN" data-theme="ocean"><head><meta charset="UTF-8"><style>${BASE_TOKENS_CSS}</style></head><body>
     <div class="card" id="c1" data-name="01-cover">
-      <h1 class="cover-title">一图看懂 <span class="hl">SSE</span></h1>
-      <p class="cover-subtitle">一次订阅，持续推送</p>
+      <h1 class="cover-title">一图看懂 <span class="hl">SSE</span> 原理</h1>
+      <p class="cover-subtitle">从一次长连接握手到断线自动重连，搞清为什么流式输出更爱用它</p>
       <div class="diagram-frame"><svg viewBox="0 0 200 60"><circle cx="40" cy="30" r="20"/></svg></div>
-      <footer class="card-footer"><span>01 / 02</span><span>SSE</span></footer>
+      <footer class="card-footer"><span>01 / 03</span><span>SSE</span></footer>
     </div>
     <div class="card" id="c2" data-name="02-diagram">
-      <h2 class="section-title">断线自动重连</h2>
-      <div class="body-text"><p>浏览器记住最后编号，重连带上它。</p></div>
+      <h2 class="section-title">断线为什么能自动重连</h2>
+      <div class="body-text"><p>浏览器收到每条消息时都会默默记住它的编号。一旦网络闪断，连接会在几秒后自动重新发起，并在请求头里带上最后收到的编号，告诉服务端从哪一条继续补发，开发者几乎不用手写重连定时器或去重队列。</p></div>
       <div class="diagram-frame"><div class="svg-icon-badge">${iconSvg}</div><svg viewBox="0 0 300 80"><text x="10" y="40">这部分SVG标签文字不计入正文字数预算用来确认剔除逻辑正常</text></svg></div>
-      <footer class="card-footer"><span>02 / 02</span><span>SSE</span></footer>
+      <footer class="card-footer"><span>02 / 03</span><span>SSE</span></footer>
+    </div>
+    <div class="card" id="c3" data-name="03-code-card">
+      <h2 class="section-title">三行代码开启监听</h2>
+      <div class="code-frame"><pre class="frame-body">const es = new EventSource('/stream');</pre></div>
+      <div class="body-text"><p>自带重连与解析。</p></div>
+      <footer class="card-footer"><span>03 / 03</span><span>SSE</span></footer>
     </div>
   </body></html>`;
 
   const cleanRes = validateHtmlString(cleanHtml);
   assert.equal(cleanRes.ok, true);
-  assert.equal(cleanRes.warnings.length, 0, `干净的 SVG 卡片应为 0 warnings，实际: ${JSON.stringify(cleanRes.warnings)}`);
+  assert.equal(cleanRes.warnings.length, 0, `平衡版 SVG 卡片应为 0 warnings，实际: ${JSON.stringify(cleanRes.warnings)}`);
   assert.equal(cleanRes.cardMetrics[1].svgCount, 2);
+  assert.equal(cleanRes.cardMetrics[2].hasCodeBlock, true);
+
+  // .icon-grid 也应豁免图标过密告警
+  const iconGridHtml = `<!DOCTYPE html><html lang="zh-CN" data-theme="ocean"><head><meta charset="UTF-8"><style>${BASE_TOKENS_CSS}</style></head><body>
+    <div class="card" id="c1" data-name="01-cover">
+      <h1 class="cover-title">测试封面</h1>
+      <div class="diagram-frame"><svg viewBox="0 0 40 40"></svg></div>
+      <footer class="card-footer"><span>01 / 02</span><span>测试</span></footer>
+    </div>
+    <div class="card" id="c2" data-name="02-icon-grid">
+      <h2 class="section-title">六大亮点概览</h2>
+      <div class="body-text"><p>这里是一段用来保证正文信息充实的示例文字，解释这一版的核心定位、升级收益以及为什么推荐现有项目逐步评估并尝试接入新特性，避免出现字数过少的软提示。</p></div>
+      <div class="icon-grid">${sixSvgs}</div>
+      <footer class="card-footer"><span>02 / 02</span><span>测试</span></footer>
+    </div>
+  </body></html>`;
+  const gridRes = validateHtmlString(iconGridHtml);
+  assert.equal(gridRes.warnings.length, 0, `带 .icon-grid 的卡片应豁免图标过密告警，实际: ${JSON.stringify(gridRes.warnings)}`);
 });
 
 test('base-tokens.css v0.5.0: includes all SVG diagram & icon primitives', () => {

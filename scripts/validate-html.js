@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// article-to-pic 静态 HTML 校验器（v0.5.0，无需浏览器）
+// article-to-pic 静态 HTML 校验器（v0.5.1，无需浏览器）
 // 用法：node scripts/validate-html.js <cards.html> [--config <path> | --use-default-config] [--strict]
 
 const fs = require('fs');
@@ -14,7 +14,11 @@ const BODY_SELECTOR_PATTERN = /(?:\.body-text|\.card-body|\.content-text|\.desc\
 
 const EMOJI_PATTERN = /[\p{Extended_Pictographic}]/u;
 
-const VISUAL_ANCHOR_CLASS_PATTERN = /\b(?:aigc-slot|code-frame|terminal-frame|diagram-frame|vs-grid|decision-tree|stat-meter)\b/i;
+const VISUAL_ANCHOR_CLASS_PATTERN = /\b(?:aigc-slot|code-frame|terminal-frame|diagram-frame|vs-grid|decision-tree|stat-meter|icon-grid|food-grid|icon-matrix|matrix-grid)\b/i;
+
+const ICON_MATRIX_CLASS_PATTERN = /\b(?:icon-grid|food-grid|icon-matrix|matrix-grid)\b/i;
+
+const CODE_CONTAINER_CLASS_PATTERN = /\b(?:code-frame|terminal-frame)\b/i;
 
 function removeElementsByClass(html, className) {
   const matches = extractElementsByClass(html, className);
@@ -64,6 +68,16 @@ function hasVisualAnchor(cardHtml) {
   if (/<img\b[^>]*data-role\s*=\s*["']screenshot["']/i.test(cardHtml)) return true;
   const classAttrs = [...String(cardHtml || '').matchAll(/\bclass\s*=\s*["']([^"']*)["']/gi)].map(m => m[1]);
   return classAttrs.some(c => VISUAL_ANCHOR_CLASS_PATTERN.test(c));
+}
+
+function isMatrixCard(cardHtml) {
+  const classAttrs = [...String(cardHtml || '').matchAll(/\bclass\s*=\s*["']([^"']*)["']/gi)].map(m => m[1]);
+  return classAttrs.some(c => ICON_MATRIX_CLASS_PATTERN.test(c));
+}
+
+function hasCodeOrTerminal(cardHtml) {
+  const classAttrs = [...String(cardHtml || '').matchAll(/\bclass\s*=\s*["']([^"']*)["']/gi)].map(m => m[1]);
+  return classAttrs.some(c => CODE_CONTAINER_CLASS_PATTERN.test(c));
 }
 
 function checkEmojiIconContainers(cardHtml, cardLabel) {
@@ -474,7 +488,7 @@ function validateHtmlString(html, options = {}) {
     }
   }
 
-  // v0.5.0 非阻断提示：单卡字数预算、纯文字卡告警、Emoji 主图标检测
+  // v0.5.1 非阻断提示：黄金字数预算（上下限）、图标过密告警、纯文字卡告警、Emoji 主图标检测
   const cardMetrics = [];
   cards.forEach((card, idx) => {
     const label = card.name || card.id || `第 ${idx + 1} 张卡`;
@@ -483,6 +497,8 @@ function validateHtmlString(html, options = {}) {
     const words = countVisibleWords(card.html);
     const svgCount = countSvgIcons(card.html);
     const visualAnchor = hasVisualAnchor(card.html);
+    const matrixCard = isMatrixCard(card.html);
+    const hasCodeBlock = hasCodeOrTerminal(card.html);
 
     cardMetrics.push({
       id: card.id,
@@ -492,13 +508,21 @@ function validateHtmlString(html, options = {}) {
       cjkChars: words.cjkChars,
       enWords: words.enWords,
       svgCount,
+      isMatrix: matrixCard,
+      hasCodeBlock,
       hasVisualAnchor: visualAnchor,
     });
 
-    if (isCover && words.total > 50) {
-      warnings.push(`${label} 封面可见字数偏多（${words.total}，中文字 ${words.cjkChars} + 英文词 ${words.enWords}，建议 ≤ 35–45 字，上限告警线 50），长解释请移入 publish.md`);
-    } else if (!isCover && words.total > 120) {
-      warnings.push(`${label} 正文可见字数偏多（${words.total}，中文字 ${words.cjkChars} + 英文词 ${words.enWords}，建议 ≤ 80–100 字，上限告警线 120），请精简或移入 publish.md`);
+    if (isCover && words.total > 70) {
+      warnings.push(`${label} 封面可见字数偏多（${words.total}，中文字 ${words.cjkChars} + 英文词 ${words.enWords}，建议 35–60 字，上限告警线 70），长解释请移入 publish.md`);
+    } else if (!isCover && words.total > 165) {
+      warnings.push(`${label} 正文可见字数偏多（${words.total}，中文字 ${words.cjkChars} + 英文词 ${words.enWords}，建议 95–135 字，上限告警线 165），请精简或移入 publish.md`);
+    } else if (!isCover && !isEnding && !hasCodeBlock && words.total < 45) {
+      warnings.push(`${label} 信息偏少、建议补足原因/做法（当前 ${words.total} 字，不含代码/终端与 SVG 短标签，建议 95–135 字）`);
+    }
+
+    if (!matrixCard && svgCount > 5) {
+      warnings.push(`${label} 图标偏密，建议删减装饰性图标并留出文字阅读空间（当前 ${svgCount} 个 <svg>，非矩阵卡建议 ≤ 5 个）`);
     }
 
     if (!isCover && !isEnding && !visualAnchor) {
@@ -599,6 +623,8 @@ module.exports = {
   countVisibleWords,
   countSvgIcons,
   hasVisualAnchor,
+  isMatrixCard,
+  hasCodeOrTerminal,
   validateHtmlString,
   validateHtmlFile,
 };

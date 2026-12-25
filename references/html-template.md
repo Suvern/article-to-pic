@@ -1,4 +1,4 @@
-# Step 5 — HTML/CSS 编写指导（v0.5.0）
+# Step 5 — HTML/CSS 编写指导（v0.5.1）
 
 > 卡片本体 **100% 必须由 HTML/CSS 渲染并截图**。
 > 所有期次必须沿用 [`references/design-system.md`](design-system.md) 与 [`templates/base-tokens.css`](../templates/base-tokens.css) 的统一视觉骨架，只按期切换 **主题色 Token** 与 **局部 AIGC 元素**。
@@ -103,7 +103,7 @@ node scripts/config.js snippet --inline-avatar --series "<本期短标签>"
 - 将返回的 `followCardHtml` **原样**插入最后一张尾卡；若为空字符串，则**完全省略**。
 - 禁止手工留 `{{avatar}}`、`{{id}}`、`src=""` 等占位符（`validate-html.js` 会直接报错）。
 
-## 开源双色图标与真图解组件（v0.5.0）
+## 开源双色图标与真图解组件（v0.5.1）
 
 先按语义从内置 Phosphor Icons（1,526 枚 MIT `duotone`）取图标，严禁用 Emoji 或裸字符 `✓ / ✕ / 🔄` 当卡片主图标：
 

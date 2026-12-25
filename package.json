@@ -1,6 +1,6 @@
 {
   "name": "article-to-pic",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "将任意长文或主题转为小红书/抖音/微信图文/朋友圈竖图卡片的 Agent Skill（100% HTML/CSS + 无头浏览器截图）",
   "license": "MIT",
   "bin": {
