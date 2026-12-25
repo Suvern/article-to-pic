@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "engine": "cdp",
   "platform": "xhs",
-  "htmlPath": "/Users/suvern/orca/workspaces/article-to-pic/skill-review-refactor/example/1/html/cards.html",
+  "htmlPath": "/Users/suvern/orca/workspaces/article-to-pic/feat-v050-svg-visuals/example/1/html/cards.html",
   "cardCount": 6,
   "deviceScaleFactor": 2,
   "staticCheck": {
@@ -20,14 +20,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 327346,
+      "bytes": 442080,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
       "contentBottom": 1334,
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-24T09:54:54.905Z"
+      "timestamp": "2026-12-25T06:17:12.833Z"
     },
     {
       "file": "02-overview.png",
@@ -37,14 +37,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 458247,
+      "bytes": 324275,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
-      "contentBottom": 1238,
+      "contentBottom": 1334,
       "footerTop": 1375,
-      "footerGapPx": 137,
+      "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-24T09:54:54.906Z"
+      "timestamp": "2026-12-25T06:17:12.834Z"
     },
     {
       "file": "03-state-hooks.png",
@@ -54,14 +54,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 440527,
+      "bytes": 359673,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
-      "contentBottom": 1294,
+      "contentBottom": 1334,
       "footerTop": 1375,
-      "footerGapPx": 81,
+      "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-24T09:54:54.906Z"
+      "timestamp": "2026-12-25T06:17:12.834Z"
     },
     {
       "file": "04-use-keyword.png",
@@ -71,14 +71,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 380510,
+      "bytes": 291157,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
-      "contentBottom": 1220,
+      "contentBottom": 1334,
       "footerTop": 1375,
-      "footerGapPx": 155,
+      "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-24T09:54:54.906Z"
+      "timestamp": "2026-12-25T06:17:12.834Z"
     },
     {
       "file": "05-more-features.png",
@@ -88,14 +88,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 444633,
+      "bytes": 293791,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
-      "contentBottom": 1234,
+      "contentBottom": 1334,
       "footerTop": 1375,
-      "footerGapPx": 141,
+      "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-24T09:54:54.906Z"
+      "timestamp": "2026-12-25T06:17:12.834Z"
     },
     {
       "file": "06-ending.png",
@@ -105,14 +105,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 404925,
+      "bytes": 300555,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
-      "contentBottom": 1161,
+      "contentBottom": 1334,
       "footerTop": 1375,
-      "footerGapPx": 214,
+      "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-24T09:54:54.906Z"
+      "timestamp": "2026-12-25T06:17:12.834Z"
     }
   ]
 }

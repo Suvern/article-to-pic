@@ -1,5 +1,5 @@
 /*
- * article-to-pic 固定视觉骨架与主题色 Token（v0.4.2）
+ * article-to-pic 固定视觉骨架与主题色 Token（v0.5.0）
  *
  * 硬规则：
  * 1. 所有期次复用同一套骨架：暖纸底色、点阵纹理、圆角、边距、字体层级、
@@ -570,4 +570,450 @@ body {
   border-radius: var(--radius-panel);
   padding: 20px 26px;
   margin-top: 20px;
+}
+
+/* =====================================================================
+ * v0.5.0 真图解 SVG 原语、开源双色图标与贴纸/印章/计量组件
+ * （全部复用现有暖纸/主题色 Token，6 套 data-theme 自动换肤）
+ * ===================================================================== */
+
+/* 双色 SVG 图标基础（配合 scripts/icons.js 输出的 .svg-icon） */
+.svg-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  color: var(--accent);
+  --icon-soft: var(--accent);
+  --icon-soft-opacity: 0.22;
+}
+
+.svg-icon.is-secondary {
+  color: var(--secondary);
+  --icon-soft: var(--secondary);
+}
+
+.svg-icon.is-ink {
+  color: var(--ink);
+  --icon-soft: var(--ink-muted);
+  --icon-soft-opacity: 0.26;
+}
+
+.svg-icon.is-bad {
+  color: #C9463B;
+  --icon-soft: #C9463B;
+}
+
+.svg-icon.is-good {
+  color: #2B7E58;
+  --icon-soft: #2B7E58;
+}
+
+.svg-icon.is-warn {
+  color: #C27A1E;
+  --icon-soft: #C27A1E;
+}
+
+/* 图标徽章容器（方形圆角浅底，承载 32-56px 开源双色 SVG 图标） */
+.svg-icon-badge {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  border: 2px solid var(--accent-border);
+  color: var(--accent-text);
+  --icon-soft: var(--accent);
+  --icon-soft-opacity: 0.22;
+}
+
+.svg-icon-badge.is-secondary {
+  background: var(--secondary-soft);
+  border-color: rgba(34, 32, 29, 0.08);
+  color: var(--secondary);
+  --icon-soft: var(--secondary);
+}
+
+.svg-icon-badge.is-bad {
+  background: #FDECEB;
+  border-color: #F2BCB7;
+  color: #B8382E;
+  --icon-soft: #C9463B;
+}
+
+.svg-icon-badge.is-good {
+  background: #E6F4EC;
+  border-color: #AED7BF;
+  color: #246E4C;
+  --icon-soft: #2B7E58;
+}
+
+.svg-icon-badge.is-warn {
+  background: #FDF1DF;
+  border-color: #EBC997;
+  color: #965B12;
+  --icon-soft: #C27A1E;
+}
+
+.svg-icon-badge.sm {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+
+.svg-icon-badge.lg {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+}
+
+/* 真图解画布容器（承载纯代码绘制的 SVG 场景图、链路图、温度计、分子结构） */
+.diagram-frame {
+  position: relative;
+  background: var(--paper-elevated);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-panel);
+  padding: 28px 30px;
+  box-shadow: var(--shadow-soft);
+}
+
+.diagram-frame.is-tint {
+  background: var(--surface-tint);
+  border-color: var(--accent-border);
+}
+
+.diagram-frame.is-open {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 8px 0;
+}
+
+.diagram-frame > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.diagram-frame-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.diagram-caption {
+  margin-top: 12px;
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* 带 SVG 勾/叉的避坑双栏对比 */
+.vs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.vs-bad,
+.vs-good {
+  min-width: 0;
+  border-radius: var(--radius-panel);
+  padding: 22px 24px;
+  border: 2px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vs-bad {
+  background: #FEF5F4;
+  border-color: #F0C2BD;
+}
+
+.vs-good {
+  background: #F1F9F4;
+  border-color: #B4DBC4;
+}
+
+.vs-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.vs-bad .vs-head {
+  color: #B8382E;
+}
+
+.vs-good .vs-head {
+  color: #246E4C;
+}
+
+.vs-desc {
+  font-size: 28px;
+  line-height: 1.45;
+  color: var(--ink);
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+/* 锯齿圆章 / 贴纸印章定位 */
+.stamp-badge {
+  position: absolute;
+  top: -24px;
+  right: -16px;
+  width: 120px;
+  height: 120px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(10deg);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.stamp-badge.is-left {
+  right: auto;
+  left: -16px;
+  transform: rotate(-10deg);
+}
+
+.stamp-badge svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.stamp-badge-text {
+  position: relative;
+  z-index: 1;
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.5px;
+  text-align: center;
+  white-space: nowrap;
+  color: #FFFFFF;
+}
+
+.stamp-badge.is-outline .stamp-badge-text {
+  color: var(--accent-text);
+}
+
+/* 斜贴纸胶带装饰 */
+.tape-strip {
+  position: absolute;
+  width: 118px;
+  height: 30px;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  background: var(--accent-soft);
+  border: 1.5px dashed var(--accent-border);
+  opacity: 0.92;
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(34, 32, 29, 0.06);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.tape-strip.is-left {
+  left: 34px;
+  transform: rotate(-8deg);
+}
+
+.tape-strip.is-right {
+  left: auto;
+  right: 34px;
+  transform: rotate(7deg);
+}
+
+/* 荧光笔底色笔触（主题色半透明底部涂抹感） */
+.marker-highlight {
+  display: inline;
+  background: linear-gradient(transparent 54%, var(--accent-soft) 54%, var(--accent-soft) 92%, transparent 92%);
+  padding: 0 4px;
+  font-weight: 800;
+  color: var(--ink);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.marker-highlight.is-secondary {
+  background: linear-gradient(transparent 54%, var(--secondary-soft) 54%, var(--secondary-soft) 92%, transparent 92%);
+}
+
+/* 决策树分叉布局 */
+.decision-tree {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.dt-root {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 28px;
+  border-radius: var(--radius-panel);
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 30px;
+  font-weight: 800;
+  box-shadow: var(--shadow-sm);
+}
+
+.dt-connectors {
+  width: 100%;
+  height: 54px;
+  display: block;
+}
+
+.dt-branches {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.dt-node {
+  background: var(--paper-elevated);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-panel);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.dt-node.is-accent {
+  border-color: var(--accent-border);
+  background: var(--surface-tint);
+}
+
+/* 图形化指标条 / 仪表盘 */
+.stat-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.meter-row {
+  display: grid;
+  grid-template-columns: 150px 1fr 96px;
+  align-items: center;
+  gap: 18px;
+}
+
+.meter-label {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.gauge-bar,
+.meter-track {
+  position: relative;
+  height: 24px;
+  background: var(--accent-soft);
+  border-radius: var(--radius-chip);
+  overflow: hidden;
+  border: 1.5px solid var(--border-color);
+}
+
+.meter-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+
+.meter-fill.is-secondary {
+  background: var(--secondary);
+}
+
+.meter-value {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--accent-text);
+  text-align: right;
+}
+
+/* 底部极简带图标微结论 */
+.takeaway-line {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 24px;
+  border-radius: var(--radius-panel);
+  background: var(--accent-soft);
+  border: 2px solid var(--accent-border);
+  color: var(--accent-text);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.takeaway-line .svg-icon {
+  color: var(--accent-text);
+  --icon-soft: var(--accent);
+  --icon-soft-opacity: 0.25;
+}
+
+/* 症状 → 根因 → 动作 图形矩阵 */
+.symptom-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.matrix-row {
+  display: grid;
+  grid-template-columns: 68px 1fr 34px 1fr;
+  align-items: center;
+  gap: 16px;
+  background: var(--paper-elevated);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-panel);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.matrix-cell-title {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.28;
+  color: var(--ink);
+}
+
+.matrix-cell-sub {
+  margin-top: 4px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink-secondary);
+}
+
+.matrix-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
 }

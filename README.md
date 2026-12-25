@@ -26,14 +26,14 @@
 - ✅ **发布文案包 `publish.md`**：每期输出标题候选、正文、tag 与评论区引导语
 - ✅ **跨平台多尺寸**：小红书 / 微信图文 `1080×1440`、抖音 `1080×1920`、朋友圈 `1080×1080`、自定义 `--size WxH`（默认 2x 输出）
 
-## 作品展示（v0.4.2 示例）
+## 作品展示（v0.5.0 示例）
 
-> 以下两篇示例均基于 `v0.4.2` 统一暖纸点阵骨架（`templates/base-tokens.css`）重新生成，仅切换主题色 token（`ocean` / `amber`）与局部 HTML/CSS/SVG 组件；顶部署名 `中路法师王昭君`，纯卡片收尾（无引导关注 / 无评论引导）。
+> 以下两篇示例均基于 `v0.5.0` 统一暖纸点阵骨架（`templates/base-tokens.css`）重新生成，100% 采用**纯代码 SVG 真图解 + Phosphor Icons `duotone` 开源双色图标 + 锯齿印章 + 精简文案**（零 AI 生图、零 Emoji / 裸字符主图标，仅切换主题色 token `ocean` / `amber`）；顶部署名 `中路法师王昭君`，纯卡片收尾（无引导关注 / 无评论引导）。
 
 | 内容简介 | 主题色 | 原文链接 | 抓取后的 MD | 生成效果 |
 |---|---|---|---|---|
-| React 19 新特性速览（6 张） | `ocean` | [掘金](https://juejin.cn/post/7445112318694146085) | [source.md](example/1/source.md) | [![React 19](assets/example-1-preview.png)](assets/example-1-preview.png) |
-| 美拉德反应科普（6 张） | `amber` | [维基百科](https://zh.wikipedia.org/wiki/%E7%BE%8E%E6%8B%89%E5%BE%B7%E5%8F%8D%E5%BA%94) | [source.md](example/2/source.md) | [![美拉德反应](assets/example-2-preview.png)](assets/example-2-preview.png) |
+| React 19 新特性速览（6 张，354 字 / 39 SVG） | `ocean` | [掘金](https://juejin.cn/post/7445112318694146085) | [source.md](example/1/source.md) | [![React 19](assets/example-1-preview.png)](assets/example-1-preview.png) |
+| 美拉德反应科普（6 张，436 字 / 45 SVG） | `amber` | [维基百科](https://zh.wikipedia.org/wiki/%E7%BE%8E%E6%8B%89%E5%BE%B7%E5%8F%8D%E5%BA%94) | [source.md](example/2/source.md) | [![美拉德反应](assets/example-2-preview.png)](assets/example-2-preview.png) |
 
 ## 一行命令安装与初始化
 
@@ -162,7 +162,7 @@ article-to-pic/
 ├── references/         # 各步骤方法论与设计系统规范
 ├── tests/              # 单元测试与渲染冒烟测试
 ├── assets/             # README 预览图
-└── example/            # 历史示例
+└── example/            # v0.5.0 示例（example/1、example/2）与历史归档
 ```
 
 ## 字体
@@ -171,4 +171,4 @@ article-to-pic/
 
 ## License
 
-MIT — 详见 [LICENSE](LICENSE)。
+MIT — 详见 [LICENSE](LICENSE)；内置开源图标库（Phosphor Icons v2.1.1 `duotone`，MIT）归属声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "engine": "cdp",
   "platform": "xhs",
-  "htmlPath": "/Users/suvern/orca/workspaces/article-to-pic/skill-review-refactor/example/2/html/cards.html",
+  "htmlPath": "/Users/suvern/orca/workspaces/article-to-pic/feat-v050-svg-visuals/example/2/html/cards.html",
   "cardCount": 6,
   "deviceScaleFactor": 2,
   "staticCheck": {
@@ -20,14 +20,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 310003,
+      "bytes": 298713,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
       "contentBottom": 1334,
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-24T09:54:58.342Z"
+      "timestamp": "2026-12-25T06:17:14.622Z"
     },
     {
       "file": "02-overview.png",
@@ -37,14 +37,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 393524,
+      "bytes": 303700,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
-      "contentBottom": 1133,
+      "contentBottom": 1334,
       "footerTop": 1375,
-      "footerGapPx": 242,
+      "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-24T09:54:58.343Z"
+      "timestamp": "2026-12-25T06:17:14.623Z"
     },
     {
       "file": "03-food-grid.png",
@@ -54,14 +54,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 546164,
+      "bytes": 288956,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
-      "contentBottom": 1320,
+      "contentBottom": 1334,
       "footerTop": 1375,
-      "footerGapPx": 55,
+      "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-24T09:54:58.343Z"
+      "timestamp": "2026-12-25T06:17:14.623Z"
     },
     {
       "file": "04-reaction.png",
@@ -71,14 +71,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 409320,
+      "bytes": 327371,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
-      "contentBottom": 1137,
+      "contentBottom": 1334,
       "footerTop": 1375,
-      "footerGapPx": 238,
+      "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-24T09:54:58.343Z"
+      "timestamp": "2026-12-25T06:17:14.623Z"
     },
     {
       "file": "05-application.png",
@@ -88,14 +88,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 430502,
+      "bytes": 267496,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
-      "contentBottom": 1167,
+      "contentBottom": 1334,
       "footerTop": 1375,
-      "footerGapPx": 208,
+      "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-24T09:54:58.343Z"
+      "timestamp": "2026-12-25T06:17:14.623Z"
     },
     {
       "file": "06-ending.png",
@@ -105,14 +105,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 408596,
+      "bytes": 311222,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
-      "contentBottom": 1201,
+      "contentBottom": 1334,
       "footerTop": 1375,
-      "footerGapPx": 174,
+      "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-24T09:54:58.343Z"
+      "timestamp": "2026-12-25T06:17:14.623Z"
     }
   ]
 }
