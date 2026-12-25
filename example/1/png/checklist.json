@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "engine": "cdp",
   "platform": "xhs",
-  "htmlPath": "/Users/suvern/orca/workspaces/article-to-pic/feat-v050-svg-visuals/example/1/html/cards.html",
+  "htmlPath": "/Users/suvern/orca/workspaces/article-to-pic/feat-v051-balance/example/1/html/cards.html",
   "cardCount": 6,
   "deviceScaleFactor": 2,
   "staticCheck": {
@@ -20,14 +20,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 442080,
+      "bytes": 439209,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
       "contentBottom": 1334,
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-25T06:17:12.833Z"
+      "timestamp": "2026-12-25T06:45:48.358Z"
     },
     {
       "file": "02-overview.png",
@@ -37,14 +37,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 324275,
+      "bytes": 376132,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
       "contentBottom": 1334,
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-25T06:17:12.834Z"
+      "timestamp": "2026-12-25T06:45:48.359Z"
     },
     {
       "file": "03-state-hooks.png",
@@ -54,14 +54,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 359673,
+      "bytes": 386690,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
       "contentBottom": 1334,
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-25T06:17:12.834Z"
+      "timestamp": "2026-12-25T06:45:48.359Z"
     },
     {
       "file": "04-use-keyword.png",
@@ -71,14 +71,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 291157,
+      "bytes": 339699,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
       "contentBottom": 1334,
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-25T06:17:12.834Z"
+      "timestamp": "2026-12-25T06:45:48.359Z"
     },
     {
       "file": "05-more-features.png",
@@ -88,14 +88,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 293791,
+      "bytes": 324493,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
       "contentBottom": 1334,
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-25T06:17:12.834Z"
+      "timestamp": "2026-12-25T06:45:48.359Z"
     },
     {
       "file": "06-ending.png",
@@ -105,14 +105,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 300555,
+      "bytes": 334147,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
       "contentBottom": 1334,
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-25T06:17:12.834Z"
+      "timestamp": "2026-12-25T06:45:48.359Z"
     }
   ]
 }

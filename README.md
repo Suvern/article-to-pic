@@ -3,7 +3,7 @@
 > 把任意长文或主题转成小红书 / 抖音 / 微信图文 / 朋友圈 可用的竖图卡片。
 > **100% HTML/CSS 渲染 + 无头浏览器截图**，严禁 AI 直接生整张卡片；统一暖纸画风骨架，按期切换主题色 token 与局部 AIGC 小插画。
 
-![Version](https://img.shields.io/badge/version-0.5.0-blue)
+![Version](https://img.shields.io/badge/version-0.5.1-blue)
 ![Node](https://img.shields.io/badge/node-%E2%89%A518%20(CDP%20%E2%89%A522)-green)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -21,19 +21,19 @@
 - ✅ **头像 + ID 置入 & 优雅降级**：有配置则每卡顶部置入 `.identity-bar`、尾卡置入 `.follow-card`；未配置或头像缺失时自动省略，无破图、无空占位
 - ✅ **固定视觉骨架 + 主题微调**：统一暖纸底色、点阵质感、圆角、边距、字体层级与组件样式，期与期主要差异集中在主题色 token（6 套预设 + 自定义）与局部 AIGC 元素
 - ✅ **内置开源双色图标库**：零依赖 `scripts/icons.js` 离线内置全量 **Phosphor Icons `duotone`（1,526 枚，MIT）**，支持中文别名搜索、自动跟随 6 套主题色换肤，并支持通过 Iconify API 按需拉取缓存 200,000+ 开源图标
-- ✅ **代码绘制 SVG 真图解 + 少字多图硬预算**：提供设备链路、温度计/仪表盘、分子/决策树、锯齿印章/胶带/荧光笔等纯代码 SVG 蓝本（禁 Emoji / 裸字符 `✓/✕` 当主图标）；封面 ≤ 35–45 字、内容卡 ≤ 80–100 字，长解释移入 `publish.md`
-- ✅ **静态校验 + DOM 溢出/净空/破图检测**：`scripts/validate-html.js` 零浏览器预检（含非阻断字数预算、纯文字卡与 Emoji 主图标告警），`scripts/render-cards.js` 支持 Puppeteer / Playwright / 零依赖 Chrome CDP（发现任何问题默认返回非零退出码，`checklist.json` 输出 `footerGapPx`）
+- ✅ **代码绘制 SVG 真图解 + 黄金图文平衡预算（v0.5.1）**：图负责「一眼看懂结构与重点」，字负责「讲透为什么和怎么做」。提供设备链路、温度计/仪表盘、分子/决策树、锯齿印章/胶带/荧光笔等纯代码 SVG 蓝本（禁 Emoji / 裸字符 `✓/✕` 当主图标）；封面 35–60 字、内容卡正文 95–135 字，非矩阵卡 `<svg>` > 5 告警，印章/胶带整组最多 1–2 处
+- ✅ **静态校验 + DOM 溢出/净空/破图检测**：`scripts/validate-html.js` 零浏览器预检（含字数上下限、图标过密、纯文字卡与 Emoji 主图标告警），`scripts/render-cards.js` 支持 Puppeteer / Playwright / 零依赖 Chrome CDP（发现任何问题默认返回非零退出码，`checklist.json` 输出 `footerGapPx`）
 - ✅ **发布文案包 `publish.md`**：每期输出标题候选、正文、tag 与评论区引导语
 - ✅ **跨平台多尺寸**：小红书 / 微信图文 `1080×1440`、抖音 `1080×1920`、朋友圈 `1080×1080`、自定义 `--size WxH`（默认 2x 输出）
 
-## 作品展示（v0.5.0 示例）
+## 作品展示（v0.5.1 平衡版示例）
 
-> 以下两篇示例均基于 `v0.5.0` 统一暖纸点阵骨架（`templates/base-tokens.css`）重新生成，100% 采用**纯代码 SVG 真图解 + Phosphor Icons `duotone` 开源双色图标 + 锯齿印章 + 精简文案**（零 AI 生图、零 Emoji / 裸字符主图标，仅切换主题色 token `ocean` / `amber`）；顶部署名 `中路法师王昭君`，纯卡片收尾（无引导关注 / 无评论引导）。
+> 以下两篇示例均基于 `v0.5.1` 统一暖纸点阵骨架（`templates/base-tokens.css`）重新生成，贯彻「图负责一眼看懂结构与重点，字负责讲透为什么和怎么做」：纯代码 SVG 真图解 + 克制使用的 Phosphor Icons `duotone` 开源双色图标 + 每组仅 1 处印章（零 AI 生图、零 Emoji / 裸字符主图标，仅切换主题色 token `ocean` / `amber`）；顶部署名 `中路法师王昭君`，纯卡片收尾（无引导关注 / 无评论引导）。
 
 | 内容简介 | 主题色 | 原文链接 | 抓取后的 MD | 生成效果 |
 |---|---|---|---|---|
-| React 19 新特性速览（6 张，354 字 / 39 SVG） | `ocean` | [掘金](https://juejin.cn/post/7445112318694146085) | [source.md](example/1/source.md) | [![React 19](assets/example-1-preview.png)](assets/example-1-preview.png) |
-| 美拉德反应科普（6 张，436 字 / 45 SVG） | `amber` | [维基百科](https://zh.wikipedia.org/wiki/%E7%BE%8E%E6%8B%89%E5%BE%B7%E5%8F%8D%E5%BA%94) | [source.md](example/2/source.md) | [![美拉德反应](assets/example-2-preview.png)](assets/example-2-preview.png) |
+| React 19 新特性速览（6 张，524 字 / 19 SVG） | `ocean` | [掘金](https://juejin.cn/post/7445112318694146085) | [source.md](example/1/source.md) | [![React 19](assets/example-1-preview.png)](assets/example-1-preview.png) |
+| 美拉德反应科普（6 张，705 字 / 21 SVG） | `amber` | [维基百科](https://zh.wikipedia.org/wiki/%E7%BE%8E%E6%8B%89%E5%BE%B7%E5%8F%8D%E5%BA%94) | [source.md](example/2/source.md) | [![美拉德反应](assets/example-2-preview.png)](assets/example-2-preview.png) |
 
 ## 一行命令安装与初始化
 
@@ -162,7 +162,7 @@ article-to-pic/
 ├── references/         # 各步骤方法论与设计系统规范
 ├── tests/              # 单元测试与渲染冒烟测试
 ├── assets/             # README 预览图
-└── example/            # v0.5.0 示例（example/1、example/2）与历史归档
+└── example/            # v0.5.1 示例（example/1、example/2）与历史归档
 ```
 
 ## 字体
