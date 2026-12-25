@@ -1,4 +1,4 @@
-# Step 5 — HTML/CSS 编写指导（v0.4.2）
+# Step 5 — HTML/CSS 编写指导（v0.5.0）
 
 > 卡片本体 **100% 必须由 HTML/CSS 渲染并截图**。
 > 所有期次必须沿用 [`references/design-system.md`](design-system.md) 与 [`templates/base-tokens.css`](../templates/base-tokens.css) 的统一视觉骨架，只按期切换 **主题色 Token** 与 **局部 AIGC 元素**。
@@ -102,6 +102,30 @@ node scripts/config.js snippet --inline-avatar --series "<本期短标签>"
 - 将返回的 `headerHtml` **原样**插入每一张 `.card` 的开头；若为空字符串，则**完全省略**，不要自己写空 `<header>` 或占位圆圈。
 - 将返回的 `followCardHtml` **原样**插入最后一张尾卡；若为空字符串，则**完全省略**。
 - 禁止手工留 `{{avatar}}`、`{{id}}`、`src=""` 等占位符（`validate-html.js` 会直接报错）。
+
+## 开源双色图标与真图解组件（v0.5.0）
+
+先按语义从内置 Phosphor Icons（1,526 枚 MIT `duotone`）取图标，严禁用 Emoji 或裸字符 `✓ / ✕ / 🔄` 当卡片主图标：
+
+```bash
+node scripts/icons.js search 服务器
+node scripts/icons.js get hard-drives --size 48 --inline
+node scripts/icons.js get check-circle --size 32 --inline --class is-good
+node scripts/icons.js get x-circle --size 32 --inline --class is-bad
+```
+
+配合 `templates/base-tokens.css` 新增组件直接组合使用：
+
+- `.diagram-frame`：真图解画布容器（承载纯代码绘制的 SVG 场景图、链路图、温度计、分子图）
+- `.svg-icon` / `.svg-icon-badge`：双色图标与圆角徽章容器（支持 `.is-secondary` / `.is-bad` / `.is-good` / `.is-warn`）
+- `.vs-grid` + `.vs-bad` / `.vs-good`：带 SVG 勾/叉的避坑双栏对比
+- `.stamp-badge` + `.tape-strip` + `.marker-highlight`：锯齿圆章、斜贴胶带、荧光笔底色笔触
+- `.decision-tree`：条件分叉连线决策树
+- `.stat-meter` / `.gauge-bar`：图形化指标条
+- `.symptom-matrix` / `.matrix-row`：症状图标 → 根因 → 动作三栏速查矩阵
+- `.takeaway-line`：底部极简带图标微结论
+
+> 完整纯代码 SVG 蓝本见 [`references/visual-visualization.md`](visual-visualization.md)。
 
 ## 关键排版规范（防踩坑）
 

@@ -3,7 +3,7 @@
 > 把任意长文或主题转成小红书 / 抖音 / 微信图文 / 朋友圈 可用的竖图卡片。
 > **100% HTML/CSS 渲染 + 无头浏览器截图**，严禁 AI 直接生整张卡片；统一暖纸画风骨架，按期切换主题色 token 与局部 AIGC 小插画。
 
-![Version](https://img.shields.io/badge/version-0.4.2-blue)
+![Version](https://img.shields.io/badge/version-0.5.0-blue)
 ![Node](https://img.shields.io/badge/node-%E2%89%A518%20(CDP%20%E2%89%A522)-green)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -20,7 +20,9 @@
 - ✅ **解耦式 `init` 配置**：账号头像、ID、评论区引导语开关/文案、引导关注开关/文案、AIGC 生图方式（`native` / `external` / `none`）以及可选默认 `workspace`（支持 `git init` + 受管 `.gitignore` 忽略图片/媒体等可再生资源）存储在 Skill 目录外，升级不覆盖
 - ✅ **头像 + ID 置入 & 优雅降级**：有配置则每卡顶部置入 `.identity-bar`、尾卡置入 `.follow-card`；未配置或头像缺失时自动省略，无破图、无空占位
 - ✅ **固定视觉骨架 + 主题微调**：统一暖纸底色、点阵质感、圆角、边距、字体层级与组件样式，期与期主要差异集中在主题色 token（6 套预设 + 自定义）与局部 AIGC 元素
-- ✅ **静态校验 + DOM 溢出/净空/破图检测**：`scripts/validate-html.js` 零浏览器预检，`scripts/render-cards.js` 支持 Puppeteer / Playwright / 零依赖 Chrome CDP（发现任何问题默认返回非零退出码，`checklist.json` 输出 `footerGapPx`）
+- ✅ **内置开源双色图标库**：零依赖 `scripts/icons.js` 离线内置全量 **Phosphor Icons `duotone`（1,526 枚，MIT）**，支持中文别名搜索、自动跟随 6 套主题色换肤，并支持通过 Iconify API 按需拉取缓存 200,000+ 开源图标
+- ✅ **代码绘制 SVG 真图解 + 少字多图硬预算**：提供设备链路、温度计/仪表盘、分子/决策树、锯齿印章/胶带/荧光笔等纯代码 SVG 蓝本（禁 Emoji / 裸字符 `✓/✕` 当主图标）；封面 ≤ 35–45 字、内容卡 ≤ 80–100 字，长解释移入 `publish.md`
+- ✅ **静态校验 + DOM 溢出/净空/破图检测**：`scripts/validate-html.js` 零浏览器预检（含非阻断字数预算、纯文字卡与 Emoji 主图标告警），`scripts/render-cards.js` 支持 Puppeteer / Playwright / 零依赖 Chrome CDP（发现任何问题默认返回非零退出码，`checklist.json` 输出 `footerGapPx`）
 - ✅ **发布文案包 `publish.md`**：每期输出标题候选、正文、tag 与评论区引导语
 - ✅ **跨平台多尺寸**：小红书 / 微信图文 `1080×1440`、抖音 `1080×1920`、朋友圈 `1080×1080`、自定义 `--size WxH`（默认 2x 输出）
 
@@ -86,7 +88,7 @@ npx skills add Suvern/article-to-pic -g -a claude-code codex gemini-cli antigrav
 | `antigravity` | `agy` | `~/.gemini/config/skills/article-to-pic` |
 | `cursor` | - | `~/.cursor/skills/article-to-pic` |
 
-安装脚本仅复制运行必需文件：`SKILL.md`、`AGENTS.md`、`LICENSE`、`references/`、`scripts/`、`templates/`（自动排除 `.git`、`node_modules`、`.DS_Store`、`Thumbs.db` 以及 `example/`、`tests/`、`assets/` 等非运行目录），并保持相对文档链接完整。其他环境变量：`ARTICLE_TO_PIC_INSTALL_DIR`（自定义精确安装目录）、`ARTICLE_TO_PIC_REPO`、`ARTICLE_TO_PIC_REF`。
+安装脚本仅复制运行必需文件：`SKILL.md`、`AGENTS.md`、`LICENSE`、`THIRD_PARTY_NOTICES.md`、`references/`、`scripts/`（含 `icons.js` 与内置 Phosphor 双色图标数据）、`templates/`（自动排除 `.git`、`node_modules`、`.DS_Store`、`Thumbs.db` 以及 `example/`、`tests/`、`assets/` 等非运行目录），并保持相对文档链接完整。其他环境变量：`ARTICLE_TO_PIC_INSTALL_DIR`（自定义精确安装目录）、`ARTICLE_TO_PIC_REPO`、`ARTICLE_TO_PIC_REF`。
 
 ### 安装后首次初始化
 
@@ -121,6 +123,13 @@ flowchart TD
 # 运行仓库单元测试
 node tests/run-tests.js
 
+# 搜索与提取开源双色 SVG 图标（离线内置 1,526 枚 Phosphor duotone，支持中文别名）
+node scripts/icons.js list --category tech
+node scripts/icons.js search 服务器
+node scripts/icons.js get hard-drives --size 56 --inline
+# 可选：从 Iconify 按需拉取任意开源图标到本地缓存
+node scripts/icons.js fetch lucide:flame --out <work-dir>/html/assets/icons
+
 # 静态校验 HTML（无需浏览器；多账号/隔离环境请显式传 --config <path>）
 node scripts/validate-html.js <work-dir>/html/cards.html --config "<config-path>"
 
@@ -146,7 +155,9 @@ article-to-pic/
 ├── bin/                # 多 Agent npx 安装脚本（install.js）
 ├── AGENTS.md           # 仓库护栏规范
 ├── SKILL.md            # Skill 主入口说明
-├── scripts/            # 解耦配置、静态校验、多引擎渲染脚本
+├── scripts/            # 解耦配置、开源图标库 CLI、静态校验、多引擎渲染脚本
+│   └── data/           # 内置 Phosphor Icons duotone 1,526 枚紧凑 SVG 数据（MIT）
+├── THIRD_PARTY_NOTICES.md # 第三方开源图标库 MIT 许可证声明
 ├── templates/          # 统一 CSS 骨架与独立截图脚本模板
 ├── references/         # 各步骤方法论与设计系统规范
 ├── tests/              # 单元测试与渲染冒烟测试

@@ -2,7 +2,7 @@
 name: article-to-pic
 description: Generate vertical image cards for 小红书/抖音/微信图文/朋友圈 from articles or topics (公众号/掘金/CSDN/blogs/markdown/主题). ALWAYS renders cards via HTML/CSS + headless browser screenshots (never full-card AI generation) with a unified warm-paper visual skeleton, customizable theme color tokens, optional local AIGC spot illustrations, decoupled user init config (avatar, ID, comment CTA, follow CTA, AIGC mode), and publish copy pack. Use when user says "文章转图片", "长文做图文笔记", "公众号文章发小红书", "博客转图文卡", "做小红书图文", or wants to initialize account config ("init", "配置头像", "配置 ID").
 metadata:
-  version: 0.4.2
+  version: 0.5.0
   openclaw:
     homepage: local://article-to-pic
 ---
@@ -26,7 +26,7 @@ metadata:
 |---|---|
 | Runtime | Node.js ≥ 18（使用零依赖 Chrome CDP 兜底时需 Node ≥ 22） |
 | Browser | 自动按顺序尝试：`puppeteer` → `playwright` → 本机 Google Chrome / Chromium（CDP） |
-| Scripts | [`scripts/config.js`](scripts/config.js)、[`scripts/validate-html.js`](scripts/validate-html.js)、[`scripts/render-cards.js`](scripts/render-cards.js) |
+| Scripts | [`scripts/config.js`](scripts/config.js)、[`scripts/icons.js`](scripts/icons.js)、[`scripts/validate-html.js`](scripts/validate-html.js)、[`scripts/render-cards.js`](scripts/render-cards.js) |
 
 ## 与其它 skill / 工具的边界
 
@@ -106,9 +106,13 @@ node scripts/config.js snippet --inline-avatar --series "<本期短标签>"
 3. **正文可读线**：小红书正文字号 **≥ 32px**（抖音 ≥ 36–40px），底部页码/署名 **≤ 28px**；**禁止 `text-align: justify`**（改 `text-align: left`），标题加 `text-wrap: balance`。
 4. **用户确认闸门**：`outline.md`（含闸门 A 示意图点表）须经用户确认后再进入 Step 5。
 5. **溢出与净空硬门禁**：禁止 `overflow: scroll`；内容与底部页码栏净空须 **≥ 24px**。`scripts/render-cards.js` 检测到任何静态 error 或 DOM 问题（溢出、破图、`footerGapPx < 24`、整卡图片警告）时**默认返回非零退出码**（`--allow-issues` 仅限调试）。
-6. **卡数范围与局部 AIGC 节奏**：按内容长度选 **3–10 张**（推荐 5–8 张；超长文建议拆篇），详见 [`references/card-design.md`](references/card-design.md)。开启 AIGC 时建议整组卡片放 **1–3 处**无字局部 `.aigc-slot`（如封面 + 1 张关键内页/尾卡），兼顾暖纸清爽感与活人感。
-7. **本地图片与配置隔离**：头像托管在 `<config-dir>/assets/avatar.*`，优先 `--inline-avatar` base64 内联；当期素材放 `<work-dir>/html/assets/` 用相对路径引用。多账号/隔离试产时所有命令**显式传 `--config <path>`**。
-8. **标点与发布文案包**：中文标题/小标题统一用**全角标点**（`？` / `！` / `：`）；每期产出 `publish.md`，包含 3 个标题候选、正文摘要、5–8 个话题 tag，以及（若 `commentCta.enabled`）评论区引导候选。
+6. **少字多图硬预算**：
+   - **封面**可见文字 ≤ **35–45 字**（`validate-html.js` > 50 告警）。
+   - **内容卡**正文 ≤ **80–100 字**（不含代码/终端、`.identity-bar`、`.card-footer`、`.follow-card`/`.comment-cta`、SVG 内极短节点标签；> 120 告警）；单段 ≤ **2 行**；长解释一律移入 `publish.md`。
+   - **每张内容卡至少 1 个真视觉锚点**（`<svg>` 图解 / 图标矩阵 / `.code-frame` / `.terminal-frame` / `.aigc-slot` / `.diagram-frame` / `.vs-grid` / `.decision-tree` / `.stat-meter`），禁止连续 2 张同版式纯列表卡；**禁止把 Emoji 或裸字符 `✓ / ✕ / 🔄` 当卡片主图标**，统一用 `node scripts/icons.js` 取开源双色 SVG 图标。
+7. **卡数范围与局部 AIGC 节奏**：按内容长度选 **3–10 张**（推荐 5–8 张；超长文建议拆篇），详见 [`references/card-design.md`](references/card-design.md)。开启 AIGC 时建议整组卡片放 **1–3 处**无字局部 `.aigc-slot`（如封面 + 1 张关键内页/尾卡），也可零 AIGC 纯靠 HTML + SVG 图解 + 开源双色图标出图。
+8. **本地图片与配置隔离**：头像托管在 `<config-dir>/assets/avatar.*`，优先 `--inline-avatar` base64 内联；当期素材放 `<work-dir>/html/assets/` 用相对路径引用。多账号/隔离试产时所有命令**显式传 `--config <path>`**。
+9. **标点与发布文案包**：中文标题/小标题统一用**全角标点**（`？` / `！` / `：`）；每期产出 `publish.md`，包含 3 个标题候选、正文摘要（承载卡片中精简掉的长解释）、5–8 个话题 tag，以及（若 `commentCta.enabled`）评论区引导候选。
 
 ## 快速开始
 
@@ -126,6 +130,10 @@ mkdir -p my-article-pic/html/assets my-article-pic/png
 
 # 3. 获取头像栏与尾卡 HTML 片段（未配置会自动返回空串，优雅降级）
 node scripts/config.js snippet --inline-avatar --series "前端实战 · SSE"
+
+# 3.5 按需搜索并提取开源双色 SVG 图标（内置 1,526 枚 Phosphor duotone，支持中文别名）
+node scripts/icons.js search 服务器
+node scripts/icons.js get hard-drives --size 56 --inline
 
 # 4. 基于 templates/base-tokens.css 生成 my-article-pic/html/cards.html
 
@@ -158,7 +166,8 @@ node scripts/render-cards.js my-article-pic/html/cards.html --out my-article-pic
 | 文件 | 用途 |
 |---|---|
 | [`scripts/config.js`](scripts/config.js) | 解耦用户配置管理（`init` / `show` / `path` / `validate` / `snippet` / `reset`） |
-| [`scripts/validate-html.js`](scripts/validate-html.js) | 零浏览器静态 HTML 校验器（红线/占位符/资源/身份栏一致性） |
+| [`scripts/icons.js`](scripts/icons.js) | 零依赖开源双色图标 CLI（内置 Phosphor Icons `duotone` 1,526 枚 + 可选 Iconify 按需拉取） |
+| [`scripts/validate-html.js`](scripts/validate-html.js) | 零浏览器静态 HTML 校验器（红线/占位符/资源/身份栏/字数预算/视觉锚点/Emoji 图标告警） |
 | [`scripts/render-cards.js`](scripts/render-cards.js) | 批量截图与 DOM 测量脚本（Puppeteer / Playwright / 零依赖 CDP） |
 | [`templates/base-tokens.css`](templates/base-tokens.css) | 固定视觉骨架与 6 套预设主题色 token CSS |
 | [`templates/shoot.js.tmpl`](templates/shoot.js.tmpl) | 可单独拷走的 Puppeteer 截图脚本（已修复路径、CLI 与溢出检测） |
@@ -166,6 +175,7 @@ node scripts/render-cards.js my-article-pic/html/cards.html --out my-article-pic
 
 ## 版本记录
 
+- **0.5.0** — 降文字、增代码绘制 SVG 真图解与开源图标库：新增零依赖 `scripts/icons.js`（内置全量 Phosphor Icons v2.1.1 `duotone` **1,526 枚** MIT 双色图标，支持中英文别名搜索、主题色自动换肤及可选 Iconify API `fetch` 按需缓存 200,000+ 图标，附 `THIRD_PARTY_NOTICES.md`）；`templates/base-tokens.css` 新增 `.diagram-frame`、`.svg-icon`、`.svg-icon-badge`、`.vs-grid`/`.vs-bad`/`.vs-good`、`.stamp-badge`、`.tape-strip`、`.marker-highlight`、`.decision-tree`、`.gauge-bar`/`.stat-meter`、`.takeaway-line`、`.symptom-matrix`；全面升级 `visual-visualization.md` 提供 4 类纯代码 SVG 真图解蓝本并禁用 Emoji / 裸字符 `✓/✕` 当主图标；落地「少字多图」硬预算（封面 ≤ 35–45 字、内容卡 ≤ 80–100 字、每卡至少 1 个视觉锚点），并在 `validate-html.js` 新增非阻断字数/纯文字卡/Emoji 主图标告警。
 - **0.4.2** — `init` 新增可选 `workspace` 默认工作区目录与可选 `git init` + 受管 `.gitignore`（默认忽略 `png/`、`audit/`、`tmp/`、位图/媒体等可重新生成或二进制资源，保留 HTML/CSS/JS/MD/JSON/SVG，拒绝覆写 Skill 仓库自身 `.gitignore`）；`validate-html.js` 补齐 `commentCta.enabled` 尾卡 `.comment-cta` 必检、`.identity-bar` 与 `.follow-card` 精确 ID 匹配；`render-cards.js` 净空指标改为同源取整消除 1px 舍入误差；示例统一使用 `.aigc-slot.is-blend` 并优化 AIGC prompt 模板短语。
 - **0.4.1** — 基于首轮《前端如何使用 SSE》试产验收定向修复：`render-cards.js` 检测到静态 error 或任何 `domIssues` 默认返回非零退出码（新增 `--allow-issues` 调试开关）；净空阈值对齐 `footerGapPx < 24` 并在 `checklist.json` 输出 `footerGapPx`/`contentBottom`/`footerTop`；`validate-html.js` 补齐外链 CSS 存在性、`.identity-bar` 实值/占位词、`.follow-card` 数量与尾卡位置、`<style>` 块正文字号 `< 32px` 与标题半角标点提醒；`base-tokens.css` 新增 `.aigc-slot img { mix-blend-mode: multiply; }` 与轻量 `.comment-cta`；统一 `commentCta` 尾卡+`publish.md` 规则；对齐 `.identity-bar` 高度（`104px`）、隔离 `--config` 示例、`native` 生图落盘与无原生能力降级规范。
 - **0.4.0** — 新增解耦式 `init` 配置（头像/ID/评论区引导/引导关注/AIGC 模式）、每卡顶部头像+ID 栏与尾卡关注卡片及优雅降级；强化「100% HTML+截图、严禁 AI 整卡生图」红线；建立统一视觉骨架（`design-system.md` + `base-tokens.css`）+ 主题色 token 机制；新增零依赖校验/渲染脚本与单元测试；修复所有死链、冲突规则、跨平台路径与脚本 bug；补齐 `publish.md` 发布文案包规范；新增 `AGENTS.md` 护栏。

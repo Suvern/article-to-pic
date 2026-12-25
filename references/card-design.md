@@ -24,8 +24,13 @@
 2. **固定整体画风**：沿用 [`references/design-system.md`](design-system.md) 与 [`templates/base-tokens.css`](../templates/base-tokens.css) 的暖纸骨架。
 3. **期与期差异只放在两处**：`data-theme`（或 7 个主题色 token）+ `.aigc-slot` 局部无文字元素（简笔画/漫画/小插画/装饰贴纸）。
 4. **预留顶部 `.identity-bar` 空间**：若用户配置了头像或 ID，每张卡顶部都要留出 `.identity-bar`（按 `base-tokens.css` 实际高度 `52 + 18 + 2 + 32 = 104px`，含下外边距）；未配置则不渲染、不占位。
-5. **局部 AIGC 点缀节奏**：开启 AIGC 时，建议整组卡片配置 **1–3 处**无字局部 `.aigc-slot`（如封面 + 1 张关键内页/尾卡），避免过空或过度堆砌。
+5. **局部 AIGC 点缀节奏**：开启 AIGC 时，建议整组卡片配置 **1–3 处**无字局部 `.aigc-slot`（如封面 + 1 张关键内页/尾卡），避免过空或过度堆砌；也支持 **0 AIGC** 纯代码 SVG 真图解 + 开源双色图标方案。
 6. **标点全角一致性**：中文标题与小标题统一使用全角标点（`？` / `！` / `：`）。
+7. **硬性「少字多图」预算（v0.5.0）**：
+   - **封面**可见文字 ≤ **35–45 字**（`validate-html.js` 超过 `50` 给出 warning）。
+   - **内容卡**正文 ≤ **80–100 字**（剔除 `.identity-bar`、`.card-footer`、`.code-frame`/`.terminal-frame`/`pre`/`code`、`svg` 内极短标签、`.follow-card`/`.comment-cta`；超过 `120` 给出 warning）；单段 ≤ **2 行**；**长解释一律移入 `publish.md` 正文**。
+   - **每张内容卡必须有 1 个真视觉锚点**：`<svg>` 图解 / 图标矩阵 / `.code-frame` / `.terminal-frame` / `.aigc-slot` / `.diagram-frame` / `.vs-grid` / `.decision-tree` / `.stat-meter`；**禁止连续 2 张同版式纯列表卡**。
+   - **禁用主图标替代品**：禁止用 Emoji 或裸字符 `✓ / ✕ / 🔄` 当卡片主图标，统一用 `node scripts/icons.js` 取 Phosphor 双色 SVG 图标。
 
 ## 卡片类型与布局
 
@@ -79,16 +84,19 @@
 ```markdown
 ## 待确认示意图点（闸门 A）
 
-| # | 卡号 / 段号 | 图点类型 | 实现方式 | 文件位置 | 备注（AIGC 必无文字） | 用户回填 |
-|---|---|---|---|---|---|---|
-| 1 | 01 / S0 | 局部小插画 | AIGC（native/external） | html/assets/cover-doodle.png | no text, no letters, 暖纸底小插画 | 待确认 |
-| 2 | 03 / S2 | 流程示意图 | CSS/SVG 自绘 | 内联 HTML | 含中文标签，严禁 AI 生图 | 待确认 |
-| 3 | 04 / S3 | 代码/终端框 | HTML `.code-frame` | 内联 HTML | 关键 5-8 行，可换行 | 待确认 |
+| # | 卡号 / 段号 | 主视觉类型 | 字数预算 | 实现方式 | 文件位置 | 备注（AIGC 必无文字 / 禁 Emoji 主图标） | 用户回填 |
+|---|---|---|---|---|---|---|---|
+| 1 | 01 / S0 | SVG 场景图（服务器→浏览器） | ≤ 35 字 | 内联 SVG + `icons.js` | 内联 HTML | 零文字冗余，3 枚图标胶囊 | 待确认 |
+| 2 | 03 / S2 | 刻度温度计 / 流程链路图 | ≤ 85 字 | `.diagram-frame` 纯 SVG | 内联 HTML | 含中文短标签，严禁 AI 生图 | 待确认 |
+| 3 | 04 / S3 | 代码/终端框 + 双色对比 | ≤ 75 字 | `.code-frame` + `.vs-grid` | 内联 HTML | 关键 5-8 行，长解释放 `publish.md` | 待确认 |
+| 4 | 05 / S4 | 局部无字小插画（可选） | ≤ 80 字 | AIGC（native/external） | html/assets/cover-doodle.png | no text, no letters, 暖纸底 | 待确认 |
 ```
 
 **硬规则**：
 
-- 带中文标签的流程图、对比图、表格、清单 → **必须用 CSS/SVG/HTML 自绘**，严禁 AI 生图。
+- 带中文标签的流程图、对比图、表格、刻度图、清单 → **必须用 CSS/SVG/HTML 自绘**，严禁 AI 生图。
+- 严禁把 3 个彩底文字框并排当图解；严禁连续 2 张纯列表卡。
+- 严禁把 Emoji 或裸字符 `✓ / ✕ / 🔄` 当卡片主图标，必须通过 `node scripts/icons.js` 获取开源双色 SVG 图标。
 - 局部 AIGC 元素 prompt 必须声明 `no text, no letters, no words, no Chinese characters`，且只做局部装饰/简笔画/漫画小格，**严禁生成整张卡片**。
 - 未经用户确认的图点不要进入 Step 5。
 

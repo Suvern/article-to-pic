@@ -12,7 +12,7 @@ const DEFAULT_REPO = process.env.ARTICLE_TO_PIC_REPO || 'Suvern/article-to-pic';
 const DEFAULT_REF = process.env.ARTICLE_TO_PIC_REF || 'master';
 const SUPPORTED_AGENTS = ['agents', 'claude', 'codex', 'gemini', 'antigravity', 'cursor'];
 const REQUIRED_ENTRIES = ['SKILL.md', 'AGENTS.md', 'references', 'scripts', 'templates'];
-const OPTIONAL_ENTRIES = ['LICENSE'];
+const OPTIONAL_ENTRIES = ['LICENSE', 'THIRD_PARTY_NOTICES.md'];
 const IGNORED_NAMES = new Set(['.git', 'node_modules', '.DS_Store', 'Thumbs.db']);
 
 const AGENT_ALIASES = {
@@ -52,7 +52,7 @@ function printHelp() {
   并自动检测本机已存在的 Agent 目录（~/.claude、~/.codex、~/.gemini、~/.gemini/config、~/.cursor）。
 
 安全说明：
-  仅复制 SKILL.md、AGENTS.md、LICENSE（如存在）、references/、scripts/、templates/
+  仅复制 SKILL.md、AGENTS.md、LICENSE、THIRD_PARTY_NOTICES.md（如存在）、references/、scripts/（含 icons.js 与内置图标数据）、templates/
   （自动排除 .git、node_modules、.DS_Store、Thumbs.db 及 example/、tests/ 等非运行文件），
   以临时目录切换方式幂等覆盖更新，绝不修改 ~/.config/${SKILL_NAME}/（或 %APPDATA%\\${SKILL_NAME}\\）中的配置与头像。`);
 }

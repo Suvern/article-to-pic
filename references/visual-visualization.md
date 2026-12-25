@@ -1,13 +1,160 @@
-# 视觉化指导 — 如何用代码"画出"现实世界
+# 视觉化指导 — 如何用代码绘制「真图解」（v0.5.0）
 
-## 核心原则
+## 核心原则：真图解 vs 彩底文字框
 
-**语义理解优先**：不要一开始就想到"用什么 CSS 组件"，而是先问自己：**这段文字在描述什么场景？**
+**语义理解优先**：不要把 3 个 `div` 写满句子并排摆就算画图！先问：**这段内容在描述什么物理对象、状态变化、数量区间或因果分叉？**
 
-1. **理解语义**：这段文字在描述什么？是对话、命令行、流程、对比、数据、还是场景？
-2. **选择领域**：根据文章内容选择对应的领域模块
-3. **选择方式**：根据语义选择最合适的可视化方式（CSS/SVG/HTML）
-4. **模拟真实**：用代码模拟文章内容所描绘的真实场景
+| ❌ 假图解（彩底文字框） | ✅ 真图解（一眼扫懂结构） |
+|---|---|
+| 3 个带圆角背景的文字框并排写满解释 | 用 `<svg>` 画出浏览器轮廓、服务器机柜、断线闪电、双向弧形数据包轨迹 |
+| 用文字写「140–170°C 是黄金焦香区」 | 用 `<svg>` 画横向三区间温度计（水煮 / 黄金焦香 / 过火），标出刻度与指针 |
+| 用一堆 `<li>` 写化学反应机理 | 用 `<svg>` 画六边形还原糖 + 氨基酸 → 烧瓶反应 → 焦香分子 |
+| 用 Emoji `✅ / ❌ / 🔄` 或裸字符 `✓ / ✕` 当主图标 | 用 `node scripts/icons.js` 提取 **Phosphor Icons `duotone` 双色 SVG** |
+
+### 强制禁用与图标来源（v0.5.0）
+
+- **严禁** 把 Emoji 或裸字符 `✓ / ✕ / 🔄` 当卡片主图标（`validate-html.js` 会触发 warning）。
+- **优先** 使用零依赖 CLI `scripts/icons.js`（离线内置 **1,526 枚** Phosphor Icons `duotone` 双色图标，MIT；支持中英文别名检索与 6 套 `data-theme` 自动换肤）：
+
+```bash
+node scripts/icons.js list --category tech
+node scripts/icons.js search 服务器
+node scripts/icons.js search 温度计
+node scripts/icons.js get hard-drives --size 48 --inline
+node scripts/icons.js get check-circle --size 32 --inline --class is-good
+# 如需其它开源图标库（lucide / tabler / mdi 等 200,000+）：
+node scripts/icons.js fetch lucide:flame --out <work-dir>/html/assets/icons
+```
+
+## 4 类可直接抄改的纯代码 SVG 图解蓝本
+
+> 以下蓝本全部复用 `templates/base-tokens.css` 的 `--accent`、`--accent-soft`、`--accent-border`、`--secondary`、`--ink` 等 token，切换任意 `data-theme` 自动换肤，零 AI 生图、100% 矢量锐利。
+
+### 蓝本 1：设备 / 链路场景图（浏览器 ↔ 服务器 / 断线重连）
+
+适用：HTTP/SSE/WebSocket 协议、微服务调用、缓存穿透、断线重连、消息队列。
+
+```html
+<div class="diagram-frame is-tint">
+  <svg viewBox="0 0 860 280" role="img" aria-label="断线重连链路示意图">
+    <!-- 浏览器窗口轮廓 -->
+    <rect x="24" y="56" width="210" height="156" rx="18" fill="var(--paper-elevated)" stroke="var(--ink)" stroke-width="4"/>
+    <rect x="24" y="56" width="210" height="36" rx="18" fill="var(--accent-soft)"/>
+    <rect x="24" y="78" width="210" height="14" fill="var(--accent-soft)"/>
+    <circle cx="50" cy="74" r="6" fill="#FF5F56"/>
+    <circle cx="70" cy="74" r="6" fill="#FFBD2E"/>
+    <circle cx="90" cy="74" r="6" fill="#27C93F"/>
+    <text x="129" y="138" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)">浏览器</text>
+    <rect x="54" y="158" width="150" height="22" rx="11" fill="var(--accent-soft)"/>
+    <rect x="54" y="158" width="90" height="22" rx="11" fill="var(--accent)"/>
+    <text x="129" y="246" text-anchor="middle" font-size="22" font-weight="700" fill="var(--accent-text)">已收 60%</text>
+
+    <!-- 服务器机柜轮廓 -->
+    <rect x="626" y="48" width="210" height="172" rx="18" fill="var(--paper-elevated)" stroke="var(--ink)" stroke-width="4"/>
+    <rect x="652" y="74" width="158" height="36" rx="8" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="2.5"/>
+    <circle cx="678" cy="92" r="6" fill="var(--secondary)"/>
+    <rect x="698" y="88" width="92" height="8" rx="4" fill="var(--secondary)" opacity="0.5"/>
+    <rect x="652" y="122" width="158" height="36" rx="8" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="2.5"/>
+    <circle cx="678" cy="140" r="6" fill="var(--secondary)"/>
+    <rect x="698" y="136" width="92" height="8" rx="4" fill="var(--secondary)" opacity="0.5"/>
+    <text x="731" y="196" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">服务端 · 任务 #42</text>
+
+    <!-- 断线闪电（中段） -->
+    <line x1="250" y1="134" x2="395" y2="134" stroke="var(--border-strong)" stroke-width="4" stroke-dasharray="10 10"/>
+    <line x1="465" y1="134" x2="610" y2="134" stroke="var(--border-strong)" stroke-width="4" stroke-dasharray="10 10"/>
+    <circle cx="430" cy="134" r="28" fill="#FDECEB" stroke="#C9463B" stroke-width="3"/>
+    <path d="M434 114 L417 136 H430 L426 154 L443 132 H430 Z" fill="#C9463B"/>
+
+    <!-- 上弧线：Last-Event-ID 重连请求 -->
+    <path d="M244 80 Q430 6 616 80" fill="none" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round"/>
+    <polygon points="622,82 602,84 610,67" fill="var(--accent)"/>
+    <rect x="306" y="16" width="248" height="38" rx="19" fill="var(--accent)"/>
+    <text x="430" y="42" text-anchor="middle" font-size="20" font-weight="700" font-family="var(--font-mono)" fill="#FFFFFF">Last-Event-ID: 7</text>
+
+    <!-- 下弧线：服务端补发 100% -->
+    <path d="M616 196 Q430 264 244 196" fill="none" stroke="var(--secondary)" stroke-width="4.5" stroke-linecap="round"/>
+    <polygon points="238,194 258,192 250,209" fill="var(--secondary)"/>
+    <rect x="330" y="214" width="200" height="38" rx="19" fill="var(--secondary)"/>
+    <text x="430" y="240" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">补发 #8 · 100%</text>
+  </svg>
+</div>
+```
+
+### 蓝本 2：刻度 / 计量图（三区间温度计 / 仪表盘 / 坐标轴）
+
+适用：温度区间、性能阈值、百分比进度、评分分布、时间演化。
+
+```html
+<div class="diagram-frame">
+  <svg viewBox="0 0 860 220" role="img" aria-label="美拉德反应三区间温度计">
+    <!-- 左球体 -->
+    <circle cx="88" cy="116" r="46" fill="#E3F0F9" stroke="var(--ink)" stroke-width="4"/>
+    <circle cx="88" cy="116" r="28" fill="#5FA3CC"/>
+    <!-- 主管底槽 -->
+    <rect x="122" y="92" width="696" height="48" rx="24" fill="var(--paper-muted)" stroke="var(--ink)" stroke-width="4"/>
+    <!-- 三区间填充 -->
+    <rect x="126" y="96" width="210" height="40" rx="20" fill="#7FB5D5"/>
+    <rect x="342" y="96" width="256" height="40" fill="var(--accent)"/>
+    <rect x="604" y="96" width="210" height="40" rx="20" fill="#8C3B2B"/>
+    <!-- 黄金区间括号与标签 -->
+    <rect x="342" y="24" width="256" height="40" rx="20" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>
+    <text x="470" y="51" text-anchor="middle" font-size="22" font-weight="800" fill="var(--accent-text)">黄金焦香 140–170°C</text>
+    <!-- 刻度线与数值 -->
+    <line x1="336" y1="86" x2="336" y2="152" stroke="var(--ink)" stroke-width="3.5"/>
+    <line x1="600" y1="86" x2="600" y2="152" stroke="var(--ink)" stroke-width="3.5"/>
+    <text x="230" y="186" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink-secondary)">&lt; 100°C 水煮</text>
+    <text x="336" y="186" text-anchor="middle" font-size="20" font-family="var(--font-mono)" fill="var(--ink)">140°C</text>
+    <text x="600" y="186" text-anchor="middle" font-size="20" font-family="var(--font-mono)" fill="var(--ink)">170°C</text>
+    <text x="720" y="186" text-anchor="middle" font-size="22" font-weight="700" fill="#8C3B2B">&gt; 180°C 焦糊</text>
+  </svg>
+</div>
+```
+
+### 蓝本 3：概念 / 科学矢量图（分子六边形 + 反应箭头 / 决策树）
+
+适用：化学反应、生物机制、条件判断树、算法分叉、系统分层。
+
+```html
+<!-- 分子六边形反应式 -->
+<svg viewBox="0 0 820 180" role="img" aria-label="还原糖加氨基酸反应示意图">
+  <polygon points="110,28 164,59 164,121 110,152 56,121 56,59" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="4"/>
+  <text x="110" y="98" text-anchor="middle" font-size="22" font-weight="800" fill="var(--accent-text)">还原糖</text>
+  <text x="215" y="102" text-anchor="middle" font-size="42" font-weight="900" fill="var(--ink-muted)">+</text>
+  <polygon points="320,28 374,59 374,121 320,152 266,121 266,59" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="4"/>
+  <text x="320" y="98" text-anchor="middle" font-size="22" font-weight="800" fill="var(--secondary)">氨基酸</text>
+  <line x1="404" y1="90" x2="536" y2="90" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+  <polygon points="548,90 526,78 526,102" fill="var(--ink)"/>
+  <text x="470" y="72" text-anchor="middle" font-size="20" font-weight="700" fill="var(--accent-text)">加热 140–170°C</text>
+  <circle cx="676" cy="90" r="62" fill="var(--accent)" opacity="0.16" stroke="var(--accent)" stroke-width="4" stroke-dasharray="10 6"/>
+  <text x="676" y="84" text-anchor="middle" font-size="22" font-weight="800" fill="var(--accent-text)">类黑精</text>
+  <text x="676" y="114" text-anchor="middle" font-size="20" font-weight="600" fill="var(--ink-secondary)">焦香分子</text>
+</svg>
+```
+
+### 蓝本 4：贴纸印章 / 斜贴胶带 / 荧光笔圈注
+
+适用：强化视觉重心（「必考」「避坑」「核心」「3 秒懂」），营造暖纸手账活人感。
+
+```html
+<div class="diagram-frame" style="position: relative;">
+  <span class="tape-strip"></span>
+  <div class="stamp-badge">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M60,4 L69,16 L84,11 L88,26 L104,26 L102,42 L116,49 L109,63 L116,77 L102,84 L104,100 L88,100 L84,115 L69,110 L60,122 L51,110 L36,115 L32,100 L16,100 L18,84 L4,77 L11,63 L4,49 L18,42 L16,26 L32,26 L36,11 L51,16 Z" fill="var(--accent)"/>
+      <circle cx="60" cy="63" r="40" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2.5" stroke-dasharray="6 5"/>
+    </svg>
+    <span class="stamp-badge-text">必考</span>
+  </div>
+  <!-- 正文中突出核心短语 -->
+  <span class="marker-highlight">Last-Event-ID: 7</span>
+</div>
+```
+
+---
+
+## 既有领域组件参考（CSS/HTML）
+
+以下保留既有领域组件示例；使用时同样须遵循 **正文字号 ≥ 32px、禁用 Emoji 主图标、单卡正文 ≤ 80–100 字**。
 
 ## 领域模块
 
@@ -626,7 +773,7 @@
 <div class="inference-flow">
   <div class="inference-input">
     <div>Input</div>
-    <div style="font-size: 48px;">🐱</div>
+    <div class="svg-icon-badge" style="margin: 8px auto;"><!-- 由 node scripts/icons.js get image --size 40 --inline 填入 --></div>
     <div>cat.jpg</div>
   </div>
   <div class="inference-arrow"></div>

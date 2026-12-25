@@ -9,6 +9,7 @@
    - **严禁** 直接调用模型生图能力生成整张卡片（包括整卡封面底图+文字、整卡信息图），避免 AI 味过浓及中文变形。
    - **允许** 仅在卡片内部局部区域（`.aigc-slot`：简笔画、漫画、小插画、装饰贴纸）使用 AI 生图，prompt 必须声明 `no text, no letters, no words, no Chinese characters`，然后作为图片资源嵌入 HTML。
    - 严禁在任何文档或兜底策略中重新引入「AI 生图全图派」。
+   - 严禁把 Emoji 或裸字符 `✓ / ✕ / 🔄` 当作卡片主图标；优先使用 `node scripts/icons.js` 获取开源双色 SVG 图标（内置 Phosphor Icons `duotone` 1,526 枚，MIT），并遵守「真图解」与「少字多图」预算（封面 ≤ 35–45 字，内容卡 ≤ 80–100 字，每卡至少 1 个视觉锚点）。
 
 2. **固定整体画风 + 主题微调**：
    - 整体视觉骨架由 [`references/design-system.md`](references/design-system.md) 与 [`templates/base-tokens.css`](templates/base-tokens.css) 统一锁定：暖纸底色、极细点阵质感、卡片尺寸与圆角、安全边距、字体层级、头部头像栏、底部页码栏、尾卡结构与核心组件样式均不得随意大改。
@@ -28,6 +29,7 @@
    - 修改 `SKILL.md`、工作流步骤、配置 schema 或设计 token 时，同步更新 `references/`、`scripts/`、`templates/`、`tests/`。
    - 禁止保留指向已删除文件的死链。
    - 修改 `scripts/` 或 `templates/` 后必须运行 `node tests/run-tests.js` 验证通过。
+   - 新增/更新内置第三方图标数据时，必须同步维护 `THIRD_PARTY_NOTICES.md` 并核对 `npm pack --dry-run` 体积与 `bin/install.js` 复制清单。
    - `scripts/render-cards.js` 检测到静态 error 或任何 `domIssues`（包括 `overflow-*`、`broken-image`、`footer-overlap`、`footer-gap-tight` `footerGapPx < 24`）时**默认返回非零退出码**；严禁把默认退出行为改回静默返回 `0`。
    - `scripts/config.js init` 配置 `workspace` 时，严禁在 Skill 仓库目录内自动执行 `git init` 或覆写仓库 `.gitignore`。
 

@@ -648,3 +648,146 @@ test('installer: dry-run, auto-detect, custom dir, runtime completeness, and con
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('icons v0.5.0: bundled Phosphor duotone list, CN/EN search, themed SVG get, weights, and --help', () => {
+  const iconsBin = path.join(REPO_ROOT, 'scripts/icons.js');
+
+  // --help
+  const helpOut = execFileSync(process.execPath, [iconsBin, '--help'], { encoding: 'utf-8' });
+  assert.match(helpOut, /Phosphor Icons/);
+  assert.match(helpOut, /fetch <prefix:name>/);
+
+  // list --json（确认远超 36 枚）
+  const listOut = JSON.parse(execFileSync(process.execPath, [iconsBin, 'list', '--json', '--limit', '5'], { encoding: 'utf-8' }));
+  assert.equal(listOut.total >= 1500, true, `期望内置 >= 1500 枚图标，实际 ${listOut.total}`);
+  assert.equal(listOut.license, 'MIT');
+  assert.equal(listOut.icons.length, 5);
+  assert.equal(listOut.categories.tech > 50, true);
+
+  // 中英文别名搜索
+  const cnServer = JSON.parse(execFileSync(process.execPath, [iconsBin, 'search', '服务器', '--json'], { encoding: 'utf-8' }));
+  assert.equal(cnServer.results.some(r => r.name === 'hard-drives'), true);
+
+  const enServer = JSON.parse(execFileSync(process.execPath, [iconsBin, 'search', 'server', '--json'], { encoding: 'utf-8' }));
+  assert.equal(enServer.results.some(r => r.name === 'hard-drives'), true);
+
+  const cnOffline = JSON.parse(execFileSync(process.execPath, [iconsBin, 'search', '断网', '--json'], { encoding: 'utf-8' }));
+  assert.equal(cnOffline.results.some(r => r.name === 'wifi-slash'), true);
+
+  const cnTemp = JSON.parse(execFileSync(process.execPath, [iconsBin, 'search', '温度', '--json'], { encoding: 'utf-8' }));
+  assert.equal(cnTemp.results.some(r => r.name.includes('thermometer')), true);
+
+  // get 输出合法 <svg> 且支持主题色与 soft 色替换
+  const svgDefault = execFileSync(process.execPath, [iconsBin, 'get', 'hard-drives', '--size', '56', '--inline'], { encoding: 'utf-8' }).trim();
+  assert.match(svgDefault, /^<svg\b[^>]*class="svg-icon"[^>]*width="56"[^>]*height="56"[^>]*>[\s\S]*<\/svg>$/);
+  assert.match(svgDefault, /fill="currentColor"/);
+  assert.match(svgDefault, /style="opacity:var\(--icon-soft-opacity, 0\.2\)"/);
+
+  const svgThemed = execFileSync(process.execPath, [
+    iconsBin, 'get', 'thermometer-hot',
+    '--color', '#2E7EB3', '--soft', '#E3F0F9', '--size', '40', '--inline',
+  ], { encoding: 'utf-8' }).trim();
+  assert.match(svgThemed, /fill="#2E7EB3"/);
+  assert.match(svgThemed, /fill="#E3F0F9"/);
+
+  const svgBold = execFileSync(process.execPath, [iconsBin, 'get', 'check-circle', '--weight', 'bold', '--color', '#2B7E58'], { encoding: 'utf-8' }).trim();
+  assert.match(svgBold, /data-weight="bold"/);
+  assert.match(svgBold, /stroke="#2B7E58"/);
+  assert.doesNotMatch(svgBold, /--icon-soft/);
+
+  // 找不到图标时退出非零并给出推荐
+  assert.throws(
+    () => execFileSync(process.execPath, [iconsBin, 'get', 'nonexistent-icon-xyz-999'], { stdio: 'pipe' }),
+  );
+});
+
+test('validate-html v0.5.0: word budget, plain-text card, emoji icon warnings, and 0 warnings on clean SVG cards', () => {
+  const longText = '这是一段刻意写得很长用来测试单卡字数上限告警的正文内容。'.repeat(6);
+  const badHtml = `<!DOCTYPE html><html lang="zh-CN" data-theme="ocean"><head><meta charset="UTF-8"><style>${BASE_TOKENS_CSS}</style></head><body>
+    <div class="card" id="c1" data-name="01-cover">
+      <h1 class="cover-title">测试标题</h1>
+      <p class="cover-subtitle">${'封面副标题很长'.repeat(10)}</p>
+      <div class="icon">🚀</div>
+      <footer class="card-footer"><span>01 / 02</span><span>测试</span></footer>
+    </div>
+    <div class="card" id="c2" data-name="02-text-only">
+      <h2 class="section-title">纯文字卡片</h2>
+      <div class="body-text"><p>${longText}</p></div>
+      <div class="svg-icon-badge">🔥</div>
+      <footer class="card-footer"><span>02 / 03</span><span>测试</span></footer>
+    </div>
+    <div class="card" id="c3" data-name="03-ending">
+      <h2 class="section-title">结尾</h2>
+      <footer class="card-footer"><span>03 / 03</span><span>测试</span></footer>
+    </div>
+  </body></html>`;
+
+  const badRes = validateHtmlString(badHtml);
+  assert.equal(badRes.ok, true, 'v0.5.0 新增告警应为非阻断 warning');
+  const warnText = badRes.warnings.join('\n');
+  assert.match(warnText, /封面可见字数偏多/);
+  assert.match(warnText, /正文可见字数偏多/);
+  assert.match(warnText, /缺乏视觉锚点（纯文字卡）/);
+  assert.match(warnText, /Emoji/);
+
+  // 精简字数 + 内联 <svg> 图解与图标 → 0 warnings
+  const iconSvg = execFileSync(process.execPath, [path.join(REPO_ROOT, 'scripts/icons.js'), 'get', 'lightning', '--size', '40', '--inline'], { encoding: 'utf-8' }).trim();
+  const cleanHtml = `<!DOCTYPE html><html lang="zh-CN" data-theme="ocean"><head><meta charset="UTF-8"><style>${BASE_TOKENS_CSS}</style></head><body>
+    <div class="card" id="c1" data-name="01-cover">
+      <h1 class="cover-title">一图看懂 <span class="hl">SSE</span></h1>
+      <p class="cover-subtitle">一次订阅，持续推送</p>
+      <div class="diagram-frame"><svg viewBox="0 0 200 60"><circle cx="40" cy="30" r="20"/></svg></div>
+      <footer class="card-footer"><span>01 / 02</span><span>SSE</span></footer>
+    </div>
+    <div class="card" id="c2" data-name="02-diagram">
+      <h2 class="section-title">断线自动重连</h2>
+      <div class="body-text"><p>浏览器记住最后编号，重连带上它。</p></div>
+      <div class="diagram-frame"><div class="svg-icon-badge">${iconSvg}</div><svg viewBox="0 0 300 80"><text x="10" y="40">这部分SVG标签文字不计入正文字数预算用来确认剔除逻辑正常</text></svg></div>
+      <footer class="card-footer"><span>02 / 02</span><span>SSE</span></footer>
+    </div>
+  </body></html>`;
+
+  const cleanRes = validateHtmlString(cleanHtml);
+  assert.equal(cleanRes.ok, true);
+  assert.equal(cleanRes.warnings.length, 0, `干净的 SVG 卡片应为 0 warnings，实际: ${JSON.stringify(cleanRes.warnings)}`);
+  assert.equal(cleanRes.cardMetrics[1].svgCount, 2);
+});
+
+test('base-tokens.css v0.5.0: includes all SVG diagram & icon primitives', () => {
+  for (const selector of [
+    '.diagram-frame',
+    '.svg-icon',
+    '.svg-icon-badge',
+    '.vs-grid',
+    '.vs-bad',
+    '.vs-good',
+    '.stamp-badge',
+    '.tape-strip',
+    '.marker-highlight',
+    '.decision-tree',
+    '.gauge-bar',
+    '.stat-meter',
+    '.takeaway-line',
+    '.symptom-matrix',
+  ]) {
+    assert.equal(BASE_TOKENS_CSS.includes(selector), true, `base-tokens.css 缺少组件类: ${selector}`);
+  }
+});
+
+test('installer v0.5.0: installed copy runs scripts/icons.js and includes THIRD_PARTY_NOTICES.md', () => {
+  const dir = makeTmpDir('a2p-inst050-');
+  const installTarget = path.join(dir, 'installed-skill');
+  try {
+    execFileSync(process.execPath, [path.join(REPO_ROOT, 'bin/install.js'), '--dir', installTarget], { encoding: 'utf-8' });
+    assert.equal(fs.existsSync(path.join(installTarget, 'scripts/icons.js')), true);
+    assert.equal(fs.existsSync(path.join(installTarget, 'scripts/data/phosphor-duotone.json')), true);
+    assert.equal(fs.existsSync(path.join(installTarget, 'THIRD_PARTY_NOTICES.md')), true);
+
+    const searchOut = JSON.parse(execFileSync(process.execPath, [path.join(installTarget, 'scripts/icons.js'), 'search', 'server', '--json'], { encoding: 'utf-8' }));
+    assert.equal(searchOut.results.some(r => r.name === 'hard-drives'), true);
+    const getOut = execFileSync(process.execPath, [path.join(installTarget, 'scripts/icons.js'), 'get', 'hard-drives', '--inline'], { encoding: 'utf-8' }).trim();
+    assert.match(getOut, /^<svg\b/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

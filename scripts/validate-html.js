@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// article-to-pic 静态 HTML 校验器（v0.4.2，无需浏览器）
+// article-to-pic 静态 HTML 校验器（v0.5.0，无需浏览器）
 // 用法：node scripts/validate-html.js <cards.html> [--config <path> | --use-default-config] [--strict]
 
 const fs = require('fs');
@@ -11,6 +11,75 @@ const PLACEHOLDER_TEXT_PATTERN = /(?:\bTODO\b|\bTBD\b|占位|你的\s*ID|示例�
 const AUXILIARY_SELECTOR_PATTERN = /(?:\.code-frame|\.terminal-frame|\.frame-body|\.frame-header|\bcode\b|\bpre\b|\.page-num|\.card-footer|\.tag\b|\.badge\b|\.pill\b|\.eyebrow\b|\.identity-bar|\.identity-name|\.identity-meta|\.caption\b|\.aigc-caption|\.follow-card-text|\.follow-card-sub|\.follow-card-btn|\.comment-cta-label|\.comment-cta-text|\.path\b|\.arrow\b|\.percent\b|\.index\b|\bsmall\b|\bfigcaption\b|\bsup\b|\bsub\b)/i;
 
 const BODY_SELECTOR_PATTERN = /(?:\.body-text|\.card-body|\.content-text|\.desc\b|\.para\b|\.card\s+p\b|\.card\s+li\b|\.item\s+p\b|\bp\b|\bli\b)/i;
+
+const EMOJI_PATTERN = /[\p{Extended_Pictographic}]/u;
+
+const VISUAL_ANCHOR_CLASS_PATTERN = /\b(?:aigc-slot|code-frame|terminal-frame|diagram-frame|vs-grid|decision-tree|stat-meter)\b/i;
+
+function removeElementsByClass(html, className) {
+  const matches = extractElementsByClass(html, className);
+  if (matches.length === 0) return html;
+  let out = '';
+  let cursor = 0;
+  for (const m of matches) {
+    if (m.start < cursor) continue;
+    out += html.slice(cursor, m.start);
+    cursor = m.end;
+  }
+  out += html.slice(cursor);
+  return out;
+}
+
+function countVisibleWords(cardHtml) {
+  let cleaned = String(cardHtml || '');
+  // 移除不计入正文预算的组件区域
+  for (const cls of ['identity-bar', 'card-footer', 'code-frame', 'terminal-frame', 'follow-card', 'comment-cta', 'comment-cta-box']) {
+    cleaned = removeElementsByClass(cleaned, cls);
+  }
+  // 移除 <svg>、<pre>、<code>、<script>、<style> 内容
+  cleaned = cleaned
+    .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, ' ')
+    .replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/gi, ' ')
+    .replace(/<code\b[^>]*>[\s\S]*?<\/code>/gi, ' ')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+  const text = stripTags(cleaned);
+  const cjkChars = (text.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g) || []).length;
+  const enWords = (text.replace(/[\u4e00-\u9fff\u3400-\u4dbf]/g, ' ').match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
+  return {
+    cjkChars,
+    enWords,
+    total: cjkChars + enWords,
+    text,
+  };
+}
+
+function countSvgIcons(cardHtml) {
+  const matches = String(cardHtml || '').match(/<svg\b/gi);
+  return matches ? matches.length : 0;
+}
+
+function hasVisualAnchor(cardHtml) {
+  if (/<svg\b/i.test(cardHtml)) return true;
+  if (/<img\b[^>]*data-role\s*=\s*["']screenshot["']/i.test(cardHtml)) return true;
+  const classAttrs = [...String(cardHtml || '').matchAll(/\bclass\s*=\s*["']([^"']*)["']/gi)].map(m => m[1]);
+  return classAttrs.some(c => VISUAL_ANCHOR_CLASS_PATTERN.test(c));
+}
+
+function checkEmojiIconContainers(cardHtml, cardLabel) {
+  const warnings = [];
+  for (const cls of ['icon', 'svg-icon', 'svg-icon-badge', 'card-icon']) {
+    const els = extractElementsByClass(cardHtml, cls);
+    for (const el of els) {
+      if (/<svg\b/i.test(el.html)) continue;
+      const text = stripTags(el.html);
+      if (EMOJI_PATTERN.test(text)) {
+        warnings.push(`${cardLabel} 的 .${cls} 容器内直接使用了 Emoji（"${text}"），建议改用 node scripts/icons.js 获取双色 SVG 图标`);
+      }
+    }
+  }
+  return warnings;
+}
 
 function stripTags(htmlFragment) {
   return String(htmlFragment || '')
@@ -30,7 +99,8 @@ function stripTags(htmlFragment) {
 function extractElementsByClass(html, className) {
   const results = [];
   const tagPattern = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)\b[^>]*>/g;
-  const classRegex = new RegExp(`\\bclass\\s*=\\s*["'][^"']*\\b${className}\\b[^"']*["']`, 'i');
+  const escapedClass = className.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const classRegex = new RegExp(`\\bclass\\s*=\\s*["'](?:[^"']*\\s)?${escapedClass}(?:\\s[^"']*)?["']`, 'i');
   let match;
   let stack = null;
 
@@ -404,10 +474,45 @@ function validateHtmlString(html, options = {}) {
     }
   }
 
+  // v0.5.0 非阻断提示：单卡字数预算、纯文字卡告警、Emoji 主图标检测
+  const cardMetrics = [];
+  cards.forEach((card, idx) => {
+    const label = card.name || card.id || `第 ${idx + 1} 张卡`;
+    const isCover = idx === 0 || /cover/i.test(card.name || '') || /\bcover-title\b/i.test(card.html);
+    const isEnding = (cards.length > 1 && idx === cards.length - 1) || /ending/i.test(card.name || '');
+    const words = countVisibleWords(card.html);
+    const svgCount = countSvgIcons(card.html);
+    const visualAnchor = hasVisualAnchor(card.html);
+
+    cardMetrics.push({
+      id: card.id,
+      name: card.name,
+      role: isCover ? 'cover' : (isEnding ? 'ending' : 'content'),
+      wordCount: words.total,
+      cjkChars: words.cjkChars,
+      enWords: words.enWords,
+      svgCount,
+      hasVisualAnchor: visualAnchor,
+    });
+
+    if (isCover && words.total > 50) {
+      warnings.push(`${label} 封面可见字数偏多（${words.total}，中文字 ${words.cjkChars} + 英文词 ${words.enWords}，建议 ≤ 35–45 字，上限告警线 50），长解释请移入 publish.md`);
+    } else if (!isCover && words.total > 120) {
+      warnings.push(`${label} 正文可见字数偏多（${words.total}，中文字 ${words.cjkChars} + 英文词 ${words.enWords}，建议 ≤ 80–100 字，上限告警线 120），请精简或移入 publish.md`);
+    }
+
+    if (!isCover && !isEnding && !visualAnchor) {
+      warnings.push(`${label} 缺乏视觉锚点（纯文字卡），建议补充 <svg> 图解、图标矩阵、.code-frame/.terminal-frame、.aigc-slot 或 .diagram-frame/.vs-grid/.decision-tree/.stat-meter`);
+    }
+
+    warnings.push(...checkEmojiIconContainers(card.html, label));
+  });
+
   return {
     ok: errors.length === 0,
     cardCount: cards.length,
     cards: cards.map(c => ({ id: c.id, name: c.name })),
+    cardMetrics,
     errors,
     warnings,
   };
@@ -491,6 +596,9 @@ module.exports = {
   extractCards,
   extractElementsByClass,
   parseCssBodyFontSizes,
+  countVisibleWords,
+  countSvgIcons,
+  hasVisualAnchor,
   validateHtmlString,
   validateHtmlFile,
 };

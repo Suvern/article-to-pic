@@ -1,4 +1,4 @@
-# 统一视觉规范与设计系统（v0.4.1）
+# 统一视觉规范与设计系统（v0.5.0）
 
 > 本文档是 `article-to-pic` 整体画风的 **唯一权威来源**，与 [`templates/base-tokens.css`](../templates/base-tokens.css) 一一对应。
 
@@ -16,12 +16,15 @@
    - 圆角体系：卡面面板 `22px`、尾卡 `28px`、小组件 `14px`、胶囊标签 `999px`
    - 字体层级：无衬线中文栈（`Noto Sans SC` + 跨平台回退）+ 等宽代码栈（`JetBrains Mono` + 跨平台回退）
    - 固定组件外观：`.identity-bar`、`.card-footer`、`.surface-card`、`.quote-box`、`.follow-card`、`.aigc-slot`、局部深色 `.terminal-frame` / `.code-frame`
+   - v0.5.0 SVG 真图解与图标原语：`.diagram-frame`、`.svg-icon` / `.svg-icon-badge`、`.vs-grid`（`.vs-bad` / `.vs-good`）、`.stamp-badge`、`.tape-strip`、`.marker-highlight`、`.decision-tree`、`.gauge-bar` / `.stat-meter`、`.takeaway-line`、`.symptom-matrix`
 2. **允许每期微调的差异点（仅限两项）**：
    - **主题色 Token**：根据文章领域/情绪切换 `data-theme`（`coral` / `ocean` / `forest` / `amber` / `plum` / `slate`）或自定义覆盖 `--accent`、`--accent-soft`、`--accent-border`、`--accent-text`、`--secondary`、`--secondary-soft`、`--surface-tint`。
    - **AIGC 局部内部元素**：在 `.aigc-slot` 中嵌入与当期主题匹配的**无文字**简笔画、漫画小格、手绘小插画或装饰贴纸。
 3. **明确禁止**：
    - ❌ 把整套卡片底色改成纯黑、霓虹、高饱和渐变等脱离暖纸骨架的风格（深色背景只用于局部 `.terminal-frame` / `.code-frame`）
    - ❌ 直接调用 AI 生图生成整张卡片
+   - ❌ 把 Emoji 或裸字符 `✓ / ✕ / 🔄` 当作卡片主图标（统一使用 `node scripts/icons.js` 获取开源双色 SVG 图标）
+   - ❌ 把 3 个写满句子的彩底 `div` 并排摆放冒充「图解」
 
 ## 二、主题色 Token 预设
 
@@ -106,4 +109,14 @@
 4. **标题防孤字**：`.cover-title` 与 `.section-title` 使用 `text-wrap: balance`。
 5. **留足底部安全区**：正文区底部与 `.card-footer` 之间至少留出 **`24px`** 净空（由 `render-cards.js` 按 `footerGapPx < 24` 自动判定拦截）。
 6. **标点全角一致性**：中文标题/小标题统一使用全角标点（`？` / `！` / `：`），避免封面半角 `?` 与内页全角 `？` 混用。
-7. **尾卡视觉密度**：避免超过 **3 个**重实底色块盒子堆叠，评论引导优先用轻量 `.comment-cta` 或留白分隔。
+## 七、开源双色图标库与真图解规范（v0.5.0）
+
+- **开源图标来源**：离线内置全量 **Phosphor Icons v2.1.1 `duotone`（1,526 枚，MIT）**，通过零依赖 CLI 调用：
+  ```bash
+  node scripts/icons.js search 服务器
+  node scripts/icons.js get hard-drives --size 56 --inline
+  node scripts/icons.js fetch lucide:flame --out <work-dir>/html/assets/icons
+  ```
+- **主题自动换肤**：默认输出的 `<svg class="svg-icon">` 主层使用 `currentColor`，浅色底衬使用 `var(--icon-soft, currentColor)` + `opacity: var(--icon-soft-opacity, 0.2)`；配合 `.svg-icon-badge` 及其语义修饰符（`.is-secondary` / `.is-bad` / `.is-good` / `.is-warn`），在全部 6 套 `data-theme` 下自动和谐换肤。
+- **少字多图硬预算**：封面可见文字 ≤ **35–45 字**，内容卡正文 ≤ **80–100 字**（不含代码/终端、身份栏、页码、SVG 极短标签）；长解释移入 `publish.md`。
+- **真图解原语**：设备链路图、刻度温度计/仪表盘、分子/决策树、锯齿印章、斜贴胶带与荧光笔笔触蓝本详见 [`references/visual-visualization.md`](visual-visualization.md)。
