@@ -20,14 +20,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 439209,
+      "bytes": 546255,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
       "contentBottom": 1334,
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-27T11:47:39.001Z"
+      "timestamp": "2026-12-27T12:00:52.540Z"
     },
     {
       "file": "02-overview.png",
@@ -37,14 +37,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 376132,
+      "bytes": 389149,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
       "contentBottom": 1334,
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-27T11:47:39.001Z"
+      "timestamp": "2026-12-27T12:00:52.541Z"
     },
     {
       "file": "03-state-hooks.png",
@@ -54,14 +54,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 386690,
+      "bytes": 427208,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
       "contentBottom": 1334,
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-27T11:47:39.001Z"
+      "timestamp": "2026-12-27T12:00:52.541Z"
     },
     {
       "file": "04-use-keyword.png",
@@ -71,14 +71,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 339699,
+      "bytes": 423024,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
       "contentBottom": 1334,
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-27T11:47:39.001Z"
+      "timestamp": "2026-12-27T12:00:52.541Z"
     },
     {
       "file": "05-more-features.png",
@@ -88,14 +88,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 324493,
+      "bytes": 363848,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
       "contentBottom": 1334,
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-27T11:47:39.001Z"
+      "timestamp": "2026-12-27T12:00:52.541Z"
     },
     {
       "file": "06-ending.png",
@@ -105,14 +105,14 @@
       "deviceScaleFactor": 2,
       "pixelWidth": 2160,
       "pixelHeight": 2880,
-      "bytes": 334147,
+      "bytes": 370069,
       "scrollHeight": 1436,
       "scrollWidth": 1076,
       "contentBottom": 1334,
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-27T11:47:39.001Z"
+      "timestamp": "2026-12-27T12:00:52.541Z"
     }
   ]
 }
