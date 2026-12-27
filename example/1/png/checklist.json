@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "engine": "cdp",
+  "engine": "playwright",
   "platform": "xhs",
-  "htmlPath": "/Users/suvern/orca/workspaces/article-to-pic/feat-v051-balance/example/1/html/cards.html",
+  "htmlPath": "/Users/suvern/source/article-to-pic/example/1/html/cards.html",
   "cardCount": 6,
   "deviceScaleFactor": 2,
   "staticCheck": {
@@ -27,7 +27,7 @@
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-25T06:45:48.358Z"
+      "timestamp": "2026-12-27T11:47:39.001Z"
     },
     {
       "file": "02-overview.png",
@@ -44,7 +44,7 @@
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-25T06:45:48.359Z"
+      "timestamp": "2026-12-27T11:47:39.001Z"
     },
     {
       "file": "03-state-hooks.png",
@@ -61,7 +61,7 @@
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-25T06:45:48.359Z"
+      "timestamp": "2026-12-27T11:47:39.001Z"
     },
     {
       "file": "04-use-keyword.png",
@@ -78,7 +78,7 @@
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-25T06:45:48.359Z"
+      "timestamp": "2026-12-27T11:47:39.001Z"
     },
     {
       "file": "05-more-features.png",
@@ -95,7 +95,7 @@
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-25T06:45:48.359Z"
+      "timestamp": "2026-12-27T11:47:39.001Z"
     },
     {
       "file": "06-ending.png",
@@ -112,7 +112,7 @@
       "footerTop": 1375,
       "footerGapPx": 41,
       "issues": [],
-      "timestamp": "2026-12-25T06:45:48.359Z"
+      "timestamp": "2026-12-27T11:47:39.001Z"
     }
   ]
 }

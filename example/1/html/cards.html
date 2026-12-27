@@ -1,685 +1,898 @@
 <!doctype html>
 <html lang="zh-CN" data-theme="ocean">
+
 <head>
-<meta charset="utf-8">
-<title>React 19 新特性速览（v0.5.1）</title>
-<link rel="stylesheet" href="base-tokens.css">
-<style>
-.card-body-flow {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 24px;
-  padding-bottom: 14px;
-}
-.cover-center {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 24px;
-  padding-bottom: 18px;
-}
-.cover-center .eyebrow { align-self: center; margin-bottom: 0; }
-.cover-center .cover-title { font-size: 76px; line-height: 1.18; margin: 0; }
-.cover-center .cover-subtitle { font-size: 35px; line-height: 1.48; margin: 0; max-width: 820px; }
-.cover-pill-grid {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-}
-.text-pill {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 18px 20px;
-  border-radius: var(--radius-panel);
-  background: var(--paper-elevated);
-  border: 2px solid var(--border-color);
-  box-shadow: var(--shadow-sm);
-  font-family: var(--font-mono);
-  font-size: 26px;
-  font-weight: 800;
-  color: var(--accent-text);
-}
-.lead-note {
-  font-size: 32px;
-  line-height: 1.56;
-  color: var(--ink);
-  text-align: left;
-  margin: 0;
-}
-.feature-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
-}
-.feature-card {
-  background: var(--paper-elevated);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-panel);
-  padding: 22px 22px;
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-.feature-card.is-tint {
-  background: var(--surface-tint);
-  border-color: var(--accent-border);
-}
-.feature-title {
-  font-size: 30px;
-  font-weight: 900;
-  line-height: 1.25;
-  color: var(--ink);
-}
-.feature-sub {
-  margin-top: 4px;
-  font-family: var(--font-mono);
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--ink-secondary);
-}
-.plain-callout {
-  padding: 20px 26px;
-  border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
-  border-left: 7px solid var(--accent);
-  background: var(--accent-soft);
-  font-size: 28px;
-  line-height: 1.5;
-  font-weight: 600;
-  color: var(--accent-text);
-  text-align: left;
-}
-.code-frame .frame-body {
-  margin: 0;
-  padding: 16px 22px;
-  font-size: 22px;
-  line-height: 1.48;
-}
-.code-frame .frame-body .k { color: #7CC4FA; font-weight: 700; }
-.code-frame .frame-body .s { color: #9AD9B5; }
-.code-frame .frame-body .c { color: #8B95A7; }
-.code-frame .frame-body .fn { color: #F5D08A; }
-.code-arrow-mid {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  color: var(--accent-text);
-  font-size: 24px;
-  font-weight: 800;
-  margin: -10px 0;
-}
-.compare-mini {
-  background: var(--paper-elevated);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-panel);
-  padding: 22px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.compare-mini.is-accent {
-  background: var(--surface-tint);
-  border-color: var(--accent-border);
-}
-.compare-mini-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 26px;
-  font-weight: 800;
-  color: var(--accent-text);
-}
-.compare-mini-desc {
-  font-size: 25px;
-  line-height: 1.48;
-  color: var(--ink);
-  text-align: left;
-}
-.insight-strip {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 20px 24px;
-  border-radius: var(--radius-panel);
-  background: var(--accent-soft);
-  border: 2px solid var(--accent-border);
-  font-size: 27px;
-  line-height: 1.5;
-  color: var(--ink);
-  text-align: left;
-}
-.insight-strip .svg-icon { margin-top: 4px; color: var(--accent-text); }
-.api-chip-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-.api-chip-plain {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--paper-elevated);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  padding: 14px 10px;
-  font-family: var(--font-mono);
-  font-size: 21px;
-  font-weight: 700;
-  color: var(--accent-text);
-}
-.api-note {
-  font-size: 24px;
-  line-height: 1.45;
-  color: var(--ink-secondary);
-  text-align: center;
-  margin-top: -10px;
-}
-.daily-matrix {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-.daily-row {
-  display: grid;
-  grid-template-columns: 76px 1fr;
-  align-items: start;
-  gap: 20px;
-  background: var(--paper-elevated);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-panel);
-  padding: 24px 24px;
-  box-shadow: var(--shadow-sm);
-}
-.daily-title {
-  font-size: 29px;
-  font-weight: 900;
-  color: var(--ink);
-  line-height: 1.25;
-}
-.daily-desc {
-  margin-top: 6px;
-  font-size: 25px;
-  line-height: 1.46;
-  color: var(--ink-secondary);
-  text-align: left;
-}
-.matrix-code-pill {
-  display: inline-block;
-  margin-top: 10px;
-  padding: 6px 14px;
-  border-radius: 10px;
-  background: #1E222A;
-  color: #D6E4F0;
-  font-family: var(--font-mono);
-  font-size: 21px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-.summary-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.summary-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
-  background: var(--paper-elevated);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-panel);
-  padding: 22px 24px;
-  box-shadow: var(--shadow-sm);
-}
-.summary-text-title {
-  font-size: 29px;
-  font-weight: 900;
-  color: var(--ink);
-  line-height: 1.25;
-}
-.summary-text-sub {
-  margin-top: 6px;
-  font-size: 25px;
-  color: var(--ink-secondary);
-  line-height: 1.45;
-  text-align: left;
-}
-.closing-quote {
-  padding: 18px 26px;
-  border-radius: var(--radius-panel);
-  background: var(--surface-tint);
-  border: 2px dashed var(--accent-border);
-  font-size: 27px;
-  font-weight: 700;
-  line-height: 1.48;
-  color: var(--accent-text);
-  text-align: center;
-}
-.meta-pills {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-}
-.meta-pill-plain {
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 20px;
-  border-radius: var(--radius-chip);
-  background: var(--accent-soft);
-  border: 2px solid var(--accent-border);
-  font-family: var(--font-mono);
-  font-size: 23px;
-  font-weight: 700;
-  color: var(--accent-text);
-}
-.meta-pill-plain.is-sec {
-  background: var(--secondary-soft);
-  border-color: rgba(47, 160, 132, 0.35);
-  color: #1A5E4D;
-}
-</style>
+  <meta charset="utf-8">
+  <title>React 19 新特性速览</title>
+  <link rel="stylesheet" href="base-tokens.css">
+  <style>
+    .card-body-flow {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      padding-bottom: 14px;
+    }
+
+    .cover-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 24px;
+      padding-bottom: 18px;
+    }
+
+    .cover-center .eyebrow {
+      align-self: center;
+      margin-bottom: 0;
+    }
+
+    .cover-center .cover-title {
+      font-size: 76px;
+      line-height: 1.18;
+      margin: 0;
+    }
+
+    .cover-center .cover-subtitle {
+      font-size: 35px;
+      line-height: 1.48;
+      margin: 0;
+      max-width: 820px;
+    }
+
+    .cover-pill-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .text-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 20px;
+      border-radius: var(--radius-panel);
+      background: var(--paper-elevated);
+      border: 2px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--accent-text);
+    }
+
+    .lead-note {
+      font-size: 32px;
+      line-height: 1.56;
+      color: var(--ink);
+      text-align: left;
+      margin: 0;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .feature-card {
+      background: var(--paper-elevated);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-panel);
+      padding: 22px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .feature-card.is-tint {
+      background: var(--surface-tint);
+      border-color: var(--accent-border);
+    }
+
+    .feature-title {
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .feature-sub {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .plain-callout {
+      padding: 20px 26px;
+      border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+      border-left: 7px solid var(--accent);
+      background: var(--accent-soft);
+      font-size: 28px;
+      line-height: 1.5;
+      font-weight: 600;
+      color: var(--accent-text);
+      text-align: left;
+    }
+
+    .code-frame .frame-body {
+      margin: 0;
+      padding: 16px 22px;
+      font-size: 22px;
+      line-height: 1.48;
+    }
+
+    .code-frame .frame-body .k {
+      color: #7CC4FA;
+      font-weight: 700;
+    }
+
+    .code-frame .frame-body .s {
+      color: #9AD9B5;
+    }
+
+    .code-frame .frame-body .c {
+      color: #8B95A7;
+    }
+
+    .code-frame .frame-body .fn {
+      color: #F5D08A;
+    }
+
+    .code-arrow-mid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--accent-text);
+      font-size: 24px;
+      font-weight: 800;
+      margin: -10px 0;
+    }
+
+    .compare-mini {
+      background: var(--paper-elevated);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-panel);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .compare-mini.is-accent {
+      background: var(--surface-tint);
+      border-color: var(--accent-border);
+    }
+
+    .compare-mini-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--accent-text);
+    }
+
+    .compare-mini-desc {
+      font-size: 25px;
+      line-height: 1.48;
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .insight-strip {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px 24px;
+      border-radius: var(--radius-panel);
+      background: var(--accent-soft);
+      border: 2px solid var(--accent-border);
+      font-size: 27px;
+      line-height: 1.5;
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .insight-strip .svg-icon {
+      margin-top: 4px;
+      color: var(--accent-text);
+    }
+
+    .api-chip-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .api-chip-plain {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--paper-elevated);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 14px 10px;
+      font-family: var(--font-mono);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--accent-text);
+    }
+
+    .api-note {
+      font-size: 24px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+      text-align: center;
+      margin-top: -10px;
+    }
+
+    .daily-matrix {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .daily-row {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      align-items: start;
+      gap: 20px;
+      background: var(--paper-elevated);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-panel);
+      padding: 24px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .daily-title {
+      font-size: 29px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .daily-desc {
+      margin-top: 6px;
+      font-size: 25px;
+      line-height: 1.46;
+      color: var(--ink-secondary);
+      text-align: left;
+    }
+
+    .matrix-code-pill {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: #1E222A;
+      color: #D6E4F0;
+      font-family: var(--font-mono);
+      font-size: 21px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      background: var(--paper-elevated);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-panel);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-text-title {
+      font-size: 29px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .summary-text-sub {
+      margin-top: 6px;
+      font-size: 25px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .closing-quote {
+      padding: 18px 26px;
+      border-radius: var(--radius-panel);
+      background: var(--surface-tint);
+      border: 2px dashed var(--accent-border);
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.48;
+      color: var(--accent-text);
+      text-align: center;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .meta-pill-plain {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 20px;
+      border-radius: var(--radius-chip);
+      background: var(--accent-soft);
+      border: 2px solid var(--accent-border);
+      font-family: var(--font-mono);
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--accent-text);
+    }
+
+    .meta-pill-plain.is-sec {
+      background: var(--secondary-soft);
+      border-color: rgba(47, 160, 132, 0.35);
+      color: #1A5E4D;
+    }
+  </style>
 </head>
+
 <body>
 
-<!-- ==================== 01 封面（2 SVG） ==================== -->
-<div class="card" id="c1" data-name="01-cover">
-  <header class="identity-bar">
-  <div class="identity-left">
-    <span class="identity-name">中路法师王昭君</span>
-  </div>
-  <span class="identity-meta">前端实战 · React 19</span>
-</header>
-  <div class="cover-center">
-    <div class="eyebrow">2024.12.5 · Stable 正式版</div>
+  <!-- ==================== 01 封面（2 SVG） ==================== -->
+  <div class="card" id="c1" data-name="01-cover">
+    <header class="identity-bar">
+      <div class="identity-left">
+        <span class="identity-name">中路法师王昭君</span>
+      </div>
+      <span class="identity-meta">前端实战 · React 19</span>
+    </header>
+    <div class="cover-center">
+      <div class="eyebrow">2024.12.5 · Stable 正式版</div>
 
-    <div class="diagram-frame is-tint" style="width: 100%; padding: 20px 24px; position: relative;">
-      <span class="tape-strip"></span>
-      <div class="stamp-badge" style="top:-26px;right:-12px;">
-        <svg viewBox="0 0 120 120" aria-hidden="true">
-          <path d="M60,3 L68,14 L82,9 L86,23 L100,22 L99,36 L113,42 L106,55 L116,66 L104,76 L109,90 L94,94 L94,108 L80,106 L72,118 L60,111 L48,118 L40,106 L26,108 L26,94 L11,90 L16,76 L4,66 L14,55 L7,42 L21,36 L20,22 L34,23 L38,9 L52,14 Z" fill="var(--accent)"/>
-          <circle cx="60" cy="60" r="39" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="2.5" stroke-dasharray="6 5"/>
+      <div class="diagram-frame is-tint" style="width: 100%; padding: 20px 24px; position: relative;">
+        <span class="tape-strip"></span>
+        <div class="stamp-badge" style="top:-26px;right:-12px;">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <path
+              d="M60,3 L68,14 L82,9 L86,23 L100,22 L99,36 L113,42 L106,55 L116,66 L104,76 L109,90 L94,94 L94,108 L80,106 L72,118 L60,111 L48,118 L40,106 L26,108 L26,94 L11,90 L16,76 L4,66 L14,55 L7,42 L21,36 L20,22 L34,23 L38,9 L52,14 Z"
+              fill="var(--accent)" />
+            <circle cx="60" cy="60" r="39" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="2.5"
+              stroke-dasharray="6 5" />
+          </svg>
+          <span class="stamp-badge-text" style="font-size:28px;letter-spacing:0;">19</span>
+        </div>
+        <svg viewBox="0 0 820 356" role="img" aria-label="React 19 原子图形标志">
+          <defs>
+            <radialGradient id="reactGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="var(--accent-soft)" stop-opacity="1" />
+              <stop offset="100%" stop-color="var(--accent-soft)" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="410" cy="178" r="154" fill="url(#reactGlow)" />
+          <ellipse cx="410" cy="178" rx="188" ry="68" fill="none" stroke="var(--accent)" stroke-width="11" />
+          <ellipse cx="410" cy="178" rx="188" ry="68" fill="none" stroke="var(--secondary)" stroke-width="11"
+            transform="rotate(60 410 178)" />
+          <ellipse cx="410" cy="178" rx="188" ry="68" fill="none" stroke="var(--accent)" stroke-width="11"
+            transform="rotate(120 410 178)" opacity="0.88" />
+          <circle cx="410" cy="178" r="30" fill="var(--accent)" />
+          <circle cx="410" cy="178" r="13" fill="#FFFFFF" opacity="0.88" />
+          <circle cx="222" cy="178" r="12" fill="var(--paper-elevated)" stroke="var(--accent)" stroke-width="6" />
+          <circle cx="598" cy="178" r="12" fill="var(--paper-elevated)" stroke="var(--accent)" stroke-width="6" />
+          <circle cx="504" cy="237" r="12" fill="var(--paper-elevated)" stroke="var(--secondary)" stroke-width="6" />
         </svg>
-        <span class="stamp-badge-text" style="font-size:28px;letter-spacing:0;">19</span>
-      </div>
-      <svg viewBox="0 0 820 356" role="img" aria-label="React 19 原子图形标志">
-        <defs>
-          <radialGradient id="reactGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="var(--accent-soft)" stop-opacity="1"/>
-            <stop offset="100%" stop-color="var(--accent-soft)" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <circle cx="410" cy="178" r="154" fill="url(#reactGlow)"/>
-        <ellipse cx="410" cy="178" rx="188" ry="68" fill="none" stroke="var(--accent)" stroke-width="11"/>
-        <ellipse cx="410" cy="178" rx="188" ry="68" fill="none" stroke="var(--secondary)" stroke-width="11" transform="rotate(60 410 178)"/>
-        <ellipse cx="410" cy="178" rx="188" ry="68" fill="none" stroke="var(--accent)" stroke-width="11" transform="rotate(120 410 178)" opacity="0.88"/>
-        <circle cx="410" cy="178" r="30" fill="var(--accent)"/>
-        <circle cx="410" cy="178" r="13" fill="#FFFFFF" opacity="0.88"/>
-        <circle cx="222" cy="178" r="12" fill="var(--paper-elevated)" stroke="var(--accent)" stroke-width="6"/>
-        <circle cx="598" cy="178" r="12" fill="var(--paper-elevated)" stroke="var(--accent)" stroke-width="6"/>
-        <circle cx="504" cy="237" r="12" fill="var(--paper-elevated)" stroke="var(--secondary)" stroke-width="6"/>
-      </svg>
-    </div>
-
-    <h1 class="cover-title">React 19 正式发布，<br>必看的 <span class="hl">6 大升级</span></h1>
-    <p class="cover-subtitle">聚焦开发体验与样板减负，日常写码更顺手</p>
-
-    <div class="cover-pill-grid">
-      <div class="text-pill">useActionState</div>
-      <div class="text-pill">use 关键字</div>
-      <div class="text-pill">useFormStatus</div>
-      <div class="text-pill">Ref Props</div>
-    </div>
-  </div>
-
-  <footer class="card-footer">
-    <span>01 / 06</span>
-    <span>React 19 新特性速览</span>
-  </footer>
-</div>
-
-<!-- ==================== 02 版本概览（6 SVG，.icon-grid 豁免） ==================== -->
-<div class="card" id="c2" data-name="02-overview">
-  <header class="identity-bar">
-  <div class="identity-left">
-    <span class="identity-name">中路法师王昭君</span>
-  </div>
-  <span class="identity-meta">前端实战 · React 19</span>
-</header>
-  <div class="eyebrow">版本概览</div>
-  <h2 class="section-title">聚焦开发体验的 6 项升级</h2>
-
-  <div class="card-body-flow">
-    <p class="lead-note">2024.12.5 正式进入 <span class="marker-highlight">Stable</span>。相比 React 18 推出并发模式大改架构，19 专攻日常体验与样板减负。</p>
-
-    <div class="feature-grid icon-grid">
-      <div class="feature-card is-tint">
-        <span class="svg-icon-badge"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon" data-icon="ph:arrows-clockwise" data-weight="duotone" width="36" height="36" viewBox="0 0 256 256" aria-hidden="true"><path d="M216 128a88 88 0 1 1-88-88a88 88 0 0 1 88 88" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M224 48v48a8 8 0 0 1-8 8h-48a8 8 0 0 1 0-16h28.69l-14.63-14.63a79.56 79.56 0 0 0-56.13-23.43h-.45a79.52 79.52 0 0 0-55.89 22.77a8 8 0 0 1-11.18-11.44a96 96 0 0 1 135 .79L208 76.69V48a8 8 0 0 1 16 0m-37.59 135.29a80 80 0 0 1-112.47-.66L59.31 168H88a8 8 0 0 0 0-16H40a8 8 0 0 0-8 8v48a8 8 0 0 0 16 0v-28.69l14.63 14.63A95.43 95.43 0 0 0 130 222.06h.53a95.36 95.36 0 0 0 67.07-27.33a8 8 0 0 0-11.18-11.44Z" fill="currentColor"/></svg></span>
-        <div>
-          <div class="feature-title">异步状态</div>
-          <div class="feature-sub">useActionState</div>
-        </div>
       </div>
 
-      <div class="feature-card">
-        <span class="svg-icon-badge is-secondary"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon is-secondary" data-icon="ph:key" data-weight="duotone" width="36" height="36" viewBox="0 0 256 256" aria-hidden="true"><path d="M232 98.36c-1.27 38.56-33.33 69.64-71.91 69.64a71.7 71.7 0 0 1-26.92-5.17L120 176H96v24H72v24H40a8 8 0 0 1-8-8v-28.69a8 8 0 0 1 2.34-5.65l58.83-58.83A71.7 71.7 0 0 1 88 95.91c0-38.58 31.08-70.64 69.64-71.87A72 72 0 0 1 232 98.36" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M216.57 39.43a80 80 0 0 0-132.66 81.35L28.69 176A15.86 15.86 0 0 0 24 187.31V216a16 16 0 0 0 16 16h32a8 8 0 0 0 8-8v-16h16a8 8 0 0 0 8-8v-16h16a8 8 0 0 0 5.66-2.34l9.56-9.57A79.7 79.7 0 0 0 160 176h.1a80 80 0 0 0 56.47-136.57M224 98.1c-1.09 34.09-29.75 61.86-63.89 61.9H160a63.7 63.7 0 0 1-23.65-4.51a8 8 0 0 0-8.84 1.68L116.69 168H96a8 8 0 0 0-8 8v16H72a8 8 0 0 0-8 8v16H40v-28.69l58.83-58.82a8 8 0 0 0 1.68-8.84A63.7 63.7 0 0 1 96 95.92c0-34.14 27.81-62.8 61.9-63.89A64 64 0 0 1 224 98.1M192 76a12 12 0 1 1-12-12a12 12 0 0 1 12 12" fill="currentColor"/></svg></span>
-        <div>
-          <div class="feature-title">异步读取</div>
-          <div class="feature-sub">use(Promise)</div>
-        </div>
-      </div>
+      <h1 class="cover-title">React 19 正式发布，<br>必看的 <span class="hl">6 大升级</span></h1>
+      <p class="cover-subtitle">聚焦开发体验与样板减负，日常写码更顺手</p>
 
-      <div class="feature-card">
-        <span class="svg-icon-badge"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon" data-icon="ph:clipboard-text" data-weight="duotone" width="36" height="36" viewBox="0 0 256 256" aria-hidden="true"><path d="M208 48v168a8 8 0 0 1-8 8H56a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8h40a39.83 39.83 0 0 0-8 24v8h80v-8a39.83 39.83 0 0 0-8-24h40a8 8 0 0 1 8 8" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M168 152a8 8 0 0 1-8 8H96a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8m-8-40H96a8 8 0 0 0 0 16h64a8 8 0 0 0 0-16m56-64v168a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16V48a16 16 0 0 1 16-16h36.26a47.92 47.92 0 0 1 71.48 0H200a16 16 0 0 1 16 16M96 64h64a32 32 0 0 0-64 0m104-16h-26.75A47.9 47.9 0 0 1 176 64v8a8 8 0 0 1-8 8H88a8 8 0 0 1-8-8v-8a47.9 47.9 0 0 1 2.75-16H56v168h144Z" fill="currentColor"/></svg></span>
-        <div>
-          <div class="feature-title">表单状态</div>
-          <div class="feature-sub">useFormStatus</div>
-        </div>
-      </div>
-
-      <div class="feature-card is-tint">
-        <span class="svg-icon-badge is-secondary"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon is-secondary" data-icon="ph:link" data-weight="duotone" width="36" height="36" viewBox="0 0 256 256" aria-hidden="true"><path d="m218.34 119.6l-34.74 34.74a46.58 46.58 0 0 1-44.31 12.26c-.31.34-.62.67-.95 1l-34.74 34.74a46.63 46.63 0 1 1-65.94-65.94l34.74-34.74a46.6 46.6 0 0 1 44.31-12.26c.31-.34.62-.67 1-1l34.69-34.74a46.63 46.63 0 0 1 65.94 65.94" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M240 88.23a54.43 54.43 0 0 1-16 37L189.25 160a54.27 54.27 0 0 1-38.63 16h-.05A54.63 54.63 0 0 1 96 119.84a8 8 0 0 1 16 .45A38.62 38.62 0 0 0 150.58 160a38.4 38.4 0 0 0 27.31-11.31l34.75-34.75a38.63 38.63 0 0 0-54.63-54.63l-11 11A8 8 0 0 1 135.7 59l11-11a54.65 54.65 0 0 1 77.3 0a54.86 54.86 0 0 1 16 40.23m-131 97.43l-11 11A38.4 38.4 0 0 1 70.6 208a38.63 38.63 0 0 1-27.29-65.94L78 107.31a38.63 38.63 0 0 1 66 28.4a8 8 0 0 0 7.78 8.22h.22a8 8 0 0 0 8-7.78A54.86 54.86 0 0 0 144 96a54.65 54.65 0 0 0-77.27 0L32 130.75A54.62 54.62 0 0 0 70.56 224a54.28 54.28 0 0 0 38.64-16l11-11a8 8 0 0 0-11.2-11.34" fill="currentColor"/></svg></span>
-        <div>
-          <div class="feature-title">Ref 直传</div>
-          <div class="feature-sub">告别 forwardRef</div>
-        </div>
-      </div>
-
-      <div class="feature-card is-tint">
-        <span class="svg-icon-badge"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon" data-icon="ph:stack" data-weight="duotone" width="36" height="36" viewBox="0 0 256 256" aria-hidden="true"><path d="m224 80l-96 56l-96-56l96-56Z" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M230.91 172a8 8 0 0 1-2.91 10.91l-96 56a8 8 0 0 1-8.06 0l-96-56A8 8 0 0 1 36 169.09l92 53.65l92-53.65a8 8 0 0 1 10.91 2.91M220 121.09l-92 53.65l-92-53.65a8 8 0 0 0-8 13.82l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 1 0-8.06-13.82M24 80a8 8 0 0 1 4-6.91l96-56a8 8 0 0 1 8.06 0l96 56a8 8 0 0 1 0 13.82l-96 56a8 8 0 0 1-8.06 0l-96-56A8 8 0 0 1 24 80m23.88 0L128 126.74L208.12 80L128 33.26Z" fill="currentColor"/></svg></span>
-        <div>
-          <div class="feature-title">Context 简化</div>
-          <div class="feature-sub">免写 .Provider</div>
-        </div>
-      </div>
-
-      <div class="feature-card">
-        <span class="svg-icon-badge is-secondary"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon is-secondary" data-icon="ph:rocket-launch" data-weight="duotone" width="36" height="36" viewBox="0 0 256 256" aria-hidden="true"><path d="M184 120v61.65a8 8 0 0 1-2.34 5.65l-34.35 34.35a8 8 0 0 1-13.57-4.53L128 176Zm-48-48H74.35a8 8 0 0 0-5.65 2.34l-34.35 34.35a8 8 0 0 0 4.53 13.57L80 128ZM40 216c37.65 0 50.69-19.69 54.56-28.18l-26.38-26.38C59.69 165.31 40 178.35 40 216" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M223.85 47.12a16 16 0 0 0-15-15c-12.58-.75-44.73.4-71.41 27.07L132.69 64H74.36A15.9 15.9 0 0 0 63 68.68L28.7 103a16 16 0 0 0 9.07 27.16l38.47 5.37l44.21 44.21l5.37 38.49a15.94 15.94 0 0 0 10.78 12.92a16.1 16.1 0 0 0 5.1.83a15.9 15.9 0 0 0 11.3-4.68l34.32-34.3a15.9 15.9 0 0 0 4.68-11.36v-58.33l4.77-4.77c26.68-26.68 27.83-58.83 27.08-71.42M74.36 80h42.33l-39.53 39.52L40 114.34Zm74.41-9.45a76.65 76.65 0 0 1 59.11-22.47a76.46 76.46 0 0 1-22.42 59.16L128 164.68L91.32 128ZM176 181.64L141.67 216l-5.19-37.17L176 139.31Zm-74.16 9.5C97.34 201 82.29 224 40 224a8 8 0 0 1-8-8c0-42.29 23-57.34 32.86-61.85a8 8 0 0 1 6.64 14.56c-6.43 2.93-20.62 12.36-23.12 38.91c26.55-2.5 36-16.69 38.91-23.12a8 8 0 1 1 14.56 6.64Z" fill="currentColor"/></svg></span>
-        <div>
-          <div class="feature-title">资源预加载</div>
-          <div class="feature-sub">preload / preinit</div>
-        </div>
+      <div class="cover-pill-grid">
+        <div class="text-pill">useActionState</div>
+        <div class="text-pill">use 关键字</div>
+        <div class="text-pill">useFormStatus</div>
+        <div class="text-pill">Ref Props</div>
       </div>
     </div>
 
-    <div class="plain-callout">
-      迁移评估：已接入 React 18 的项目可逐步试水；升级前先通读官方 Breaking Changes 与迁移指南，避免线上问题。
-    </div>
+    <footer class="card-footer">
+      <span>01 / 06</span>
+      <span>React 19 新特性速览</span>
+    </footer>
   </div>
 
-  <footer class="card-footer">
-    <span>02 / 06</span>
-    <span>6 大核心特性</span>
-  </footer>
-</div>
-
-<!-- ==================== 03 状态管理（3 SVG） ==================== -->
-<div class="card" id="c3" data-name="03-state-hooks">
-  <header class="identity-bar">
-  <div class="identity-left">
-    <span class="identity-name">中路法师王昭君</span>
-  </div>
-  <span class="identity-meta">前端实战 · React 19</span>
-</header>
-  <div class="eyebrow">状态管理</div>
-  <h2 class="section-title">告别手写 3 个 useState</h2>
-
-  <div class="card-body-flow" style="gap: 22px;">
-    <div class="code-frame">
-      <div class="frame-header">
-        <span class="frame-dot r"></span>
-        <span class="frame-dot y"></span>
-        <span class="frame-dot g"></span>
-        <span>before.jsx · 旧写法</span>
+  <!-- ==================== 02 版本概览（6 SVG，.icon-grid 豁免） ==================== -->
+  <div class="card" id="c2" data-name="02-overview">
+    <header class="identity-bar">
+      <div class="identity-left">
+        <span class="identity-name">中路法师王昭君</span>
       </div>
-      <pre class="frame-body"><span class="k">const</span> [name, setName] = <span class="fn">useState</span>(<span class="s">''</span>);
+      <span class="identity-meta">前端实战 · React 19</span>
+    </header>
+    <div class="eyebrow">版本概览</div>
+    <h2 class="section-title">聚焦开发体验的 6 项升级</h2>
+
+    <div class="card-body-flow">
+      <p class="lead-note">2024.12.5 正式进入 <span class="marker-highlight">Stable</span>。相比 React 18 推出并发模式大改架构，19
+        专攻日常体验与样板减负。</p>
+
+      <div class="feature-grid icon-grid">
+        <div class="feature-card is-tint">
+          <span class="svg-icon-badge"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon"
+              data-icon="ph:arrows-clockwise" data-weight="duotone" width="36" height="36" viewBox="0 0 256 256"
+              aria-hidden="true">
+              <path d="M216 128a88 88 0 1 1-88-88a88 88 0 0 1 88 88" fill="var(--icon-soft, currentColor)"
+                style="opacity:var(--icon-soft-opacity, 0.2)" />
+              <path
+                d="M224 48v48a8 8 0 0 1-8 8h-48a8 8 0 0 1 0-16h28.69l-14.63-14.63a79.56 79.56 0 0 0-56.13-23.43h-.45a79.52 79.52 0 0 0-55.89 22.77a8 8 0 0 1-11.18-11.44a96 96 0 0 1 135 .79L208 76.69V48a8 8 0 0 1 16 0m-37.59 135.29a80 80 0 0 1-112.47-.66L59.31 168H88a8 8 0 0 0 0-16H40a8 8 0 0 0-8 8v48a8 8 0 0 0 16 0v-28.69l14.63 14.63A95.43 95.43 0 0 0 130 222.06h.53a95.36 95.36 0 0 0 67.07-27.33a8 8 0 0 0-11.18-11.44Z"
+                fill="currentColor" />
+            </svg></span>
+          <div>
+            <div class="feature-title">异步状态</div>
+            <div class="feature-sub">useActionState</div>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="svg-icon-badge is-secondary"><svg xmlns="http://www.w3.org/2000/svg"
+              class="svg-icon is-secondary" data-icon="ph:key" data-weight="duotone" width="36" height="36"
+              viewBox="0 0 256 256" aria-hidden="true">
+              <path
+                d="M232 98.36c-1.27 38.56-33.33 69.64-71.91 69.64a71.7 71.7 0 0 1-26.92-5.17L120 176H96v24H72v24H40a8 8 0 0 1-8-8v-28.69a8 8 0 0 1 2.34-5.65l58.83-58.83A71.7 71.7 0 0 1 88 95.91c0-38.58 31.08-70.64 69.64-71.87A72 72 0 0 1 232 98.36"
+                fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)" />
+              <path
+                d="M216.57 39.43a80 80 0 0 0-132.66 81.35L28.69 176A15.86 15.86 0 0 0 24 187.31V216a16 16 0 0 0 16 16h32a8 8 0 0 0 8-8v-16h16a8 8 0 0 0 8-8v-16h16a8 8 0 0 0 5.66-2.34l9.56-9.57A79.7 79.7 0 0 0 160 176h.1a80 80 0 0 0 56.47-136.57M224 98.1c-1.09 34.09-29.75 61.86-63.89 61.9H160a63.7 63.7 0 0 1-23.65-4.51a8 8 0 0 0-8.84 1.68L116.69 168H96a8 8 0 0 0-8 8v16H72a8 8 0 0 0-8 8v16H40v-28.69l58.83-58.82a8 8 0 0 0 1.68-8.84A63.7 63.7 0 0 1 96 95.92c0-34.14 27.81-62.8 61.9-63.89A64 64 0 0 1 224 98.1M192 76a12 12 0 1 1-12-12a12 12 0 0 1 12 12"
+                fill="currentColor" />
+            </svg></span>
+          <div>
+            <div class="feature-title">异步读取</div>
+            <div class="feature-sub">use(Promise)</div>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="svg-icon-badge"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon"
+              data-icon="ph:clipboard-text" data-weight="duotone" width="36" height="36" viewBox="0 0 256 256"
+              aria-hidden="true">
+              <path
+                d="M208 48v168a8 8 0 0 1-8 8H56a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8h40a39.83 39.83 0 0 0-8 24v8h80v-8a39.83 39.83 0 0 0-8-24h40a8 8 0 0 1 8 8"
+                fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)" />
+              <path
+                d="M168 152a8 8 0 0 1-8 8H96a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8m-8-40H96a8 8 0 0 0 0 16h64a8 8 0 0 0 0-16m56-64v168a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16V48a16 16 0 0 1 16-16h36.26a47.92 47.92 0 0 1 71.48 0H200a16 16 0 0 1 16 16M96 64h64a32 32 0 0 0-64 0m104-16h-26.75A47.9 47.9 0 0 1 176 64v8a8 8 0 0 1-8 8H88a8 8 0 0 1-8-8v-8a47.9 47.9 0 0 1 2.75-16H56v168h144Z"
+                fill="currentColor" />
+            </svg></span>
+          <div>
+            <div class="feature-title">表单状态</div>
+            <div class="feature-sub">useFormStatus</div>
+          </div>
+        </div>
+
+        <div class="feature-card is-tint">
+          <span class="svg-icon-badge is-secondary"><svg xmlns="http://www.w3.org/2000/svg"
+              class="svg-icon is-secondary" data-icon="ph:link" data-weight="duotone" width="36" height="36"
+              viewBox="0 0 256 256" aria-hidden="true">
+              <path
+                d="m218.34 119.6l-34.74 34.74a46.58 46.58 0 0 1-44.31 12.26c-.31.34-.62.67-.95 1l-34.74 34.74a46.63 46.63 0 1 1-65.94-65.94l34.74-34.74a46.6 46.6 0 0 1 44.31-12.26c.31-.34.62-.67 1-1l34.69-34.74a46.63 46.63 0 0 1 65.94 65.94"
+                fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)" />
+              <path
+                d="M240 88.23a54.43 54.43 0 0 1-16 37L189.25 160a54.27 54.27 0 0 1-38.63 16h-.05A54.63 54.63 0 0 1 96 119.84a8 8 0 0 1 16 .45A38.62 38.62 0 0 0 150.58 160a38.4 38.4 0 0 0 27.31-11.31l34.75-34.75a38.63 38.63 0 0 0-54.63-54.63l-11 11A8 8 0 0 1 135.7 59l11-11a54.65 54.65 0 0 1 77.3 0a54.86 54.86 0 0 1 16 40.23m-131 97.43l-11 11A38.4 38.4 0 0 1 70.6 208a38.63 38.63 0 0 1-27.29-65.94L78 107.31a38.63 38.63 0 0 1 66 28.4a8 8 0 0 0 7.78 8.22h.22a8 8 0 0 0 8-7.78A54.86 54.86 0 0 0 144 96a54.65 54.65 0 0 0-77.27 0L32 130.75A54.62 54.62 0 0 0 70.56 224a54.28 54.28 0 0 0 38.64-16l11-11a8 8 0 0 0-11.2-11.34"
+                fill="currentColor" />
+            </svg></span>
+          <div>
+            <div class="feature-title">Ref 直传</div>
+            <div class="feature-sub">告别 forwardRef</div>
+          </div>
+        </div>
+
+        <div class="feature-card is-tint">
+          <span class="svg-icon-badge"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon" data-icon="ph:stack"
+              data-weight="duotone" width="36" height="36" viewBox="0 0 256 256" aria-hidden="true">
+              <path d="m224 80l-96 56l-96-56l96-56Z" fill="var(--icon-soft, currentColor)"
+                style="opacity:var(--icon-soft-opacity, 0.2)" />
+              <path
+                d="M230.91 172a8 8 0 0 1-2.91 10.91l-96 56a8 8 0 0 1-8.06 0l-96-56A8 8 0 0 1 36 169.09l92 53.65l92-53.65a8 8 0 0 1 10.91 2.91M220 121.09l-92 53.65l-92-53.65a8 8 0 0 0-8 13.82l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 1 0-8.06-13.82M24 80a8 8 0 0 1 4-6.91l96-56a8 8 0 0 1 8.06 0l96 56a8 8 0 0 1 0 13.82l-96 56a8 8 0 0 1-8.06 0l-96-56A8 8 0 0 1 24 80m23.88 0L128 126.74L208.12 80L128 33.26Z"
+                fill="currentColor" />
+            </svg></span>
+          <div>
+            <div class="feature-title">Context 简化</div>
+            <div class="feature-sub">免写 .Provider</div>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="svg-icon-badge is-secondary"><svg xmlns="http://www.w3.org/2000/svg"
+              class="svg-icon is-secondary" data-icon="ph:rocket-launch" data-weight="duotone" width="36" height="36"
+              viewBox="0 0 256 256" aria-hidden="true">
+              <path
+                d="M184 120v61.65a8 8 0 0 1-2.34 5.65l-34.35 34.35a8 8 0 0 1-13.57-4.53L128 176Zm-48-48H74.35a8 8 0 0 0-5.65 2.34l-34.35 34.35a8 8 0 0 0 4.53 13.57L80 128ZM40 216c37.65 0 50.69-19.69 54.56-28.18l-26.38-26.38C59.69 165.31 40 178.35 40 216"
+                fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)" />
+              <path
+                d="M223.85 47.12a16 16 0 0 0-15-15c-12.58-.75-44.73.4-71.41 27.07L132.69 64H74.36A15.9 15.9 0 0 0 63 68.68L28.7 103a16 16 0 0 0 9.07 27.16l38.47 5.37l44.21 44.21l5.37 38.49a15.94 15.94 0 0 0 10.78 12.92a16.1 16.1 0 0 0 5.1.83a15.9 15.9 0 0 0 11.3-4.68l34.32-34.3a15.9 15.9 0 0 0 4.68-11.36v-58.33l4.77-4.77c26.68-26.68 27.83-58.83 27.08-71.42M74.36 80h42.33l-39.53 39.52L40 114.34Zm74.41-9.45a76.65 76.65 0 0 1 59.11-22.47a76.46 76.46 0 0 1-22.42 59.16L128 164.68L91.32 128ZM176 181.64L141.67 216l-5.19-37.17L176 139.31Zm-74.16 9.5C97.34 201 82.29 224 40 224a8 8 0 0 1-8-8c0-42.29 23-57.34 32.86-61.85a8 8 0 0 1 6.64 14.56c-6.43 2.93-20.62 12.36-23.12 38.91c26.55-2.5 36-16.69 38.91-23.12a8 8 0 1 1 14.56 6.64Z"
+                fill="currentColor" />
+            </svg></span>
+          <div>
+            <div class="feature-title">资源预加载</div>
+            <div class="feature-sub">preload / preinit</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="plain-callout">
+        迁移评估：已接入 React 18 的项目可逐步试水；升级前先通读官方 Breaking Changes 与迁移指南，避免线上问题。
+      </div>
+    </div>
+
+    <footer class="card-footer">
+      <span>02 / 06</span>
+      <span>6 大核心特性</span>
+    </footer>
+  </div>
+
+  <!-- ==================== 03 状态管理（3 SVG） ==================== -->
+  <div class="card" id="c3" data-name="03-state-hooks">
+    <header class="identity-bar">
+      <div class="identity-left">
+        <span class="identity-name">中路法师王昭君</span>
+      </div>
+      <span class="identity-meta">前端实战 · React 19</span>
+    </header>
+    <div class="eyebrow">状态管理</div>
+    <h2 class="section-title">告别手写 3 个 useState</h2>
+
+    <div class="card-body-flow" style="gap: 22px;">
+      <div class="code-frame">
+        <div class="frame-header">
+          <span class="frame-dot r"></span>
+          <span class="frame-dot y"></span>
+          <span class="frame-dot g"></span>
+          <span>before.jsx · 旧写法</span>
+        </div>
+        <pre class="frame-body"><span class="k">const</span> [name, setName] = <span class="fn">useState</span>(<span class="s">''</span>);
 <span class="k">const</span> [error, setError] = <span class="fn">useState</span>(<span class="k">null</span>);
 <span class="k">const</span> [isPending, setPending] = <span class="fn">useState</span>(<span class="k">false</span>);
 <span class="c">// 每次请求都要手动切换并重置 3 个状态</span></pre>
-    </div>
-
-    <div class="code-arrow-mid">
-      <svg xmlns="http://www.w3.org/2000/svg" class="svg-icon" data-icon="ph:arrow-down" data-weight="duotone" width="30" height="30" viewBox="0 0 256 256" aria-hidden="true"><path d="m200 144l-72 72l-72-72Z" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M207.39 140.94A8 8 0 0 0 200 136h-64V40a8 8 0 0 0-16 0v96H56a8 8 0 0 0-5.66 13.66l72 72a8 8 0 0 0 11.32 0l72-72a8 8 0 0 0 1.73-8.72M128 204.69L75.31 152h105.38Z" fill="currentColor"/></svg>
-      <span>React 19 自动托管异步状态</span>
-    </div>
-
-    <div class="code-frame">
-      <div class="frame-header">
-        <span class="frame-dot r"></span>
-        <span class="frame-dot y"></span>
-        <span class="frame-dot g"></span>
-        <span>react19.jsx · 新写法</span>
       </div>
-      <pre class="frame-body"><span class="k">const</span> [error, submitAction, isPending] =
+
+      <div class="code-arrow-mid">
+        <svg xmlns="http://www.w3.org/2000/svg" class="svg-icon" data-icon="ph:arrow-down" data-weight="duotone"
+          width="30" height="30" viewBox="0 0 256 256" aria-hidden="true">
+          <path d="m200 144l-72 72l-72-72Z" fill="var(--icon-soft, currentColor)"
+            style="opacity:var(--icon-soft-opacity, 0.2)" />
+          <path
+            d="M207.39 140.94A8 8 0 0 0 200 136h-64V40a8 8 0 0 0-16 0v96H56a8 8 0 0 0-5.66 13.66l72 72a8 8 0 0 0 11.32 0l72-72a8 8 0 0 0 1.73-8.72M128 204.69L75.31 152h105.38Z"
+            fill="currentColor" />
+        </svg>
+        <span>React 19 自动托管异步状态</span>
+      </div>
+
+      <div class="code-frame">
+        <div class="frame-header">
+          <span class="frame-dot r"></span>
+          <span class="frame-dot y"></span>
+          <span class="frame-dot g"></span>
+          <span>react19.jsx · 新写法</span>
+        </div>
+        <pre class="frame-body"><span class="k">const</span> [error, submitAction, isPending] =
   <span class="fn">useActionState</span>(<span class="k">async</span> (prev, formData) =&gt; {
     <span class="k">return await</span> <span class="fn">updateName</span>(formData);
   }, <span class="k">null</span>);</pre>
+      </div>
+
+      <div class="vs-grid">
+        <div class="compare-mini is-accent">
+          <div class="compare-mini-head"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon"
+              data-icon="ph:lightning" data-weight="duotone" width="28" height="28" viewBox="0 0 256 256"
+              aria-hidden="true">
+              <path d="m96 240l16-80l-64-24L160 16l-16 80l64 24Z" fill="var(--icon-soft, currentColor)"
+                style="opacity:var(--icon-soft-opacity, 0.2)" />
+              <path
+                d="M215.79 118.17a8 8 0 0 0-5-5.66L153.18 90.9l14.66-73.33a8 8 0 0 0-13.69-7l-112 120a8 8 0 0 0 3 13l57.63 21.61l-14.62 73.25a8 8 0 0 0 13.69 7l112-120a8 8 0 0 0 1.94-7.26M109.37 214l10.47-52.38a8 8 0 0 0-5-9.06L62 132.71l84.62-90.66l-10.46 52.38a8 8 0 0 0 5 9.06l52.8 19.8Z"
+                fill="currentColor" />
+            </svg> <span>useTransition</span></div>
+          <div class="compare-mini-desc">把异步请求直接传进 startTransition，开始时自动置为 pending，结束后自动恢复，少写手动开关加载态。</div>
+        </div>
+        <div class="compare-mini">
+          <div class="compare-mini-head" style="color:var(--secondary);"><svg xmlns="http://www.w3.org/2000/svg"
+              class="svg-icon is-secondary" data-icon="ph:check-circle" data-weight="duotone" width="28" height="28"
+              viewBox="0 0 256 256" aria-hidden="true">
+              <path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" fill="var(--icon-soft, currentColor)"
+                style="opacity:var(--icon-soft-opacity, 0.2)" />
+              <path
+                d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0M232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104m-16 0a88 88 0 1 0-88 88a88.1 88.1 0 0 0 88-88"
+                fill="currentColor" />
+            </svg> <span>useActionState</span></div>
+          <div class="compare-mini-desc">一次返回 error、action 与 pending，告别重复封装 useRequest 或三套 useState。</div>
+        </div>
+      </div>
     </div>
 
-    <div class="vs-grid">
-      <div class="compare-mini is-accent">
-        <div class="compare-mini-head"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon" data-icon="ph:lightning" data-weight="duotone" width="28" height="28" viewBox="0 0 256 256" aria-hidden="true"><path d="m96 240l16-80l-64-24L160 16l-16 80l64 24Z" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M215.79 118.17a8 8 0 0 0-5-5.66L153.18 90.9l14.66-73.33a8 8 0 0 0-13.69-7l-112 120a8 8 0 0 0 3 13l57.63 21.61l-14.62 73.25a8 8 0 0 0 13.69 7l112-120a8 8 0 0 0 1.94-7.26M109.37 214l10.47-52.38a8 8 0 0 0-5-9.06L62 132.71l84.62-90.66l-10.46 52.38a8 8 0 0 0 5 9.06l52.8 19.8Z" fill="currentColor"/></svg> <span>useTransition</span></div>
-        <div class="compare-mini-desc">把异步请求直接传进 startTransition，开始时自动置为 pending，结束后自动恢复，少写手动开关加载态。</div>
-      </div>
-      <div class="compare-mini">
-        <div class="compare-mini-head" style="color:var(--secondary);"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon is-secondary" data-icon="ph:check-circle" data-weight="duotone" width="28" height="28" viewBox="0 0 256 256" aria-hidden="true"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0M232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104m-16 0a88 88 0 1 0-88 88a88.1 88.1 0 0 0 88-88" fill="currentColor"/></svg> <span>useActionState</span></div>
-        <div class="compare-mini-desc">一次返回 error、action 与 pending，告别重复封装 useRequest 或三套 useState。</div>
-      </div>
-    </div>
+    <footer class="card-footer">
+      <span>03 / 06</span>
+      <span>useTransition · useActionState</span>
+    </footer>
   </div>
 
-  <footer class="card-footer">
-    <span>03 / 06</span>
-    <span>useTransition · useActionState</span>
-  </footer>
-</div>
-
-<!-- ==================== 04 use 关键字（2 SVG） ==================== -->
-<div class="card" id="c4" data-name="04-use-keyword">
-  <header class="identity-bar">
-  <div class="identity-left">
-    <span class="identity-name">中路法师王昭君</span>
-  </div>
-  <span class="identity-meta">前端实战 · React 19</span>
-</header>
-  <div class="eyebrow">异步资源</div>
-  <h2 class="section-title">use：让 Promise 像同步一样读</h2>
-
-  <div class="card-body-flow" style="gap: 24px;">
-    <div class="diagram-frame is-tint" style="padding: 26px 20px;">
-      <svg viewBox="0 0 860 156" role="img" aria-label="use 关键字 4 步异步渲染流程">
-        <rect x="8" y="24" width="176" height="106" rx="18" fill="var(--paper-elevated)" stroke="var(--accent)" stroke-width="4"/>
-        <circle cx="40" cy="54" r="17" fill="var(--accent)"/>
-        <text x="40" y="61" text-anchor="middle" font-size="20" font-weight="900" fill="#FFFFFF">1</text>
-        <text x="108" y="62" text-anchor="middle" font-size="22" font-weight="800" fill="var(--accent-text)">传入</text>
-        <text x="96" y="102" text-anchor="middle" font-size="22" font-weight="700" font-family="var(--font-mono)" fill="var(--ink)">Promise</text>
-
-        <line x1="190" y1="78" x2="216" y2="78" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
-        <polygon points="228,78 210,68 210,88" fill="var(--ink)"/>
-
-        <rect x="234" y="24" width="176" height="106" rx="18" fill="var(--paper-elevated)" stroke="var(--secondary)" stroke-width="4"/>
-        <circle cx="266" cy="54" r="17" fill="var(--secondary)"/>
-        <text x="266" y="61" text-anchor="middle" font-size="20" font-weight="900" fill="#FFFFFF">2</text>
-        <text x="334" y="62" text-anchor="middle" font-size="22" font-weight="800" fill="var(--secondary)">use()</text>
-        <text x="322" y="102" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">挂起等待</text>
-
-        <line x1="416" y1="78" x2="442" y2="78" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
-        <polygon points="454,78 436,68 436,88" fill="var(--ink)"/>
-
-        <rect x="460" y="24" width="176" height="106" rx="18" fill="var(--paper-elevated)" stroke="var(--accent)" stroke-width="4"/>
-        <circle cx="492" cy="54" r="17" fill="var(--accent)"/>
-        <text x="492" y="61" text-anchor="middle" font-size="20" font-weight="900" fill="#FFFFFF">3</text>
-        <text x="560" y="62" text-anchor="middle" font-size="20" font-weight="800" font-family="var(--font-mono)" fill="var(--accent-text)">Suspense</text>
-        <text x="548" y="102" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">兜底展示</text>
-
-        <line x1="642" y1="78" x2="668" y2="78" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
-        <polygon points="680,78 662,68 662,88" fill="var(--ink)"/>
-
-        <rect x="686" y="24" width="166" height="106" rx="18" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="4"/>
-        <circle cx="718" cy="54" r="17" fill="var(--secondary)"/>
-        <text x="718" y="61" text-anchor="middle" font-size="20" font-weight="900" fill="#FFFFFF">4</text>
-        <text x="780" y="62" text-anchor="middle" font-size="22" font-weight="800" fill="#1A5E4D">就绪</text>
-        <text x="769" y="102" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">同步渲染</text>
-      </svg>
-    </div>
-
-    <div class="code-frame">
-      <div class="frame-header">
-        <span class="frame-dot r"></span>
-        <span class="frame-dot y"></span>
-        <span class="frame-dot g"></span>
-        <span>heading.jsx · 支持条件分支</span>
+  <!-- ==================== 04 use 关键字（2 SVG） ==================== -->
+  <div class="card" id="c4" data-name="04-use-keyword">
+    <header class="identity-bar">
+      <div class="identity-left">
+        <span class="identity-name">中路法师王昭君</span>
       </div>
-      <pre class="frame-body"><span class="k">if</span> (children == <span class="k">null</span>) <span class="k">return null</span>;
+      <span class="identity-meta">前端实战 · React 19</span>
+    </header>
+    <div class="eyebrow">异步资源</div>
+    <h2 class="section-title">use：让 Promise 像同步一样读</h2>
+
+    <div class="card-body-flow" style="gap: 24px;">
+      <div class="diagram-frame is-tint" style="padding: 26px 20px;">
+        <svg viewBox="0 0 860 156" role="img" aria-label="use 关键字 4 步异步渲染流程">
+          <rect x="8" y="24" width="176" height="106" rx="18" fill="var(--paper-elevated)" stroke="var(--accent)"
+            stroke-width="4" />
+          <circle cx="40" cy="54" r="17" fill="var(--accent)" />
+          <text x="40" y="61" text-anchor="middle" font-size="20" font-weight="900" fill="#FFFFFF">1</text>
+          <text x="108" y="62" text-anchor="middle" font-size="22" font-weight="800" fill="var(--accent-text)">传入</text>
+          <text x="96" y="102" text-anchor="middle" font-size="22" font-weight="700" font-family="var(--font-mono)"
+            fill="var(--ink)">Promise</text>
+
+          <line x1="190" y1="78" x2="216" y2="78" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" />
+          <polygon points="228,78 210,68 210,88" fill="var(--ink)" />
+
+          <rect x="234" y="24" width="176" height="106" rx="18" fill="var(--paper-elevated)" stroke="var(--secondary)"
+            stroke-width="4" />
+          <circle cx="266" cy="54" r="17" fill="var(--secondary)" />
+          <text x="266" y="61" text-anchor="middle" font-size="20" font-weight="900" fill="#FFFFFF">2</text>
+          <text x="334" y="62" text-anchor="middle" font-size="22" font-weight="800"
+            fill="var(--secondary)">use()</text>
+          <text x="322" y="102" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">挂起等待</text>
+
+          <line x1="416" y1="78" x2="442" y2="78" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" />
+          <polygon points="454,78 436,68 436,88" fill="var(--ink)" />
+
+          <rect x="460" y="24" width="176" height="106" rx="18" fill="var(--paper-elevated)" stroke="var(--accent)"
+            stroke-width="4" />
+          <circle cx="492" cy="54" r="17" fill="var(--accent)" />
+          <text x="492" y="61" text-anchor="middle" font-size="20" font-weight="900" fill="#FFFFFF">3</text>
+          <text x="560" y="62" text-anchor="middle" font-size="20" font-weight="800" font-family="var(--font-mono)"
+            fill="var(--accent-text)">Suspense</text>
+          <text x="548" y="102" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">兜底展示</text>
+
+          <line x1="642" y1="78" x2="668" y2="78" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" />
+          <polygon points="680,78 662,68 662,88" fill="var(--ink)" />
+
+          <rect x="686" y="24" width="166" height="106" rx="18" fill="var(--secondary-soft)" stroke="var(--secondary)"
+            stroke-width="4" />
+          <circle cx="718" cy="54" r="17" fill="var(--secondary)" />
+          <text x="718" y="61" text-anchor="middle" font-size="20" font-weight="900" fill="#FFFFFF">4</text>
+          <text x="780" y="62" text-anchor="middle" font-size="22" font-weight="800" fill="#1A5E4D">就绪</text>
+          <text x="769" y="102" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">同步渲染</text>
+        </svg>
+      </div>
+
+      <div class="code-frame">
+        <div class="frame-header">
+          <span class="frame-dot r"></span>
+          <span class="frame-dot y"></span>
+          <span class="frame-dot g"></span>
+          <span>heading.jsx · 支持条件分支</span>
+        </div>
+        <pre class="frame-body"><span class="k">if</span> (children == <span class="k">null</span>) <span class="k">return null</span>;
 <span class="c">// 突破传统 Hook 规则限制</span>
 <span class="k">const</span> theme = <span class="fn">use</span>(ThemeContext);</pre>
+      </div>
+
+      <div class="insight-strip">
+        <svg xmlns="http://www.w3.org/2000/svg" class="svg-icon" data-icon="ph:lightbulb" data-weight="duotone"
+          width="34" height="34" viewBox="0 0 256 256" aria-hidden="true">
+          <path
+            d="M208 104a79.86 79.86 0 0 1-30.59 62.92A24.29 24.29 0 0 0 168 186v6a8 8 0 0 1-8 8H96a8 8 0 0 1-8-8v-6a24.11 24.11 0 0 0-9.3-19A79.87 79.87 0 0 1 48 104.45C47.76 61.09 82.72 25 126.07 24A80 80 0 0 1 208 104"
+            fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)" />
+          <path
+            d="M176 232a8 8 0 0 1-8 8H88a8 8 0 0 1 0-16h80a8 8 0 0 1 8 8m40-128a87.55 87.55 0 0 1-33.64 69.21A16.24 16.24 0 0 0 176 186v6a16 16 0 0 1-16 16H96a16 16 0 0 1-16-16v-6a16 16 0 0 0-6.23-12.66A87.59 87.59 0 0 1 40 104.49C39.74 56.83 78.26 17.14 125.88 16A88 88 0 0 1 216 104m-16 0a72 72 0 0 0-73.74-72c-39 .92-70.47 33.39-70.26 72.39a71.65 71.65 0 0 0 27.64 56.3A32 32 0 0 1 96 186v6h64v-6a32.15 32.15 0 0 1 12.47-25.35A71.65 71.65 0 0 0 200 104m-16.11-9.34a57.6 57.6 0 0 0-46.56-46.55a8 8 0 0 0-2.66 15.78c16.57 2.79 30.63 16.85 33.44 33.45A8 8 0 0 0 176 104a9 9 0 0 0 1.35-.11a8 8 0 0 0 6.54-9.23"
+            fill="currentColor" />
+        </svg>
+        <div><strong>对比 useContext：</strong>use 支持在 if 条件分支里调用，弥补 Hooks 限制；读取 Promise 时组件会挂起，须外包 Suspense 兜底。</div>
+      </div>
+
+      <div class="api-chip-row">
+        <div class="api-chip-plain">prefetchDNS</div>
+        <div class="api-chip-plain">preconnect</div>
+        <div class="api-chip-plain">preload</div>
+        <div class="api-chip-plain">preinit</div>
+      </div>
+      <div class="api-note">react-dom 新增 4 个预加载 API，提前准备脚本、样式与连接。</div>
     </div>
 
-    <div class="insight-strip">
-      <svg xmlns="http://www.w3.org/2000/svg" class="svg-icon" data-icon="ph:lightbulb" data-weight="duotone" width="34" height="34" viewBox="0 0 256 256" aria-hidden="true"><path d="M208 104a79.86 79.86 0 0 1-30.59 62.92A24.29 24.29 0 0 0 168 186v6a8 8 0 0 1-8 8H96a8 8 0 0 1-8-8v-6a24.11 24.11 0 0 0-9.3-19A79.87 79.87 0 0 1 48 104.45C47.76 61.09 82.72 25 126.07 24A80 80 0 0 1 208 104" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M176 232a8 8 0 0 1-8 8H88a8 8 0 0 1 0-16h80a8 8 0 0 1 8 8m40-128a87.55 87.55 0 0 1-33.64 69.21A16.24 16.24 0 0 0 176 186v6a16 16 0 0 1-16 16H96a16 16 0 0 1-16-16v-6a16 16 0 0 0-6.23-12.66A87.59 87.59 0 0 1 40 104.49C39.74 56.83 78.26 17.14 125.88 16A88 88 0 0 1 216 104m-16 0a72 72 0 0 0-73.74-72c-39 .92-70.47 33.39-70.26 72.39a71.65 71.65 0 0 0 27.64 56.3A32 32 0 0 1 96 186v6h64v-6a32.15 32.15 0 0 1 12.47-25.35A71.65 71.65 0 0 0 200 104m-16.11-9.34a57.6 57.6 0 0 0-46.56-46.55a8 8 0 0 0-2.66 15.78c16.57 2.79 30.63 16.85 33.44 33.45A8 8 0 0 0 176 104a9 9 0 0 0 1.35-.11a8 8 0 0 0 6.54-9.23" fill="currentColor"/></svg>
-      <div><strong>对比 useContext：</strong>use 支持在 if 条件分支里调用，弥补 Hooks 限制；读取 Promise 时组件会挂起，须外包 Suspense 兜底。</div>
-    </div>
-
-    <div class="api-chip-row">
-      <div class="api-chip-plain">prefetchDNS</div>
-      <div class="api-chip-plain">preconnect</div>
-      <div class="api-chip-plain">preload</div>
-      <div class="api-chip-plain">preinit</div>
-    </div>
-    <div class="api-note">react-dom 新增 4 个预加载 API，提前准备脚本、样式与连接。</div>
+    <footer class="card-footer">
+      <span>04 / 06</span>
+      <span>use · Suspense · 预加载</span>
+    </footer>
   </div>
 
-  <footer class="card-footer">
-    <span>04 / 06</span>
-    <span>use · Suspense · 预加载</span>
-  </footer>
-</div>
+  <!-- ==================== 05 日常改进（3 SVG） ==================== -->
+  <div class="card" id="c5" data-name="05-more-features">
+    <header class="identity-bar">
+      <div class="identity-left">
+        <span class="identity-name">中路法师王昭君</span>
+      </div>
+      <span class="identity-meta">前端实战 · React 19</span>
+    </header>
+    <div class="eyebrow">日常改进</div>
+    <h2 class="section-title">Form、Ref 与 Context 更顺手</h2>
 
-<!-- ==================== 05 日常改进（3 SVG） ==================== -->
-<div class="card" id="c5" data-name="05-more-features">
-  <header class="identity-bar">
-  <div class="identity-left">
-    <span class="identity-name">中路法师王昭君</span>
-  </div>
-  <span class="identity-meta">前端实战 · React 19</span>
-</header>
-  <div class="eyebrow">日常改进</div>
-  <h2 class="section-title">Form、Ref 与 Context 更顺手</h2>
+    <div class="card-body-flow">
+      <div class="daily-matrix">
+        <div class="daily-row">
+          <span class="svg-icon-badge"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon"
+              data-icon="ph:clipboard-text" data-weight="duotone" width="36" height="36" viewBox="0 0 256 256"
+              aria-hidden="true">
+              <path
+                d="M208 48v168a8 8 0 0 1-8 8H56a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8h40a39.83 39.83 0 0 0-8 24v8h80v-8a39.83 39.83 0 0 0-8-24h40a8 8 0 0 1 8 8"
+                fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)" />
+              <path
+                d="M168 152a8 8 0 0 1-8 8H96a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8m-8-40H96a8 8 0 0 0 0 16h64a8 8 0 0 0 0-16m56-64v168a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16V48a16 16 0 0 1 16-16h36.26a47.92 47.92 0 0 1 71.48 0H200a16 16 0 0 1 16 16M96 64h64a32 32 0 0 0-64 0m104-16h-26.75A47.9 47.9 0 0 1 176 64v8a8 8 0 0 1-8 8H88a8 8 0 0 1-8-8v-8a47.9 47.9 0 0 1 2.75-16H56v168h144Z"
+                fill="currentColor" />
+            </svg></span>
+          <div>
+            <div class="daily-title">useFormStatus · 直读表单态</div>
+            <div class="daily-desc">告别层层透传，form 内任意子组件直取提交状态。</div>
+            <code class="matrix-code-pill">const { pending } = useFormStatus();</code>
+          </div>
+        </div>
 
-  <div class="card-body-flow">
-    <div class="daily-matrix">
-      <div class="daily-row">
-        <span class="svg-icon-badge"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon" data-icon="ph:clipboard-text" data-weight="duotone" width="36" height="36" viewBox="0 0 256 256" aria-hidden="true"><path d="M208 48v168a8 8 0 0 1-8 8H56a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8h40a39.83 39.83 0 0 0-8 24v8h80v-8a39.83 39.83 0 0 0-8-24h40a8 8 0 0 1 8 8" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M168 152a8 8 0 0 1-8 8H96a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8m-8-40H96a8 8 0 0 0 0 16h64a8 8 0 0 0 0-16m56-64v168a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16V48a16 16 0 0 1 16-16h36.26a47.92 47.92 0 0 1 71.48 0H200a16 16 0 0 1 16 16M96 64h64a32 32 0 0 0-64 0m104-16h-26.75A47.9 47.9 0 0 1 176 64v8a8 8 0 0 1-8 8H88a8 8 0 0 1-8-8v-8a47.9 47.9 0 0 1 2.75-16H56v168h144Z" fill="currentColor"/></svg></span>
-        <div>
-          <div class="daily-title">useFormStatus · 直读表单态</div>
-          <div class="daily-desc">告别层层透传，form 内任意子组件直取提交状态。</div>
-          <code class="matrix-code-pill">const { pending } = useFormStatus();</code>
+        <div class="daily-row">
+          <span class="svg-icon-badge is-secondary"><svg xmlns="http://www.w3.org/2000/svg"
+              class="svg-icon is-secondary" data-icon="ph:link" data-weight="duotone" width="36" height="36"
+              viewBox="0 0 256 256" aria-hidden="true">
+              <path
+                d="m218.34 119.6l-34.74 34.74a46.58 46.58 0 0 1-44.31 12.26c-.31.34-.62.67-.95 1l-34.74 34.74a46.63 46.63 0 1 1-65.94-65.94l34.74-34.74a46.6 46.6 0 0 1 44.31-12.26c.31-.34.62-.67 1-1l34.69-34.74a46.63 46.63 0 0 1 65.94 65.94"
+                fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)" />
+              <path
+                d="M240 88.23a54.43 54.43 0 0 1-16 37L189.25 160a54.27 54.27 0 0 1-38.63 16h-.05A54.63 54.63 0 0 1 96 119.84a8 8 0 0 1 16 .45A38.62 38.62 0 0 0 150.58 160a38.4 38.4 0 0 0 27.31-11.31l34.75-34.75a38.63 38.63 0 0 0-54.63-54.63l-11 11A8 8 0 0 1 135.7 59l11-11a54.65 54.65 0 0 1 77.3 0a54.86 54.86 0 0 1 16 40.23m-131 97.43l-11 11A38.4 38.4 0 0 1 70.6 208a38.63 38.63 0 0 1-27.29-65.94L78 107.31a38.63 38.63 0 0 1 66 28.4a8 8 0 0 0 7.78 8.22h.22a8 8 0 0 0 8-7.78A54.86 54.86 0 0 0 144 96a54.65 54.65 0 0 0-77.27 0L32 130.75A54.62 54.62 0 0 0 70.56 224a54.28 54.28 0 0 0 38.64-16l11-11a8 8 0 0 0-11.2-11.34"
+                fill="currentColor" />
+            </svg></span>
+          <div>
+            <div class="daily-title">Ref 即 Props · 免 forwardRef</div>
+            <div class="daily-desc">ref 可作普通 prop 直传，回调模式还能返回清理函数释放副作用。</div>
+            <code class="matrix-code-pill">const Input = ({ ref }) =&gt; &lt;input ref={ref} /&gt;;</code>
+          </div>
+        </div>
+
+        <div class="daily-row">
+          <span class="svg-icon-badge"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon" data-icon="ph:stack"
+              data-weight="duotone" width="36" height="36" viewBox="0 0 256 256" aria-hidden="true">
+              <path d="m224 80l-96 56l-96-56l96-56Z" fill="var(--icon-soft, currentColor)"
+                style="opacity:var(--icon-soft-opacity, 0.2)" />
+              <path
+                d="M230.91 172a8 8 0 0 1-2.91 10.91l-96 56a8 8 0 0 1-8.06 0l-96-56A8 8 0 0 1 36 169.09l92 53.65l92-53.65a8 8 0 0 1 10.91 2.91M220 121.09l-92 53.65l-92-53.65a8 8 0 0 0-8 13.82l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 1 0-8.06-13.82M24 80a8 8 0 0 1 4-6.91l96-56a8 8 0 0 1 8.06 0l96 56a8 8 0 0 1 0 13.82l-96 56a8 8 0 0 1-8.06 0l-96-56A8 8 0 0 1 24 80m23.88 0L128 126.74L208.12 80L128 33.26Z"
+                fill="currentColor" />
+            </svg></span>
+          <div>
+            <div class="daily-title">Context 直用 · 省 .Provider</div>
+            <div class="daily-desc">告别 .Provider 后缀，直接作标签包裹子树更清爽。</div>
+            <code class="matrix-code-pill">&lt;Theme value="ocean"&gt;...&lt;/Theme&gt;</code>
+          </div>
         </div>
       </div>
 
-      <div class="daily-row">
-        <span class="svg-icon-badge is-secondary"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon is-secondary" data-icon="ph:link" data-weight="duotone" width="36" height="36" viewBox="0 0 256 256" aria-hidden="true"><path d="m218.34 119.6l-34.74 34.74a46.58 46.58 0 0 1-44.31 12.26c-.31.34-.62.67-.95 1l-34.74 34.74a46.63 46.63 0 1 1-65.94-65.94l34.74-34.74a46.6 46.6 0 0 1 44.31-12.26c.31-.34.62-.67 1-1l34.69-34.74a46.63 46.63 0 0 1 65.94 65.94" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M240 88.23a54.43 54.43 0 0 1-16 37L189.25 160a54.27 54.27 0 0 1-38.63 16h-.05A54.63 54.63 0 0 1 96 119.84a8 8 0 0 1 16 .45A38.62 38.62 0 0 0 150.58 160a38.4 38.4 0 0 0 27.31-11.31l34.75-34.75a38.63 38.63 0 0 0-54.63-54.63l-11 11A8 8 0 0 1 135.7 59l11-11a54.65 54.65 0 0 1 77.3 0a54.86 54.86 0 0 1 16 40.23m-131 97.43l-11 11A38.4 38.4 0 0 1 70.6 208a38.63 38.63 0 0 1-27.29-65.94L78 107.31a38.63 38.63 0 0 1 66 28.4a8 8 0 0 0 7.78 8.22h.22a8 8 0 0 0 8-7.78A54.86 54.86 0 0 0 144 96a54.65 54.65 0 0 0-77.27 0L32 130.75A54.62 54.62 0 0 0 70.56 224a54.28 54.28 0 0 0 38.64-16l11-11a8 8 0 0 0-11.2-11.34" fill="currentColor"/></svg></span>
-        <div>
-          <div class="daily-title">Ref 即 Props · 免 forwardRef</div>
-          <div class="daily-desc">ref 可作普通 prop 直传，回调模式还能返回清理函数释放副作用。</div>
-          <code class="matrix-code-pill">const Input = ({ ref }) =&gt; &lt;input ref={ref} /&gt;;</code>
-        </div>
-      </div>
-
-      <div class="daily-row">
-        <span class="svg-icon-badge"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon" data-icon="ph:stack" data-weight="duotone" width="36" height="36" viewBox="0 0 256 256" aria-hidden="true"><path d="m224 80l-96 56l-96-56l96-56Z" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M230.91 172a8 8 0 0 1-2.91 10.91l-96 56a8 8 0 0 1-8.06 0l-96-56A8 8 0 0 1 36 169.09l92 53.65l92-53.65a8 8 0 0 1 10.91 2.91M220 121.09l-92 53.65l-92-53.65a8 8 0 0 0-8 13.82l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 1 0-8.06-13.82M24 80a8 8 0 0 1 4-6.91l96-56a8 8 0 0 1 8.06 0l96 56a8 8 0 0 1 0 13.82l-96 56a8 8 0 0 1-8.06 0l-96-56A8 8 0 0 1 24 80m23.88 0L128 126.74L208.12 80L128 33.26Z" fill="currentColor"/></svg></span>
-        <div>
-          <div class="daily-title">Context 直用 · 省 .Provider</div>
-          <div class="daily-desc">告别 .Provider 后缀，直接作标签包裹子树更清爽。</div>
-          <code class="matrix-code-pill">&lt;Theme value="ocean"&gt;...&lt;/Theme&gt;</code>
-        </div>
+      <div class="plain-callout">
+        三处小改进，砍掉业务表单与组件库大片包装代码。
       </div>
     </div>
 
-    <div class="plain-callout">
-      三处小改进，砍掉业务表单与组件库大片包装代码。
-    </div>
+    <footer class="card-footer">
+      <span>05 / 06</span>
+      <span>Form · Ref · Context</span>
+    </footer>
   </div>
 
-  <footer class="card-footer">
-    <span>05 / 06</span>
-    <span>Form · Ref · Context</span>
-  </footer>
-</div>
+  <!-- ==================== 06 总结速查（3 SVG） ==================== -->
+  <div class="card" id="c6" data-name="06-ending">
+    <header class="identity-bar">
+      <div class="identity-left">
+        <span class="identity-name">中路法师王昭君</span>
+      </div>
+      <span class="identity-meta">前端实战 · React 19</span>
+    </header>
+    <div class="eyebrow">总结速查</div>
+    <h2 class="section-title">让 React 更轻盈，更直觉</h2>
 
-<!-- ==================== 06 总结速查（3 SVG） ==================== -->
-<div class="card" id="c6" data-name="06-ending">
-  <header class="identity-bar">
-  <div class="identity-left">
-    <span class="identity-name">中路法师王昭君</span>
-  </div>
-  <span class="identity-meta">前端实战 · React 19</span>
-</header>
-  <div class="eyebrow">总结速查</div>
-  <h2 class="section-title">让 React 更轻盈，更直觉</h2>
+    <div class="card-body-flow">
+      <div class="summary-list">
+        <div class="summary-item">
+          <span class="svg-icon-badge sm"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon"
+              data-icon="ph:compass" data-weight="duotone" width="28" height="28" viewBox="0 0 256 256"
+              aria-hidden="true">
+              <path d="M128 32a96 96 0 1 0 96 96a96 96 0 0 0-96-96m16 112l-64 32l32-64l64-32Z"
+                fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)" />
+              <path
+                d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m44.42-143.16l-64 32a8.05 8.05 0 0 0-3.58 3.58l-32 64A8 8 0 0 0 80 184a8.1 8.1 0 0 0 3.58-.84l64-32a8.05 8.05 0 0 0 3.58-3.58l32-64a8 8 0 0 0-10.74-10.74M138 138l-40.11 20.11L118 118l40.15-20.07Z"
+                fill="currentColor" />
+            </svg></span>
+          <div>
+            <div class="summary-text-title">版本定位</div>
+            <div class="summary-text-sub">相比 18 大改架构，19 专注打磨开发体验与表单异步流。</div>
+          </div>
+        </div>
 
-  <div class="card-body-flow">
-    <div class="summary-list">
-      <div class="summary-item">
-        <span class="svg-icon-badge sm"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon" data-icon="ph:compass" data-weight="duotone" width="28" height="28" viewBox="0 0 256 256" aria-hidden="true"><path d="M128 32a96 96 0 1 0 96 96a96 96 0 0 0-96-96m16 112l-64 32l32-64l64-32Z" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m44.42-143.16l-64 32a8.05 8.05 0 0 0-3.58 3.58l-32 64A8 8 0 0 0 80 184a8.1 8.1 0 0 0 3.58-.84l64-32a8.05 8.05 0 0 0 3.58-3.58l32-64a8 8 0 0 0-10.74-10.74M138 138l-40.11 20.11L118 118l40.15-20.07Z" fill="currentColor"/></svg></span>
-        <div>
-          <div class="summary-text-title">版本定位</div>
-          <div class="summary-text-sub">相比 18 大改架构，19 专注打磨开发体验与表单异步流。</div>
+        <div class="summary-item">
+          <span class="svg-icon-badge sm is-secondary"><svg xmlns="http://www.w3.org/2000/svg"
+              class="svg-icon is-secondary" data-icon="ph:sparkle" data-weight="duotone" width="28" height="28"
+              viewBox="0 0 256 256" aria-hidden="true">
+              <path
+                d="m194.82 151.43l-55.09 20.3l-20.3 55.09a7.92 7.92 0 0 1-14.86 0l-20.3-55.09l-55.09-20.3a7.92 7.92 0 0 1 0-14.86l55.09-20.3l20.3-55.09a7.92 7.92 0 0 1 14.86 0l20.3 55.09l55.09 20.3a7.92 7.92 0 0 1 0 14.86"
+                fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)" />
+              <path
+                d="M197.58 129.06L146 110l-19-51.62a15.92 15.92 0 0 0-29.88 0L78 110l-51.62 19a15.92 15.92 0 0 0 0 29.88L78 178l19 51.62a15.92 15.92 0 0 0 29.88 0L146 178l51.62-19a15.92 15.92 0 0 0 0-29.88ZM137 164.22a8 8 0 0 0-4.74 4.74L112 223.85L91.78 169a8 8 0 0 0-4.78-4.78L32.15 144L87 123.78a8 8 0 0 0 4.78-4.78L112 64.15L132.22 119a8 8 0 0 0 4.74 4.74L191.85 144ZM144 40a8 8 0 0 1 8-8h16V16a8 8 0 0 1 16 0v16h16a8 8 0 0 1 0 16h-16v16a8 8 0 0 1-16 0V48h-16a8 8 0 0 1-8-8m104 48a8 8 0 0 1-8 8h-8v8a8 8 0 0 1-16 0v-8h-8a8 8 0 0 1 0-16h8v-8a8 8 0 0 1 16 0v8h8a8 8 0 0 1 8 8"
+                fill="currentColor" />
+            </svg></span>
+          <div>
+            <div class="summary-text-title">核心收益</div>
+            <div class="summary-text-sub">Actions、use 与 Ref/Context 显著减少日常样板代码。</div>
+          </div>
+        </div>
+
+        <div class="summary-item">
+          <span class="svg-icon-badge sm is-warn"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon is-warn"
+              data-icon="ph:shield-check" data-weight="duotone" width="28" height="28" viewBox="0 0 256 256"
+              aria-hidden="true">
+              <path d="M216 56v56c0 96-88 120-88 120s-88-24-88-120V56a8 8 0 0 1 8-8h160a8 8 0 0 1 8 8"
+                fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)" />
+              <path
+                d="M208 40H48a16 16 0 0 0-16 16v56c0 52.72 25.52 84.67 46.93 102.19c23.06 18.86 46 25.26 47 25.53a8 8 0 0 0 4.2 0c1-.27 23.91-6.67 47-25.53C198.48 196.67 224 164.72 224 112V56a16 16 0 0 0-16-16m0 72c0 37.07-13.66 67.16-40.6 89.42a129.3 129.3 0 0 1-39.4 22.2a128.3 128.3 0 0 1-38.92-21.81C61.82 179.51 48 149.3 48 112V56h160ZM82.34 141.66a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 11.32l-56 56a8 8 0 0 1-11.32 0Z"
+                fill="currentColor" />
+            </svg></span>
+          <div>
+            <div class="summary-text-title">迁移建议</div>
+            <div class="summary-text-sub">先核对官方 Breaking Changes，再按模块逐步升级。</div>
+          </div>
         </div>
       </div>
 
-      <div class="summary-item">
-        <span class="svg-icon-badge sm is-secondary"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon is-secondary" data-icon="ph:sparkle" data-weight="duotone" width="28" height="28" viewBox="0 0 256 256" aria-hidden="true"><path d="m194.82 151.43l-55.09 20.3l-20.3 55.09a7.92 7.92 0 0 1-14.86 0l-20.3-55.09l-55.09-20.3a7.92 7.92 0 0 1 0-14.86l55.09-20.3l20.3-55.09a7.92 7.92 0 0 1 14.86 0l20.3 55.09l55.09 20.3a7.92 7.92 0 0 1 0 14.86" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M197.58 129.06L146 110l-19-51.62a15.92 15.92 0 0 0-29.88 0L78 110l-51.62 19a15.92 15.92 0 0 0 0 29.88L78 178l19 51.62a15.92 15.92 0 0 0 29.88 0L146 178l51.62-19a15.92 15.92 0 0 0 0-29.88ZM137 164.22a8 8 0 0 0-4.74 4.74L112 223.85L91.78 169a8 8 0 0 0-4.78-4.78L32.15 144L87 123.78a8 8 0 0 0 4.78-4.78L112 64.15L132.22 119a8 8 0 0 0 4.74 4.74L191.85 144ZM144 40a8 8 0 0 1 8-8h16V16a8 8 0 0 1 16 0v16h16a8 8 0 0 1 0 16h-16v16a8 8 0 0 1-16 0V48h-16a8 8 0 0 1-8-8m104 48a8 8 0 0 1-8 8h-8v8a8 8 0 0 1-16 0v-8h-8a8 8 0 0 1 0-16h8v-8a8 8 0 0 1 16 0v8h8a8 8 0 0 1 8 8" fill="currentColor"/></svg></span>
-        <div>
-          <div class="summary-text-title">核心收益</div>
-          <div class="summary-text-sub">Actions、use 与 Ref/Context 显著减少日常样板代码。</div>
+      <div class="terminal-frame">
+        <div class="frame-header">
+          <span class="frame-dot r"></span>
+          <span class="frame-dot y"></span>
+          <span class="frame-dot g"></span>
+          <span>快速体验 · 官方推荐脚手架</span>
         </div>
-      </div>
-
-      <div class="summary-item">
-        <span class="svg-icon-badge sm is-warn"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon is-warn" data-icon="ph:shield-check" data-weight="duotone" width="28" height="28" viewBox="0 0 256 256" aria-hidden="true"><path d="M216 56v56c0 96-88 120-88 120s-88-24-88-120V56a8 8 0 0 1 8-8h160a8 8 0 0 1 8 8" fill="var(--icon-soft, currentColor)" style="opacity:var(--icon-soft-opacity, 0.2)"/><path d="M208 40H48a16 16 0 0 0-16 16v56c0 52.72 25.52 84.67 46.93 102.19c23.06 18.86 46 25.26 47 25.53a8 8 0 0 0 4.2 0c1-.27 23.91-6.67 47-25.53C198.48 196.67 224 164.72 224 112V56a16 16 0 0 0-16-16m0 72c0 37.07-13.66 67.16-40.6 89.42a129.3 129.3 0 0 1-39.4 22.2a128.3 128.3 0 0 1-38.92-21.81C61.82 179.51 48 149.3 48 112V56h160ZM82.34 141.66a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 11.32l-56 56a8 8 0 0 1-11.32 0Z" fill="currentColor"/></svg></span>
-        <div>
-          <div class="summary-text-title">迁移建议</div>
-          <div class="summary-text-sub">先核对官方 Breaking Changes，再按模块逐步升级。</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="terminal-frame">
-      <div class="frame-header">
-        <span class="frame-dot r"></span>
-        <span class="frame-dot y"></span>
-        <span class="frame-dot g"></span>
-        <span>快速体验 · 官方推荐脚手架</span>
-      </div>
-      <pre class="frame-body" style="padding:18px 24px;font-size:24px;margin:0;"><span style="color:#8B95A7;"># 官方已逐步废弃 create-react-app</span>
+        <pre class="frame-body" style="padding:18px 24px;font-size:24px;margin:0;"><span style="color:#8B95A7;"># 官方已逐步废弃 create-react-app</span>
 <span style="color:#7FB069;">$</span> npx create-next-app@latest</pre>
+      </div>
+
+      <div class="closing-quote">
+        框架越薄，留给业务代码的空间就越宽。
+      </div>
+
+      <div class="meta-pills">
+        <span class="meta-pill-plain">react.dev</span>
+        <span class="meta-pill-plain is-sec">2024.12.05</span>
+        <span class="meta-pill-plain">Stable</span>
+      </div>
     </div>
 
-    <div class="closing-quote">
-      框架越薄，留给业务代码的空间就越宽。
-    </div>
-
-    <div class="meta-pills">
-      <span class="meta-pill-plain">react.dev</span>
-      <span class="meta-pill-plain is-sec">2024.12.05</span>
-      <span class="meta-pill-plain">Stable</span>
-    </div>
+    <footer class="card-footer">
+      <span>06 / 06</span>
+      <span>React 19 新特性速览</span>
+    </footer>
   </div>
-
-  <footer class="card-footer">
-    <span>06 / 06</span>
-    <span>React 19 新特性速览</span>
-  </footer>
-</div>
 
 </body>
+
 </html>
