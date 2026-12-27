@@ -22,6 +22,7 @@ const {
   GITIGNORE_END_MARKER,
 } = require('../scripts/config');
 const { validateHtmlString, validateHtmlFile } = require('../scripts/validate-html');
+const { validatePublishString, validatePublishFile } = require('../scripts/validate-publish');
 const { parseDims, parseRenderArgs, findChromeExecutable, readPngSize } = require('../scripts/render-cards');
 const { REQUIRED_ENTRIES } = require('../bin/install');
 
@@ -834,6 +835,172 @@ test('installer v0.5.0: installed copy runs scripts/icons.js and includes THIRD_
     assert.equal(searchOut.results.some(r => r.name === 'hard-drives'), true);
     const getOut = execFileSync(process.execPath, [path.join(installTarget, 'scripts/icons.js'), 'get', 'hard-drives', '--inline'], { encoding: 'utf-8' }).trim();
     assert.match(getOut, /^<svg\b/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('validate-publish v0.5.2: clean publish.md passes, supports alternate headings, --help, --json, --strict', () => {
+  const dir = makeTmpDir('a2p-pub-');
+  const bin = path.join(REPO_ROOT, 'scripts/validate-publish.js');
+  try {
+    // 1) --help 退出 0
+    const helpOut = execFileSync(process.execPath, [bin, '--help'], { encoding: 'utf-8' });
+    assert.match(helpOut, /publish\.md/);
+    assert.match(helpOut, /--strict/);
+    assert.match(helpOut, /--json/);
+
+    // 2) 干净合规的 publish.md（5 个 Tag：2 中文大流量 + 2 主题核心词 + 1 场景词）
+    const cleanMd = `# 发布文案包
+
+## 标题候选
+1. 被问懵后，终于分清 MCP 和 Skill
+
+## 正文文案（可直接复制发布）
+
+面 Agent 岗时被问到：你简历写了熟悉 MCP 和 Skill，它们和 Function Calling 到底是什么关系？
+
+回来理了一遍，其实就是调用链里的上下三层：
+1. 底层 Function Calling：模型不会自己执行代码，只吐结构化 JSON 喊宿主干活。
+2. 中层 MCP 协议：把工具按统一规范包一次，支持的客户端都能复用，省掉反复写适配。
+3. 顶层 Agent Skills：把经验写成按需加载的手册和脚本，平时只挂简介，命中任务再展开，也不绑定 MCP。
+
+工程上别一次性挂几十个工具，光说明书就把上下文吃光了。少量核心工具配按需手册更稳。
+
+## 话题 Tag（5 个）
+
+#面经 #大模型 #AIAgent #MCP #技术干货
+
+## 评论区引导语候选
+
+1. 你项目里 MCP 和 Skill 哪个用得更多？
+`;
+    const cleanRes = validatePublishString(cleanMd);
+    assert.equal(cleanRes.ok, true);
+    assert.equal(cleanRes.errors.length, 0, `合规文案应无 error，实际: ${JSON.stringify(cleanRes.errors)}`);
+    assert.equal(cleanRes.warnings.length, 0, `合规文案应无 warning，实际: ${JSON.stringify(cleanRes.warnings)}`);
+    assert.equal(cleanRes.tagStats.tagCount, 5);
+    assert.equal(cleanRes.tagStats.cjkTagCount, 3);
+
+    const cleanFile = path.join(dir, 'publish-clean.md');
+    fs.writeFileSync(cleanFile, cleanMd, 'utf-8');
+    const jsonOut = JSON.parse(execFileSync(process.execPath, [bin, cleanFile, '--json', '--strict'], { encoding: 'utf-8' }));
+    assert.equal(jsonOut.ok, true);
+    assert.equal(jsonOut.warnings.length, 0);
+
+    // 3) 兼容简化标题：## 正文 + ## 话题
+    const altMd = `## 正文
+
+今天整理了一个关于缓存失效的小笔记，写清楚了常见问题和排查顺序。
+
+## 话题
+
+#前端 #缓存 #性能优化 #技术干货 #后端
+`;
+    const altRes = validatePublishString(altMd);
+    assert.equal(altRes.ok, true);
+    assert.equal(altRes.warnings.length, 0);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('validate-publish v0.5.2: detects markdown residues (errors), corner quotes, AI tics, and tag issues (warnings)', () => {
+  const dir = makeTmpDir('a2p-pub-bad-');
+  const bin = path.join(REPO_ROOT, 'scripts/validate-publish.js');
+  try {
+    const badMd = `# 发布文案包
+
+## 标题候选
+1. \`标题允许带反引号\`
+
+## 正文文案
+
+回来复盘彻底通透了——这三个词根本不是谁替代谁，而是**上下三层分工**。
+它不仅是工具，更是体验。让我们深入看看「核心边界」。
+这里还有 __下划线加粗__ 和 \`行内代码\` 以及 [参考链接](https://example.com)。
+- 列表项一
+* 列表项二
+记住边界，这可是面试加分点！
+口诀：函数调用管「开口」，MCP 管「连上」，Skills 管「做好」。
+
+## 话题 Tag
+
+\`#AIAgent\` \`#FunctionCalling\` \`#AgentSkills\` #MCP#Demo
+`;
+    const res = validatePublishString(badMd);
+    assert.equal(res.ok, false);
+
+    const errCodes = new Set(res.errors.map(e => e.code));
+    assert.equal(errCodes.has('md-bold'), true);
+    assert.equal(errCodes.has('md-underline'), true);
+    assert.equal(errCodes.has('md-code'), true);
+    assert.equal(errCodes.has('md-list'), true);
+    assert.equal(errCodes.has('md-link'), true);
+    assert.equal(res.errors.some(e => e.section === '话题 Tag' && e.code === 'md-code'), true, 'Tag 区反引号应报 error');
+    assert.equal(res.errors.every(e => typeof e.line === 'number' && e.snippet.length > 0), true, '每个 error 应带行号与片段');
+
+    const warnCodes = new Set(res.warnings.map(w => w.code));
+    assert.equal(warnCodes.has('corner-quotes'), true);
+    assert.equal(warnCodes.has('ai-not-but'), true);
+    assert.equal(warnCodes.has('ai-not-only'), true);
+    assert.equal(warnCodes.has('ai-thorough'), true);
+    assert.equal(warnCodes.has('ai-dive-in'), true);
+    assert.equal(warnCodes.has('ai-interview-bonus'), true);
+    assert.equal(warnCodes.has('ai-remember-boundary'), true);
+    assert.equal(warnCodes.has('ai-forced-mantra'), true);
+    assert.equal(warnCodes.has('ai-em-dash'), true);
+    assert.equal(warnCodes.has('tag-spacing'), true);
+    assert.equal(warnCodes.has('tag-long-english'), true);
+    assert.equal(warnCodes.has('tag-low-cjk'), true);
+
+    // 4) 验证仅 warning 时默认退出 0，--strict 退出非零
+    const warnOnlyMd = `## 正文
+
+这个概念「有点绕」，但拆开看就顺了。
+
+## 话题 Tag
+
+#面经 #大模型 #AIAgent #MCP #技术干货
+`;
+    const warnFile = path.join(dir, 'publish-warn.md');
+    fs.writeFileSync(warnFile, warnOnlyMd, 'utf-8');
+    const warnJson = JSON.parse(execFileSync(process.execPath, [bin, warnFile, '--json'], { encoding: 'utf-8' }));
+    assert.equal(warnJson.ok, true);
+    assert.equal(warnJson.warnings.length > 0, true);
+    assert.throws(() => execFileSync(process.execPath, [bin, warnFile, '--strict'], { stdio: 'pipe' }));
+
+    // 5) Tag 数量过少/过多告警
+    const tooFewTags = validatePublishString('## 正文\n正文内容。\n\n## 话题\n#面经 #大模型\n');
+    assert.equal(tooFewTags.warnings.some(w => w.code === 'tag-count'), true);
+    const tooManyTags = validatePublishString('## 正文\n正文内容。\n\n## 话题\n#面经 #大模型 #开发 #编程 #职场 #干货 #面试 #教程\n');
+    assert.equal(tooManyTags.warnings.some(w => w.code === 'tag-count'), true);
+
+    // 6) validatePublishFile 不存在文件报 error
+    const missing = validatePublishFile(path.join(dir, 'nonexistent.md'));
+    assert.equal(missing.ok, false);
+    assert.equal(missing.errors[0].code, 'file-not-found');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('installer v0.5.2: installed copy includes and runs scripts/validate-publish.js', () => {
+  const dir = makeTmpDir('a2p-inst052-');
+  const installTarget = path.join(dir, 'installed-skill');
+  try {
+    execFileSync(process.execPath, [path.join(REPO_ROOT, 'bin/install.js'), '--dir', installTarget], { encoding: 'utf-8' });
+    const installedScript = path.join(installTarget, 'scripts/validate-publish.js');
+    assert.equal(fs.existsSync(installedScript), true);
+
+    const helpOut = execFileSync(process.execPath, [installedScript, '--help'], { encoding: 'utf-8' });
+    assert.match(helpOut, /小红书纯文本直贴规范/);
+
+    const sampleFile = path.join(dir, 'publish.md');
+    fs.writeFileSync(sampleFile, '## 正文\n纯文本测试。\n\n## 话题\n#面经 #大模型 #AIAgent #MCP #技术干货\n', 'utf-8');
+    const out = JSON.parse(execFileSync(process.execPath, [installedScript, sampleFile, '--json', '--strict'], { encoding: 'utf-8' }));
+    assert.equal(out.ok, true);
+    assert.equal(out.warnings.length, 0);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

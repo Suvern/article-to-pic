@@ -3,7 +3,7 @@
 > 把任意长文或主题转成小红书 / 抖音 / 微信图文 / 朋友圈 可用的竖图卡片。
 > **100% HTML/CSS 渲染 + 无头浏览器截图**，严禁 AI 直接生整张卡片；统一暖纸画风骨架，按期切换主题色 token 与局部 AIGC 小插画。
 
-![Version](https://img.shields.io/badge/version-0.5.1-blue)
+![Version](https://img.shields.io/badge/version-0.5.2-blue)
 ![Node](https://img.shields.io/badge/node-%E2%89%A518%20(CDP%20%E2%89%A522)-green)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -23,7 +23,7 @@
 - ✅ **内置开源双色图标库**：零依赖 `scripts/icons.js` 离线内置全量 **Phosphor Icons `duotone`（1,526 枚，MIT）**，支持中文别名搜索、自动跟随 6 套主题色换肤，并支持通过 Iconify API 按需拉取缓存 200,000+ 开源图标
 - ✅ **代码绘制 SVG 真图解 + 黄金图文平衡预算（v0.5.1）**：图负责「一眼看懂结构与重点」，字负责「讲透为什么和怎么做」。提供设备链路、温度计/仪表盘、分子/决策树、锯齿印章/胶带/荧光笔等纯代码 SVG 蓝本（禁 Emoji / 裸字符 `✓/✕` 当主图标）；封面 35–60 字、内容卡正文 95–135 字，非矩阵卡 `<svg>` > 5 告警，印章/胶带整组最多 1–2 处
 - ✅ **静态校验 + DOM 溢出/净空/破图检测**：`scripts/validate-html.js` 零浏览器预检（含字数上下限、图标过密、纯文字卡与 Emoji 主图标告警），`scripts/render-cards.js` 支持 Puppeteer / Playwright / 零依赖 Chrome CDP（发现任何问题默认返回非零退出码，`checklist.json` 输出 `footerGapPx`）
-- ✅ **发布文案包 `publish.md`**：每期输出标题候选、正文、tag 与评论区引导语
+- ✅ **发布文案包 `publish.md` 直贴校验与去 AI 味（v0.5.2）**：每期输出纯文本可直贴的标题候选、正文、5–6 个按配方选词的话题 Tag 与评论区引导语；新增零依赖 `scripts/validate-publish.js` 拦截 Markdown 残留并告警 `「」` / AI 口癖 / 长英文 Tag，推荐配合 `/humanizer-zh` 润色（严守专业性红线）
 - ✅ **跨平台多尺寸**：小红书 / 微信图文 `1080×1440`、抖音 `1080×1920`、朋友圈 `1080×1080`、自定义 `--size WxH`（默认 2x 输出）
 
 ## 作品展示（v0.5.1 平衡版示例）
@@ -34,6 +34,12 @@
 |---|---|---|---|---|
 | React 19 新特性速览（6 张，524 字 / 19 SVG） | `ocean` | [掘金](https://juejin.cn/post/7445112318694146085) | [source.md](example/1/source.md) | [![React 19](assets/example-1-preview.png)](assets/example-1-preview.png) |
 | 美拉德反应科普（6 张，705 字 / 21 SVG） | `amber` | [维基百科](https://zh.wikipedia.org/wiki/%E7%BE%8E%E6%8B%89%E5%BE%B7%E5%8F%8D%E5%BA%94) | [source.md](example/2/source.md) | [![美拉德反应](assets/example-2-preview.png)](assets/example-2-preview.png) |
+
+### 可选依赖 / Prerequisites
+
+- **Node.js ≥ 18**（使用零依赖 Chrome CDP 截图兜底时需 Node ≥ 22）
+- **浏览器引擎**：自动按顺序探测 `puppeteer` → `playwright` → 本机 Google Chrome / Chromium（CDP）
+- **推荐可选 Skill：`/humanizer-zh`** — 在 Step 6 生成 `publish.md` 初稿后用于去 AI 味润色（若本机已安装则自动调用，并严守专业性红线：保留事实、术语、边界条件、调用关系与确定程度；未安装时按内置清单执行且不中断流程）
 
 ## 一行命令安装与初始化
 
@@ -135,6 +141,9 @@ node scripts/validate-html.js <work-dir>/html/cards.html --config "<config-path>
 
 # 渲染 PNG 并生成 checklist.json（自动选用 puppeteer / playwright / Chrome CDP；有问题默认非零退出）
 node scripts/render-cards.js <work-dir>/html/cards.html --out <work-dir>/png --platform xhs --config "<config-path>"
+
+# 校验 publish.md 纯文本直贴规范（支持 --json / --strict）
+node scripts/validate-publish.js <work-dir>/publish.md
 ```
 
 ## 平台尺寸对照

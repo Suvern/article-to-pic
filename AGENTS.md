@@ -1,4 +1,4 @@
-# AGENTS.md — article-to-pic 仓库护栏规范
+# AGENTS.md — article-to-pic 仓库护栏规范（v0.5.2）
 
 所有在此仓库中工作或调用本 Skill 的 Agent / 开发者必须遵守以下硬约束：
 
@@ -31,7 +31,12 @@
    - 修改 `scripts/` 或 `templates/` 后必须运行 `node tests/run-tests.js` 验证通过。
    - 新增/更新内置第三方图标数据时，必须同步维护 `THIRD_PARTY_NOTICES.md` 并核对 `npm pack --dry-run` 体积与 `bin/install.js` 复制清单。
    - `scripts/render-cards.js` 检测到静态 error 或任何 `domIssues`（包括 `overflow-*`、`broken-image`、`footer-overlap`、`footer-gap-tight` `footerGapPx < 24`）时**默认返回非零退出码**；严禁把默认退出行为改回静默返回 `0`。
+   - `scripts/validate-publish.js` 用于校验 `publish.md` 纯文本直贴规范（正文与 Tag 区出现 Markdown 残留报 error；直角引号 `「」`、AI 模板口癖、Tag 数量/纯长英文词/中文占比给 warning）。
    - `scripts/config.js init` 配置 `workspace` 时，严禁在 Skill 仓库目录内自动执行 `git init` 或覆写仓库 `.gitignore`。
+
+6. **发布文案包专业性红线（v0.5.2）**：
+   - `publish.md` 初稿完成后，推荐调用 `/humanizer-zh`（若本机已安装）对标题候选与正文去 AI 味润色；未安装时按内置清单执行且不中断流程。
+   - 润色时**必须保留事实、术语、边界条件、调用关系与确定程度**；**严禁为了口语化、玩梗或“去 AI 味”而过度比喻导致概念偏离原意**。
 
 ## 仓库约定
 

@@ -2,7 +2,7 @@
 name: article-to-pic
 description: Generate vertical image cards for 小红书/抖音/微信图文/朋友圈 from articles or topics (公众号/掘金/CSDN/blogs/markdown/主题). ALWAYS renders cards via HTML/CSS + headless browser screenshots (never full-card AI generation) with a unified warm-paper visual skeleton, customizable theme color tokens, optional local AIGC spot illustrations, decoupled user init config (avatar, ID, comment CTA, follow CTA, AIGC mode), and publish copy pack. Use when user says "文章转图片", "长文做图文笔记", "公众号文章发小红书", "博客转图文卡", "做小红书图文", or wants to initialize account config ("init", "配置头像", "配置 ID").
 metadata:
-  version: 0.5.1
+  version: 0.5.2
   openclaw:
     homepage: local://article-to-pic
 ---
@@ -26,7 +26,8 @@ metadata:
 |---|---|
 | Runtime | Node.js ≥ 18（使用零依赖 Chrome CDP 兜底时需 Node ≥ 22） |
 | Browser | 自动按顺序尝试：`puppeteer` → `playwright` → 本机 Google Chrome / Chromium（CDP） |
-| Scripts | [`scripts/config.js`](scripts/config.js)、[`scripts/icons.js`](scripts/icons.js)、[`scripts/validate-html.js`](scripts/validate-html.js)、[`scripts/render-cards.js`](scripts/render-cards.js) |
+| Scripts | [`scripts/config.js`](scripts/config.js)、[`scripts/icons.js`](scripts/icons.js)、[`scripts/validate-html.js`](scripts/validate-html.js)、[`scripts/validate-publish.js`](scripts/validate-publish.js)、[`scripts/render-cards.js`](scripts/render-cards.js) |
+| Optional Skill | 推荐配合 `/humanizer-zh` 使用，用于 `publish.md` 去 AI 味润色（未安装时自动按内置清单执行，不中断流程） |
 
 ## 与其它 skill / 工具的边界
 
@@ -57,7 +58,7 @@ flowchart TD
 | **3. 内容分析** | `analysis.md` | 提炼要点、匹配主题色 token、评估互动点 → [`references/analysis-framework.md`](references/analysis-framework.md) |
 | **4. 分镜设计 + 闸门 A** | `outline.md` | 规划卡片结构、局部 AIGC 槽位、尾卡与互动问句，**用户确认后才进 Step 5** → [`references/card-design.md`](references/card-design.md)、[`references/visual-visualization.md`](references/visual-visualization.md) |
 | **5. 生成 HTML + 校验** | `html/cards.html` + `html/assets/` | 基于固定骨架 `templates/base-tokens.css` 与 `config.js snippet` 嵌入头像/ID/尾卡，运行 `scripts/validate-html.js` → [`references/design-system.md`](references/design-system.md)、[`references/html-template.md`](references/html-template.md)、[`references/visual-assets.md`](references/visual-assets.md) |
-| **6. 截图 + 终检 + 文案包** | `png/*.png` + `png/checklist.json` + `publish.md` | 运行 `scripts/render-cards.js` 截图与 DOM 溢出/破图检测，输出完整发布文案包 → [`references/render-puppeteer.md`](references/render-puppeteer.md)、[`references/checklist.md`](references/checklist.md) |
+| **6. 截图 + 终检 + 文案包** | `png/*.png` + `png/checklist.json` + `publish.md` | 运行 `scripts/render-cards.js` 截图与 DOM 溢出/破图检测；输出纯文本可直贴 `publish.md`（若已安装 `/humanizer-zh` 先做一轮去 AI 味润色），并运行 `scripts/validate-publish.js` 校验 → [`references/render-puppeteer.md`](references/render-puppeteer.md)、[`references/checklist.md`](references/checklist.md) |
 
 ### 产出目录结构
 
@@ -113,7 +114,13 @@ node scripts/config.js snippet --inline-avatar --series "<本期短标签>"
    - 禁止连续 2 张同版式纯列表卡；**禁止把 Emoji 或裸字符 `✓ / ✕ / 🔄` 当卡片主图标**，统一用 `node scripts/icons.js` 取开源双色 SVG 图标。
 7. **卡数范围与局部 AIGC 节奏**：按内容长度选 **3–10 张**（推荐 5–8 张；超长文建议拆篇），详见 [`references/card-design.md`](references/card-design.md)。开启 AIGC 时建议整组卡片放 **1–3 处**无字局部 `.aigc-slot`（如封面 + 1 张关键内页/尾卡），也可零 AIGC 纯靠 HTML + SVG 图解 + 开源双色图标出图。
 8. **本地图片与配置隔离**：头像托管在 `<config-dir>/assets/avatar.*`，优先 `--inline-avatar` base64 内联；当期素材放 `<work-dir>/html/assets/` 用相对路径引用。多账号/隔离试产时所有命令**显式传 `--config <path>`**。
-9. **标点与发布文案包**：中文标题/小标题统一用**全角标点**（`？` / `！` / `：`）；每期产出 `publish.md`，包含 3 个标题候选、正文摘要（承载卡片中精简掉的长解释）、5–8 个话题 tag，以及（若 `commentCta.enabled`）评论区引导候选。
+9. **标点与发布文案包 `publish.md`（v0.5.2）**：
+   - 中文标题/小标题统一用**全角标点**（`？` / `！` / `：`）。
+   - 每期产出**纯文本可直贴**的 `publish.md`：3 个标题候选、正文摘要、**5–6 个**话题 Tag（纯 `#词` 空格分隔，禁反引号），以及（若 `commentCta.enabled`）评论区引导候选。正文与 Tag 区严禁 `**` / `__` / 反引号 / `- ` / `* ` / `[x](y)` 等 Markdown 残留，中文引号用 `“”` 或 `（）`（不用 `「」`）。
+   - **去 AI 味与专业性红线**：`publish.md` 初稿完成后，**调用 `/humanizer-zh`（若本机已安装）**对标题候选与正文做一轮去 AI 味润色（未安装时按内置清单执行且不中断流程）。润色**必须保留事实、术语、边界条件、调用关系与确定程度**；**严禁为了口语化、玩梗或“去 AI 味”而过度比喻导致概念偏离原意**。
+   - **剔除无增量信息**：凡是对读者理解核心问题、做出判断或采取行动没有增量的信息一律删掉（不只限于年份——包括无关的发布时间/开源月份/版本号、正文中强行绑定的具体演示工具/样例剧透、空洞修饰语和重复卡片内容的废话）；年份/数字/具体工具仅在直接决定结论或选型时保留。
+   - **Tag 选词配方（5–6 个，校验范围 4–7 个）**：**2 个中文大流量泛词**（如 `#面经`、`#大模型`）+ **2 个主题核心词**（如 `#AIAgent`、`#MCP`）+ **1–2 个场景/属性词**（如 `#大模型面试`、`#技术干货`）；默认少用纯长英文无空格词（如 `#FunctionCalling`、`#AgentSkills`），除非确实是小红书高频搜索词。
+   - 输出后必须运行 `node scripts/validate-publish.js <work-dir>/publish.md` 校验（0 error，告警交由 `/humanizer-zh` 或手工修订）。
 
 ## 快速开始
 
@@ -143,6 +150,9 @@ node scripts/validate-html.js my-article-pic/html/cards.html --config "<config-p
 
 # 6. 渲染 PNG + DOM 溢出/净空/破图检测（默认发现问题即非零退出；--allow-issues 仅调试用）
 node scripts/render-cards.js my-article-pic/html/cards.html --out my-article-pic/png --platform xhs --config "<config-path>"
+
+# 7. 校验 publish.md 纯文本直贴规范（若已安装 /humanizer-zh，先做一轮去 AI 味润色）
+node scripts/validate-publish.js my-article-pic/publish.md
 ```
 
 ## References
@@ -169,6 +179,7 @@ node scripts/render-cards.js my-article-pic/html/cards.html --out my-article-pic
 | [`scripts/config.js`](scripts/config.js) | 解耦用户配置管理（`init` / `show` / `path` / `validate` / `snippet` / `reset`） |
 | [`scripts/icons.js`](scripts/icons.js) | 零依赖开源双色图标 CLI（内置 Phosphor Icons `duotone` 1,526 枚 + 可选 Iconify 按需拉取） |
 | [`scripts/validate-html.js`](scripts/validate-html.js) | 零浏览器静态 HTML 校验器（红线/占位符/资源/身份栏/黄金字数上下限/图标过密告警/视觉锚点/Emoji 图标告警） |
+| [`scripts/validate-publish.js`](scripts/validate-publish.js) | 零依赖 `publish.md` 纯文本直贴校验器（Markdown 残留 error、`「」`/AI 模板口癖/Tag 数量与中文占比 warning） |
 | [`scripts/render-cards.js`](scripts/render-cards.js) | 批量截图与 DOM 测量脚本（Puppeteer / Playwright / 零依赖 CDP） |
 | [`templates/base-tokens.css`](templates/base-tokens.css) | 固定视觉骨架与 6 套预设主题色 token CSS |
 | [`templates/shoot.js.tmpl`](templates/shoot.js.tmpl) | 可单独拷走的 Puppeteer 截图脚本（已修复路径、CLI 与溢出检测） |
@@ -176,6 +187,7 @@ node scripts/render-cards.js my-article-pic/html/cards.html --out my-article-pic
 
 ## 版本记录
 
+- **0.5.2** — `publish.md` 纯文本直贴规范与去 AI 味润色闭环：新增零依赖校验脚本 `scripts/validate-publish.js`（支持 `--help` / `--json` / `--strict`），拦截正文与 Tag 区 Markdown 残留（`**`/`__`/反引号/`- `/`* `/链接），告警直角引号 `「」`、典型 AI 模板口癖（`根本不是…而是`/`不仅是…更是`/`彻底通透`/`让我们深入`/`面试加分`/`记住边界`/连续 `管…管…`/重复破折号 `——`）以及 Tag 数量、空格分隔、纯长英文无空格词（≥ 10 字母）与中文占比；接入可选 `/humanizer-zh` 润色并写死专业性红线（保留事实/术语/边界/调用关系，禁过度比喻偏离原意）；新增「剔除无增量信息」原则（不只限于年份）、克制的「活人感」规范与小红书 Tag 选词配方（5–6 个）。
 - **0.5.1** — 黄金图文平衡：把“图太多、字太少”回调到“图负责一眼看懂结构与重点、字负责讲透为什么和怎么做”。调整字数预算（封面 **35–60 字**，> 70 告警；内容卡正文 **95–135 字**，> 165 过密告警；不含 `.code-frame`/`.terminal-frame` 且 < 45 字给“信息偏少、建议补足原因/做法”软提示）；新增 SVG 图标节制规范（每卡 1 个主视觉锚点 + 最多 1–3 个辅助语义图标，禁给胶囊/标题/底部条机械塞图标，锯齿印章/贴纸胶带整组最多 1–2 处）；`scripts/validate-html.js` 新增非矩阵卡 `<svg>` > 5 图标过密 warning（豁免 `.icon-grid`/`.food-grid` 等矩阵容器）。
 - **0.5.0** — 降文字、增代码绘制 SVG 真图解与开源图标库：新增零依赖 `scripts/icons.js`（内置全量 Phosphor Icons v2.1.1 `duotone` **1,526 枚** MIT 双色图标，支持中英文别名搜索、主题色自动换肤及可选 Iconify API `fetch` 按需缓存 200,000+ 图标，附 `THIRD_PARTY_NOTICES.md`）；`templates/base-tokens.css` 新增 `.diagram-frame`、`.svg-icon`、`.svg-icon-badge`、`.vs-grid`/`.vs-bad`/`.vs-good`、`.stamp-badge`、`.tape-strip`、`.marker-highlight`、`.decision-tree`、`.gauge-bar`/`.stat-meter`、`.takeaway-line`、`.symptom-matrix`；全面升级 `visual-visualization.md` 提供 4 类纯代码 SVG 真图解蓝本并禁用 Emoji / 裸字符 `✓/✕` 当主图标；落地「少字多图」硬预算（封面 ≤ 35–45 字、内容卡 ≤ 80–100 字、每卡至少 1 个视觉锚点），并在 `validate-html.js` 新增非阻断字数/纯文字卡/Emoji 主图标告警。
 - **0.4.2** — `init` 新增可选 `workspace` 默认工作区目录与可选 `git init` + 受管 `.gitignore`（默认忽略 `png/`、`audit/`、`tmp/`、位图/媒体等可重新生成或二进制资源，保留 HTML/CSS/JS/MD/JSON/SVG，拒绝覆写 Skill 仓库自身 `.gitignore`）；`validate-html.js` 补齐 `commentCta.enabled` 尾卡 `.comment-cta` 必检、`.identity-bar` 与 `.follow-card` 精确 ID 匹配；`render-cards.js` 净空指标改为同源取整消除 1px 舍入误差；示例统一使用 `.aigc-slot.is-blend` 并优化 AIGC prompt 模板短语。
