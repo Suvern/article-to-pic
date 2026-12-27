@@ -38,12 +38,12 @@
 ## 安装
 
 ```bash
-npx --yes github:Suvern/article-to-pic
+npx skills add Suvern/article-to-pic
 ```
 
-自动检测本机已安装的 Claude Code、Codex、Gemini CLI、Antigravity、Cursor，并写入通用 `~/.agents/skills/` 目录；升级时重新执行同一条命令即可。
+自动安装到本机已识别的 Agent Skill 目录，npm 12+ 也可直接无前缀运行；升级时重新运行即可，不覆盖个人配置。
 
-> 若遇到 npm 12+ 的 `EALLOWGIT` 提示，在命令前加上 `npm_config_allow_git=all`（Windows PowerShell 先运行 `$env:npm_config_allow_git='all'`）。
+> 不使用 `skills` CLI 或想在各 Agent 目录保留独立副本时，也可运行内置零依赖安装器：`npm_config_allow_git=all npx --yes github:Suvern/article-to-pic`（Windows PowerShell 先运行 `$env:npm_config_allow_git='all'`）。
 
 ## 直接对 Agent 这样说
 
